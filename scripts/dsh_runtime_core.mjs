@@ -15,11 +15,15 @@ const requireHost = createRequire(join(hostRoot, "package.json"));
 const host = name => import(pathToFileURL(requireHost.resolve("@deepseek-ai/" + name)).href);
 const pluginRoot = resolve(process.env.DSH_TEST_PLUGIN_ROOT || fileURLToPath(new URL("..", import.meta.url)));
 const plugin = name => import(pathToFileURL(join(pluginRoot, name)).href);
-let modernStorage = true;
-try { requireHost.resolve("@deepseek-ai/dsh-session-data-persisted"); }
-catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error; modernStorage = false; }
+const installed = name => {
+  try { requireHost.resolve("@deepseek-ai/dsh-" + name); return true; }
+  catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error; return false; }
+};
+const modernStorage = installed("session-data-persisted");
 const storage = modernStorage ? ["session-data-persisted", "session-projection", "session-store"] : ["session-projection", "session"];
-const modules = [...storage, "agent", "system-prompt", "tools", ...(modernStorage ? ["tool-registry-native"] : []), "llm", "agent-loop"];
+// Native execution was separated before persisted session data was introduced.
+const nativeTools = ["tool-registry-native", "tool-executor-native"].find(installed);
+const modules = [...storage, "agent", "system-prompt", "tools", ...(nativeTools ? [nativeTools] : []), "llm", "agent-loop"];
 const pluginsRoot = dirname(dirname(dirname(requireHost.resolve("@deepseek-ai/dsh-system-prompt"))));
 const inspection = inspectHost(pluginsRoot, modules);
 const report = createRuntimeReport(inspection, { hostVersion: pkg.version, pluginRoot, scope: "core" });
@@ -43,7 +47,7 @@ try {
   for (const name of modules) {
     const mod = await host("dsh-" + name);
     const config = name === "system-prompt" ? { includeHarnessIdentity: false, personaPrefix: "RC native persona" }
-      : name === "agent-loop" ? { agents: [], maxParallelToolCalls: 1 } : {};
+      : name === "agent-loop" ? { maxParallelToolCalls: 1 } : {};
     await within(ctx.plugin(mod.default ?? mod, config).await());
   }
   const { LlmAdapter, createUserMessage } = await host("dsh-llm");
