@@ -177,4 +177,35 @@ function fresh() {
   eq(kept.category, undefined, "保存别的条目不会给老条目补 category 字段");
 }
 
+// A fresh DSH_HOME has no prompts directory until its first successful write.
+for (const mode of ["append", "none"]) {
+  const dir = mkdtempSync(join(tmpdir(), "pm-store-first-"));
+  try {
+    const pd = join(dir, "prompts"), catalogPath = join(pd, "catalog.json");
+    const store = createPromptStore({ baseDir: pd, catalogPath });
+    eq(existsSync(pd), false, "读取空库不创建目录");
+    eq(store.save({ id: "../invalid", mode }).ok, false, "首次非法输入被拒绝");
+    eq(existsSync(pd), false, "非法输入不创建目录");
+    const result = store.save({ id: "first", mode, text: "第一条\nsecond line" });
+    eq(result.ok, true, `无目录时首次保存 ${mode} 成功`);
+    if (result.ok) {
+      const lib = createPromptLibrary({ baseDir: pd, catalogPath });
+      eq(lib.resolve("first")?.text, mode === "none" ? "" : "第一条\nsecond line", "重读保留首次正文");
+      eq(existsSync(join(pd, "first.md")), mode === "append", "仅正文模式创建 md 文件");
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+{
+  const dir = mkdtempSync(join(tmpdir(), "pm-store-blocked-"));
+  try {
+    const pd = join(dir, "prompts");
+    writeFileSync(pd, "existing file");
+    const store = createPromptStore({ baseDir: pd, catalogPath: join(pd, "catalog.json") });
+    const result = store.save({ id: "first", mode: "append", text: "new" });
+    eq(result.ok, false, "目录被文件占用时保存失败");
+    eq(result.outcome, "storage-write-failed", "目录创建失败使用正常错误响应");
+    eq(readFileSync(pd, "utf8"), "existing file", "保留占用路径的原文件");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 done();

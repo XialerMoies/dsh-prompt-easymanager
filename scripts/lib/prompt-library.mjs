@@ -25,7 +25,7 @@
 //   给人看的组织维度，和「给机器看的插入位置」（order）分开，但**新建时会带出建议 order**。
 //   内置五类，也可以自己写任意字符串（自由分类不会带出建议 order）。
 
-import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join, resolve, relative, isAbsolute } from "node:path";
 
@@ -302,7 +302,7 @@ function safeJoin(baseDir, relPath, what) {
  * @param {string} options.baseDir    prompts/ 的绝对路径
  */
 export function createPromptStore({ catalogPath, baseDir, io = {} }) {
-  const fs = { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, ...io };
+  const fs = { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, mkdirSync, ...io };
 
   // Backups precede all mutations; retain their paths if restoring a file fails.
   function transact(paths, mutate) {
@@ -397,6 +397,8 @@ export function createPromptStore({ catalogPath, baseDir, io = {} }) {
           : old?.file ? safeJoin(baseDir, old.file, "旧正文文件") : null;
       } catch (error) { return { ok: false, error: error.message }; }
       return transact([catalogPath, ...(fileAbs ? [fileAbs] : [])], () => {
+        // First save must work before templates or imports have created the library.
+        fs.mkdirSync(baseDir, { recursive: true });
         const entry = { id, name, description, category, mode, order,
           ...(["head", "tail"].includes(input.position) ? { position: input.position } : {}),
         };
