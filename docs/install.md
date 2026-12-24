@@ -40,6 +40,18 @@ GitHub 依赖会被锁定到精确提交；更新需要重新解析所选引用�
 
 发行包在 `npm pack` 时刷新 `client.js` 的资源版本，使本地客户端分块使用新缓存地址。开发中只修改 `client.*.js` 分块时，运行 `npm run bump:rev`，同步改动后重启 DSH 并刷新页面。
 
+## 升级与进程重启验收（开发者）
+
+在源码仓库中运行以下脚本，参数依次为旧、新发行包解压后的 `package` 目录，以及旧、新官方 DSH 的包目录（均含 `package.json`）：
+
+```powershell
+node scripts/upgrade_restart_test.mjs "C:/test/old/package" "C:/test/new/package" "C:/test/host-old/node_modules/@deepseek-ai/dsh" "C:/test/host-new/node_modules/@deepseek-ai/dsh"
+```
+
+脚本用独立临时数据目录，先由旧包创建提示词、改写和预设，再由新包读取、保存和重启；最后关闭应用并再次重启。每阶段都是新 Node 进程，核对正文哈希、预设引用、全局和会话分配，以及宿主实际装配结果。两个宿主参数可填同一路径，以单独验证插件升级。
+
+该脚本不发送模型请求，不修改日常 Profile，也不启用能力或宿主补丁。完成后输出证据目录；这是核心服务的进程重启验收，不替代 Web 页面点击或可选能力的单独验收。需要准备官方宿主及其完整依赖，因此不加入默认 `npm test`。
+
 ## 卸载与数据
 
 ```powershell
