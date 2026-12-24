@@ -12,10 +12,12 @@ export function visibleSectionDefinitions(systemPrompt, scope) {
 }
 
 export function promptHostFeatures(systemPrompt) {
-  const incremental = typeof systemPrompt?.systemUpdates === "function";
+  const incremental = typeof systemPrompt?.refreshContext === "function" || typeof systemPrompt?.systemUpdates === "function";
+  const legacy = typeof systemPrompt?.assemble === "function" && !incremental;
+  const unavailable = "未识别到支持此功能的宿主接口，保留宿主原文。";
   return {
     incremental,
-    toolText: { supported: !incremental, reason: incremental ? "当前 DSH 的工具声明由工具注册表提供，装配钩子不能修改工具描述；保留宿主原文。" : null },
-    contextPolicy: { supported: !incremental, reason: incremental ? "当前 DSH 会在请求准入时刷新运行上下文，本版本暂不管理审批说明；保留宿主原文。" : null },
+    toolText: { supported: legacy, reason: incremental ? "当前 DSH 的工具声明由工具注册表提供，装配钩子不能修改工具描述；保留宿主原文。" : legacy ? null : unavailable },
+    contextPolicy: { supported: legacy, reason: incremental ? "当前 DSH 会在请求准入时刷新运行上下文，本版本暂不管理审批说明；保留宿主原文。" : legacy ? null : unavailable },
   };
 }

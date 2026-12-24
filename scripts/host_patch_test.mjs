@@ -10,7 +10,7 @@ process.env.DSH_HOME = home;
 
 const { planHost, applyHostPatch, revertHostPatch, listBackups, auditFile } = await import("./lib/host-patch/engine.mjs");
 const { PATCHES, patchById } = await import("./lib/host-patch/patches.mjs");
-const { applyPatch, planPatch, resolvePluginsRoot } = await import("./lib/host-patch/apply.mjs");
+const { applyPatch, planPatch, resolvePluginsRoot, hostVersion } = await import("./lib/host-patch/apply.mjs");
 
 let pass = 0;
 const fails = [];
@@ -34,6 +34,19 @@ function reset(content = CLEAN) {
   // 宿主版本在 pluginsRoot 往上两级的 package.json 里
   writeFileSync(join(pluginsRoot, "..", "..", "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.0.0-test" }), "utf8");
 }
+reset();
+const flatRoot = join(hostHome, "flat", "node_modules", "@deepseek-ai");
+mkdirSync(join(flatRoot, "dsh"), { recursive: true });
+writeFileSync(join(flatRoot, "dsh", "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.3.0-rc.2" }));
+eq(hostVersion(flatRoot), "0.3.0-rc.2", "识别 npm 平铺布局的宿主版本");
+mkdirSync(join(flatRoot, "dsh-system-prompt"));
+writeFileSync(join(flatRoot, "dsh-system-prompt", "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh-system-prompt" }));
+eq(resolvePluginsRoot(join(flatRoot, "dsh")), flatRoot, "无需环境变量也能定位平铺依赖目录");
+writeFileSync(join(pluginsRoot, "..", "..", "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.3.0-rc.2" }));
+eq(planPatch(PATCHES[0], pluginsRoot).status, "unsupported", "新版宿主禁止旧补丁，即使仍命中旧锚点");
+eq(applyHostPatch(pluginsRoot, 1).ok, false, "上层拒绝不支持的补丁");
+eq(applyPatch(PATCHES[0], { pluginsRoot }).applied, false, "底层同样拒绝");
+eq(readFileSync(TARGET, "utf8"), CLEAN, "不支持的补丁不写文件");
 reset();
 
 // ── 1. 干净宿主：规划为 pending ───────────────────────────────────────────

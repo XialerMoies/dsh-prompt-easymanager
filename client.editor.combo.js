@@ -525,6 +525,7 @@ window.__ModuleLoader__.load({
         var moreItems = [
           { id: "__copy", label: "复制当前预设", disabled: bus || !matched || !props.onCopyPreset },
           { id: "__template", label: "从交付模板创建预设", disabled: bus },
+          { id: "__template-behavior", label: "从工作行为增强模板创建预设", disabled: bus },
           { id: "__template-identity", label: "从角色与表达模板创建预设", disabled: bus },
           { id: "__template-environment", label: "从环境核对模板创建预设", disabled: bus },
           { id: "__import", label: "导入预设（Markdown）", disabled: bus },
@@ -673,7 +674,7 @@ window.__ModuleLoader__.load({
                         items: moreItems,
                         onSelect: function (id) {
                           setMenuTarget(null);
-                          if (props.onBeforeTransfer && ["__template", "__template-identity", "__template-environment", "__import"].indexOf(id) >= 0 && props.onBeforeTransfer(function () { handleTransfer(id); })) return;
+                          if (props.onBeforeTransfer && ["__template", "__template-behavior", "__template-identity", "__template-environment", "__import"].indexOf(id) >= 0 && props.onBeforeTransfer(function () { handleTransfer(id); })) return;
                           handleTransfer(id);
                         },
                         onClose: function () { setMenuTarget(null); },
@@ -690,6 +691,7 @@ window.__ModuleLoader__.load({
         function handleTransfer(id) {
           if (id === "__copy" && props.onCopyPreset) props.onCopyPreset();
           if (id === "__template" && props.previewTemplate) props.previewTemplate();
+          if (id === "__template-behavior" && props.previewTemplate) props.previewTemplate("behavior");
           if (id === "__template-identity" && props.previewTemplate) props.previewTemplate("identity");
           if (id === "__template-environment" && props.previewTemplate) props.previewTemplate("environment");
           if (id === "__import") {

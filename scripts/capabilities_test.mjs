@@ -67,6 +67,7 @@ eq(presenceFile().startsWith(home), true, "足迹落在 DSH_HOME");
 // ── 5. /capabilities 路由 ─────────────────────────────────────────────────
 let mem = { capabilities: normalizeCapabilitiesState(null) };
 const deps = {
+  ctx: { get: name => name === "systemPrompt" ? { assemble() {} } : null },
   CAPABILITIES_PATH: "/api/prompt-easymanager/capabilities",
   readState: () => ({ capabilities: mem.capabilities }),
   writeState: (patch) => {

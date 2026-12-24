@@ -19,7 +19,7 @@
 | `0.2.0-rc.1` | 两个提示词核心包与已验证版本相同 | 未完成当前增强流程的独立实测 |
 | `0.2.0-rc.2` | 既有 Profile 使用记录；当前官方核心包的真实服务测试 | 已验证续跑、动态开关、能力生命周期、自检、补丁应用与恢复 |
 | `0.2.1-alpha.1` | 两个提示词核心包一致，且有隔离安装和启动记录 | 未完成当前增强流程的独立实测 |
-| `0.3.0-rc.2` | 官方完整依赖下验证普通提示词、改写、头尾排序与撤回、组合导入及删除 | 验证续跑、审批开关和原生入口管理；工具描述和审批 context 调整暂不支持，新版源码补丁未验收 |
+| `0.3.0-rc.2` | 官方完整依赖下验证普通提示词、改写、头尾排序与撤回、组合导入及删除 | 验证续跑、审批开关和原生入口管理；工具描述及审批 context 调整不支持，旧源码补丁禁止应用 |
 
 `dshReleases` 使用商城支持的 `compatible`、`incompatible`、`unknown`，这里的兼容依据针对核心提示词管理；`featureCompatibility` 单独列出可选能力的证据。未验证的能力不据此承诺兼容其他版本。
 
@@ -45,6 +45,8 @@
 
 purge 影响按功能显示：审批决策冲突不代表个人提示词编辑或续跑全部失效；提示词源码被修改时只能提示合成效果待核对。源码没有已知标记也不证明一定是官方原始文件。
 
+能力方案仅组合现有数据和两个可选入口；预览版本过期或并发能力操作会被拒绝。配套提示词通过现有模板预览及导入恢复流程另建，不自动覆盖当前预设或全局注入。续跑诊断只返回明确指定会话的进程内计数、规则编号、原因与提交状态，不持久化消息正文、续跑话术、异常原文或凭据；卸载与重启清空。`npm run bench` 是无模型请求的固定离线探针，不代表模型效果测评。
+
 头尾正文来自个人提示词库，由预设勾选控制；模板确认创建前只做预览，创建后不自动启用。普通模式每次装配时增加头尾，完整提示词模式或模式未知时不额外注入，不修改宿主以抢占位置。带常用设置的 Markdown 使用格式 4；没有常用设置时含头尾使用格式 3，旧格式 1、2 仍可读取；用法与边界见 [头尾提示词与模板](prompt-framing.md)。头尾完整流程实测 DSH 0.2.0-rc.2、0.3.0-rc.2，其他列出版本不从核心兼容性直接推断。新版使用有归属的固定段落，关闭后发出空正文撤回，卸载后由宿主提交来源退役通知；已进入会话历史的正文不会被物理删除。
 
 独立的 `strong.patch.yml` 是宿主配置 overlay。关闭强模式入口不会自动移除 overlay，也不会撤销已经写入的源码补丁。只加载强模式入口不会自动写宿主文件。
@@ -58,11 +60,12 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 | `$DSH_HOME/dsh-prompt-easymanager-state.json` | 读写预设、会话选择、共享改写和能力数据 |
 | `$DSH_HOME/prompts/*.dpe-recovery-*.bak`、`catalog.json.*.tmp` | 常规保存、删除的恢复备份与目录替换临时文件 |
 | `$DSH_HOME/prompts/catalog.json`、`prompts/*.md` | 读写个人提示词元数据和正文 |
-| `$DSH_HOME/dsh-prompt-easymanager-heartbeat.json` | 写加载诊断，清理自己的残留临时文件；不保存提示词正文 |
+| `$DSH_HOME/dsh-prompt-easymanager-heartbeat.json` | 写加载诊断、进程号、源码目录及加载时指纹，清理自己的残留临时文件；不保存提示词正文 |
 | `$DSH_HOME/dsh-prompt-easymanager-rows.json` | 读写加载历史；当前是否已加载由进程内状态决定 |
 | `$DSH_HOME/dsh-prompt-manager-state.json` | 只读旧版本状态；下一次保存写入现行文件名，旧文件保留 |
 | 插件旧安装目录中的 `prompts/` | 升级时只读并迁移到外部提示词库，原目录保留 |
 | 进程入口、插件目录及其父级候选 `package.json` | 只读，用于定位 DSH 和核对版本；不扫描项目源码 |
+| 本插件根目录的 `.js`、`package.json`、`*.patch.yml` 及 `scripts/lib/**/*.mjs` | 只读生成加载指纹，核对同版本源码是否需要重启；不读取提示词库或凭据，不扫描用户项目 |
 | 宿主 Loader 已加载配置树对应的配置文件 | 只读比较磁盘与已加载内容，不解析、不执行、不修改配置 |
 | `$DSH_PROFILE/cordis.patch.yml`、其临时文件和 `package.json.lock` | 仅显式入口操作时，由 DSH 原生服务加锁、写入与重载；不改安装包配置 |
 | `$DSH_PROFILE/package.json`、`pnpm-workspace.yaml`、`compatibility.json` | 宿主管理服务核对配置时只读；本页面不安装、卸载或改动依赖 |
@@ -87,7 +90,9 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 - 不启动子进程，不执行 shell 命令，不执行导入 Markdown、HTML 或代码块中的内容。
 - 不读取、存储或传输模型密钥、账号凭据。token 计数指提示词规模估算。
 - `test:dsh:clean` 是不随发行包提供的开发测试：它会下载官方 npm 包并启动验证子进程。这不属于插件运行时能力。
+- `dev:check`、`dev:preview` 也不进入发行包：前者只读检查明确指定的宿主、Profile、数据 JSON 和加载记录；后者另外启动指定的本地宿主，并在指定 home 写启动日志。脚本不安装依赖、不读取凭据文件，日志可能包含宿主生成的本地登录地址，应留在本机。
 - `live_dialogue_test.mjs` 是不打入插件包的自选开发验收，必须带 `--allow-model-requests` 才能发送模型请求；仅复用明确指定的现有连接，在隔离目录写测试数据，凭据只交给宿主适配器，记录不含密钥、请求头或推理正文。它会产生模型用量，不加入默认测试。
+- `live_work_comparison.mjs`（`bench:work`）同样只作自选开发验收，不打入插件包，也不加入默认联网测试。显式传入现有宿主、purge 包、Profile、凭据路径与连接后，在独立进程比较三个固定普通任务；不调用工具、不应用补丁、不改原始配置。凭据仅在进程内使用；记录可见回答、结束原因、数值用量、字符数与请求投影哈希，不记录请求头、凭据或推理正文。停止后检查原始 Profile 与凭据文件哈希，部分结果也保留。
 
 ## 保存、补丁与恢复
 
@@ -103,11 +108,11 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 
 ## 测试能保证什么、不能保证什么
 
-项目共有 **46 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
+项目共有 **50 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
 
 | 类别 | 套件 | 验证范围 |
 |---|---|---|
-| 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` | 数据模型、校验、迁移及错误边界 |
+| 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` · `capability_profiles` · `capability_probe` · `work_comparison` · `dev_preview` | 数据模型、校验、迁移、能力方案、离线续跑探针、工作任务评分、预览启动检查及错误边界 |
 | 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
 | 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
 | 扫描覆盖 | `syntax_scan` | 新增入口、嵌套目录及 JS/MJS/CJS 文件发现 |

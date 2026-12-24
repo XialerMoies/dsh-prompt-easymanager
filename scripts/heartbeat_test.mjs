@@ -63,11 +63,14 @@ function args(over) {
 // ── ① 写与读 ──────────────────────────────────────────────────────────
 {
   const { file } = fresh();
-  const hb = makeHeartbeat(args({ counts: { prompts: 3, errors: 0 } }));
+  const hb = makeHeartbeat(args({ counts: { prompts: 3, errors: 0 }, runtime: { pid: 123, root: "/workspace/plugin", fingerprint: "abc", startedAt: "2026-01-01T00:00:00Z" } }));
   const wrote = writeHeartbeat(file, hb);
 
   eq(wrote, true, "写成功");
   const back = readHeartbeat(file);
+  eq(back.runtime?.root, "/workspace/plugin", "落盘记录实际源码位置");
+  eq(back.runtime?.pid, 123, "落盘记录加载进程");
+  eq(back.runtime?.fingerprint, "abc", "落盘记录加载时的源码指纹");
   ok(!!back, "读得回来");
   eq(back.phase, "ready", "phase 对");
   eq(back.ok, true, "**ready 时 ok 是 true**（人先看这个字段）");

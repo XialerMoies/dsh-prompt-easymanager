@@ -23,17 +23,23 @@ runInNewContext(readFileSync(new URL("../client.editor.capabilities.js", import.
 });
 const api = { ui: new Proxy({}, { get: (_, key) => String(key) }), style: new Proxy({}, { get: () => ({}) }), routes: { capabilities: "/caps", patch: "/patch" } };
 const ui = factory(() => react).create(api);
-const render = () => { stateIndex = refIndex = 0; return ui.CapabilitiesBlock(); };
+const render = (props) => { stateIndex = refIndex = 0; return ui.CapabilitiesBlock(props); };
 const nodes = tree => !tree || typeof tree !== "object" ? [] : [tree, ...(tree.props?.children || []).flatMap(nodes)];
 const find = (tree, type, key, value) => nodes(tree).find(node => node.type === type && node.props[key] === value);
 const respond = async (body, status = 200) => { pending.shift()(body, status); for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
 let tree = render();
 eq(JSON.stringify(tree).includes("未运行"), true, "入口未加载时不把已勾参数展示为正在运行");
-eq(JSON.stringify(tree).includes("启用后的参数"), true, "保留值明确属于启用后的参数");
+eq(JSON.stringify(tree).includes("启用行为增强后生效"), true, "保留值明确属于启用后的参数");
 eq(nodes(tree).some(node => node.type === "details" && node.props.open !== true), true, "诊断内容默认折叠，避免和运行参数混排");
 states[0] = { ...initial, patch: { lastOperation: { outcome: "partial", reason: "部分目标未回滚" } } };
 eq(render().props.children.some(node => node && node.props.role === "alert" && JSON.stringify(node).includes("部分目标未回滚")), true, "补丁部分失败在折叠区外显示摘要");
+states[0] = initial;
+states[0] = { ...initial, patch: { ok: true, tally: { drift: 1, pending: 2 } } };
+eq(JSON.stringify(find(render(), "details", "key", "diagnostics").props.children[0]).includes("补丁待核对 1"), true, "源码不匹配即使尚未应用也在折叠摘要显示");
+states[0] = { ...initial, patch: { ok: true, tally: { unsupported: 1 }, patches: [{ id: 1, reason: "旧补丁不支持当前版本" }] } };
+eq(JSON.stringify(find(render(), "details", "key", "diagnostics").props.children[0]).includes("补丁不支持 1"), true, "已确认不支持不能继续提示待核对");
+eq(JSON.stringify(render()).includes("旧补丁不支持当前版本"), true, "诊断详情保留具体拒绝原因");
 states[0] = initial;
 eq(nodes(tree).some(node => node.type === "span" && node.props.children.includes("调整工具描述中的审批话术")), true, "开关有可见文案，不只提供无障碍标签");
 find(tree, "Switch", "label", "调整工具描述中的审批话术").props.onChange();
@@ -57,7 +63,7 @@ await respond({ ...initial.capabilities, management: [{ id: "dsh-prompt-easymana
 tree = render();
 eq(find(tree, "Switch", "label", "行为增强入口").props.checked, true, "等待重启时保留保存的开关意图");
 eq(JSON.stringify(tree).includes("配置已保存，等待重启"), true);
-eq(JSON.stringify(tree).includes("当前进程：未加载"), true, "保存不能冒充已加载");
+eq(JSON.stringify(tree).includes("进程：未加载"), true, "保存不能冒充已加载");
 
 find(render(), "Switch", "label", "审批上下文说明").props.onChange();
 tree = render(); nodes(tree).find(node => node.type === "ActionButton" && node.props.children[0] === "保存").props.onClick();
@@ -84,4 +90,26 @@ await respond(initial.capabilities);
 await respond({ error: "patch offline" }, 503);
 eq(JSON.stringify(render()).includes("patch offline"), true, "补丁 HTTP 失败仍明确显示");
 eq(!!find(render(), "Switch", "label", "行为增强入口"), true, "补丁 HTTP 失败保留已读取的能力管理");
+states[0] = { ...initial, capabilities: { ...initial.capabilities,
+  profiles: [{ id: "work", name: "工作增强", entries: { capabilities: true, strong: false }, settings: { guard: { retryMax: 2 }, approvalGrant: true }, templateId: "work-enhancement", templateName: "工作增强配套预设" }],
+  profileState: [{ id: "work", configured: true, active: false, status: "restart-required" }],
+  guardDiagnostics: { status: "ready", reason: "等待续跑判断" },
+} };
+states[3] = {}; states[6] = null;
+const beforePreview = calls.length;
+nodes(render()).find(node => node.type === "ActionButton" && node.props.children[0] === "预览方案").props.onClick();
+eq(calls.length, beforePreview, "预览方案不写服务器");
+let recommended;
+tree = render({ onPreviewTemplate: id => { recommended = id; } });
+eq(JSON.stringify(tree).includes("已保存，待加载"), true, "已保存不能显示为已加载");
+eq(JSON.stringify(tree).includes("等待续跑判断"), true, "诊断显示具体状态");
+nodes(tree).find(node => node.type === "ActionButton" && node.props.children[0] === "预览配套预设").props.onClick();
+eq(recommended, "work-enhancement", "配套预设进入既有模板预览流程");
+nodes(tree).find(node => node.type === "ActionButton" && node.props.children[0] === "应用运行设置").props.onClick();
+eq(calls.at(-1).body, { action: "profile", profile: "work", revision: "r1" }, "应用携带预览时的设置版本");
+await respond({ ...initial.capabilities, note: "方案已保存" });
+eq(states[6], null, "应用后关闭预览");
+states[0] = { ...initial, capabilities: { ...initial.capabilities, profiles: [{ id: "native", name: "原生模式", settings: {}, entries: {} }] } };
+states[3] = { toolText: true };
+eq(nodes(render()).find(node => node.type === "ActionButton" && node.props.children[0] === "预览方案").props.disabled, true, "有运行草稿时先处理草稿再选择方案");
 console.log(`页面能力操作界面测试：${count} 通过`);

@@ -9,11 +9,11 @@ window.__ModuleLoader__.load({
       var ROW = { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" };
       var HINT = api.style.STATUS_LINE;
       var fields = [
-        ["proactive", "主动推进", "目标和权限明确时，继续完成工作，减少重复确认。"],
-        ["resultFirst", "结果优先", "先给结论或交付物，再说明依据和限制。"],
-        ["resolveObstacles", "遇到困难继续处理", "先查证、再尝试可行方案；缺少必要信息时说明阻碍。"],
-        ["continuity", "保持任务连续性", "后续回合沿用已确认的目标、约束和未完成事项。"],
-        ["verify", "交付前核验", "核对完成情况和验证证据，说明无法验证的部分。"],
+        ["proactive", "主动推进", "按已确认的目标和权限继续工作。"],
+        ["resultFirst", "结果优先", "先给结论和交付物。"],
+        ["resolveObstacles", "遇到困难继续处理", "查证原因，尝试可行方案。"],
+        ["continuity", "保持任务连续性", "沿用已确认的目标和约束。"],
+        ["verify", "交付前核验", "核对结果，说明未验证的部分。"],
       ];
       function ControlsBlock(props) {
         var m = props.model, value = m.controlsValue();
@@ -52,7 +52,7 @@ window.__ModuleLoader__.load({
         return h("div", { className: "dpe-controls" }, [
           h("div", { key: "enabled", className: "dpe-control-option" }, [
             h(Checkbox, { key: "check", label: "使用常用设置", checked: value.enabled !== false, disabled: !!value.unknown || m.presetsBusy, onChange: function (next) { m.stageControls({ enabled: next === true }); } }),
-            h("span", { key: "help", className: "dpe-control-help" }, "保存预设后生效。关闭时保留以下设置和正文。"),
+            h("span", { key: "help", className: "dpe-control-help" }, "修改需保存；关闭会保留正文。"),
           ]),
           value.partial ? h("p", { key: "partial", style: HINT }, "此预设只选用了部分常用设置正文。保存常用设置后将统一使用。") : null,
           custom || value.unknown ? h("div", { key: "status", className: "dpe-settings-status", role: "status" }, value.unknown ? value.reason : "当前使用自定义正文，选项只读。可在下方高级编辑中恢复按选项生成。") : null,
@@ -64,7 +64,7 @@ window.__ModuleLoader__.load({
             h("div", { key: "fields", className: "dpe-controls-fields" }, [textField("role", "工作角色", 2000, 2, "例如：项目代码审阅者"), textField("address", "对我的称呼", 100, 0, "留空使用默认称呼")]),
             h("div", { key: "options", className: "dpe-controls-options" }, [
               option("concise", "简洁表达", "减少铺垫，保留必要细节。"),
-              option("reduceIntro", "减少重复自我介绍", "减少无关身份说明，保留真实来源和能力。"),
+              option("reduceIntro", "减少重复自我介绍", "省去无关的身份说明。"),
             ]),
             h("div", { key: "extra", className: "dpe-controls-extra" }, textField("extra", "补充约定", 4000, 2, "可选，补充表达或协作习惯")),
           ]),

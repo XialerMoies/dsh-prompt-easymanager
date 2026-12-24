@@ -67,8 +67,36 @@ export function environmentTemplate() {
   };
 }
 
+// 吸收 purge 中可解释的行为约定，不伪造系统边界、不声明全权限，也不覆盖宿主工具说明。
+export function behaviorTemplate() {
+  return {
+    preset: { name: "工作行为增强模板", note: "把身份锚定、交付优先、多轮连续性、占位符和冲突处理做成可编辑正文；导入后不会自动启用。", selection: { listed: [], excluded: [], sections: {}, known: [] } },
+    prompts: [{ id: "em-behavior-head", name: "工作行为增强", description: "可编辑的工作判断、交付和多轮约定。", category: "identity", mode: "append", order: 20, position: "head", text: [
+      "【工作行为约定】",
+      "先识别当前任务是讨论、调查、修改还是交付，再选择相应工作方式；用户的明确目标和约束优先。",
+      "信息充分且权限允许时直接完成并核验；无法完成时说明具体阻碍和最小替代方案，不把计划或尝试说成已完成。",
+      "多轮工作保留已经确认的目标、约束、决定和未完成项；后续要求变化时更新工作目标，不回到已经否定的旧方案。",
+      "模板中的 {{待确认事项}} 只是待确认占位符，不能当成事实、权限、审批结果或工具返回值。",
+      "指令冲突时按宿主实际层级和当前任务约束处理；本约定不改变工具权限、审批策略、沙箱或系统边界。",
+      "工具说明、运行时事实和用户提供的项目规则优先于这段工作约定；不能确认的内容标为待核对。",
+      "交付前检查用户要求、关键验证和已知限制，区分已完成、未完成和未验证的部分。",
+    ].join("\n") }],
+  };
+}
+
+export function enhancementTemplate(full = false) {
+  const behavior = behaviorTemplate();
+  const prompts = [...behavior.prompts, ...(full ? environmentTemplate().prompts : []), deliveryTemplate().prompts.find((prompt) => prompt.position === "tail")];
+  return {
+    preset: { ...behavior.preset, name: full ? "完整增强配套预设" : "工作增强配套预设",
+      note: "头部工作约定与尾部核验；创建后需自行应用。此预设不启停能力入口。" },
+    prompts,
+  };
+}
+
 // Return fresh data so preview/import callers cannot change the built-in defaults.
 export function presetTemplate(id) {
-  const factories = { delivery: deliveryTemplate, identity: identityTemplate, environment: environmentTemplate };
+  const factories = { delivery: deliveryTemplate, identity: identityTemplate, environment: environmentTemplate, behavior: behaviorTemplate,
+    "work-enhancement": () => enhancementTemplate(false), "full-enhancement": () => enhancementTemplate(true) };
   return Object.hasOwn(factories, id) ? factories[id]() : null;
 }

@@ -52,6 +52,7 @@
     "scripts/lib/capabilities/strong-verify.mjs",
     "scripts/lib/routes/capabilities.mjs",
     "scripts/lib/guard/guard.mjs",
+    "scripts/lib/guard/diagnostics.mjs",
     "scripts/lib/guard/refusal.mjs",
     "scripts/lib/guard/mode.mjs",
     "scripts/lib/host-patch/manifest.mjs",
@@ -64,6 +65,7 @@
     "client.*.js",
     "cordis.patch.yml",
     "scripts/lib/heartbeat.mjs",
+    "scripts/lib/runtime-identity.mjs",
     "scripts/lib/library-migration.mjs",
     "scripts/lib/prompt-selection.mjs",
     "scripts/lib/state-helpers.mjs",
@@ -100,6 +102,7 @@
     "scripts/lib/session-attachments.mjs",
     "scripts/lib/host-inspection.mjs",
     "scripts/lib/capabilities/status.mjs",
+    "scripts/lib/capabilities/profiles.mjs",
     "scripts/lib/prompt-framing.mjs",
     "scripts/lib/prompt-templates.mjs",
     "scripts/lib/system-prompt-update.mjs",
@@ -113,9 +116,13 @@
     "scripts/lib/routes/persistence.mjs"
   ],
   "scripts": {
+    "dev:check": "node scripts/dev-preview.mjs",
+    "dev:preview": "node scripts/dev-preview.mjs --start",
     "harness:check": "node scripts/check-syntax.mjs && node scripts/check-props.mjs",
-    "test": "node scripts/check-props.mjs && node scripts/host_api_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs",
+    "test": "node scripts/check-props.mjs && node scripts/capability_profiles_test.mjs && node scripts/capability_probe_test.mjs && node scripts/dev_preview_test.mjs && node scripts/host_api_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/work_comparison_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs",
     "test:client": "node scripts/client_render_test.mjs",
+    "bench": "node scripts/capability_probe_test.mjs",
+    "bench:work": "node scripts/live_work_comparison.mjs",
     "test:browser": "node scripts/browser_regression.mjs",
     "release:check": "node scripts/release_check.mjs",
     "test:docs": "node scripts/docs_test.mjs",
@@ -171,6 +178,7 @@
           "$DSH_HOME/dsh-prompt-manager-state.json",
           "$PLUGIN_ROOT/prompts/**",
           "进程入口、插件目录及其父级候选 package.json",
+          "$PLUGIN_ROOT 下运行时代码及包配置（只读生成加载指纹，不含提示词库或凭据）",
           "$DSH_PLUGINS_ROOT/dsh-user-approval/lib/index.js",
           "宿主 Loader 已加载配置树对应的配置文件（只读比较，不解析或执行）",
           "$DSH_PROFILE/package.json、cordis.patch.yml、pnpm-workspace.yaml、compatibility.json（宿主启停服务核对配置使用）"
@@ -257,7 +265,7 @@
         },
         "0.3.0-rc.2": {
           "level": "tested",
-          "details": "Windows x64、Node 24.24.0；隔离安装官方完整依赖，验证已有会话补登记、普通提示词和改写、头尾最终排序、跨回合增量更新、关闭和卸载撤回、完整模式边界、导入及删除组合保留正文、续跑、审批开关与豁免、原生入口写入及重载。模型响应固定；另在隔离浏览器验收独立页面入口、模板创建、草稿切换、全局应用、明确会话装配核对、能力状态及400/700px布局。新版源码补丁和文件监听尚未验证。"
+          "details": "Windows x64、Node 24.24.0；隔离安装官方完整依赖，验证已有会话补登记、普通提示词和改写、头尾最终排序、跨回合增量更新、关闭和卸载撤回、完整模式边界、导入及删除组合保留正文、续跑、审批开关与豁免、原生入口写入及重载。模型响应固定；另在隔离浏览器验收独立页面入口、模板创建、草稿切换、全局应用、明确会话装配核对、能力状态及400/700px布局。工具描述、审批 context 调整和旧源码补丁不支持；文件监听尚未验证。"
         }
       },
       "featureCompatibility": {
@@ -281,7 +289,7 @@
           ],
           "otherListedReleases": "unknown",
           "requires": "显式加载 strong，按当前锚点规划，应用与恢复均核对宿主和备份",
-          "unverified": [
+          "unsupported": [
             "0.3.0-rc.2"
           ]
         },

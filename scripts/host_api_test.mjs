@@ -14,6 +14,10 @@ assert.equal(promptHostFeatures({ systemUpdates() {} }).toolText.supported, fals
 assert.equal(promptHostFeatures({ systemUpdates() {} }).contextPolicy.supported, false);
 assert.equal(promptHostFeatures({ assemble() {} }).toolText.supported, true);
 assert.equal(promptHostFeatures({ assemble() {} }).contextPolicy.supported, true);
+assert.equal(promptHostFeatures(null).toolText.supported, false, "缺少宿主服务不能宣称支持");
+assert.equal(promptHostFeatures({}).contextPolicy.supported, false, "未知服务不能宣称支持");
+assert.equal(promptHostFeatures({ assemble() {}, refreshContext() {} }).toolText.supported, false, "按公开新版接口检测所有权边界");
+assert.equal(promptHostFeatures({ assemble() {}, refreshContext() {} }).contextPolicy.supported, false);
 let activate, listener;
 const scope = { systemPrompt: { systemUpdates() {}, section: () => () => {}, layers: { merge: () => new Map() } },
   on: (_name, handler) => { listener = handler; return () => {}; } };
@@ -23,4 +27,4 @@ activate(scope);
 const refreshed = await listener({}, {}, async () => ({ sections: [] }));
 assert.deepEqual(refreshed.sections.map(s => s.name), ["em:head", "em:tail"], "宿主服务重新注入后仍保留可撤回的空来源");
 hooks.disposeAll();
-console.log("host API: 10 assertions passed");
+console.log("host API: 14 assertions passed");

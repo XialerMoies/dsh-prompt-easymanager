@@ -6,7 +6,7 @@ const definitions = [
 ];
 const histories = new WeakMap();
 const busy = new WeakSet();
-const ownerOf = (ctx) => {
+export const ownerOf = (ctx) => {
   const rootKey = ctx?.constructor?.root;
   if (typeof rootKey === "symbol") return ctx[rootKey] ?? ctx;
   // Older Cordis exposes root directly; modern service proxies reject that lookup.
@@ -29,8 +29,11 @@ export async function entryManagement(ctx) {
     const matches = inventory.filter((item) => item.moduleName === definition.moduleName && item.patchId === definition.id);
     const row = matches.length === 1 ? matches[0] : null;
     const previous = history?.get(definition.id);
-    const lastChange = previous ? { ...previous, runtimeMatches: typeof row?.enabled === "boolean" && row.enabled === previous.enabled && Boolean(activeRow(definition.id)) === previous.enabled } : null;
+    const lastChange = previous ? { ...previous,
+      superseded: typeof row?.enabled === "boolean" && row.enabled !== previous.enabled,
+      runtimeMatches: typeof row?.enabled === "boolean" && row.enabled === previous.enabled && Boolean(activeRow(definition.id)) === previous.enabled } : null;
     return { id: definition.id, entryId: row?.entryId ?? null,
+      configuredEnabled: typeof row?.enabled === "boolean" ? row.enabled : null,
       editable: !error && Boolean(row?.entryId) && !row.readOnlyReason,
       reason: error || (row?.readOnlyReason ? "宿主将此入口标记为只读：" + row.readOnlyReason : !row ? "宿主没有提供唯一可编辑的入口" : null),
       lastChange,

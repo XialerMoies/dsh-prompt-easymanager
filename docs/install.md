@@ -42,6 +42,22 @@ GitHub 依赖会被锁定到精确提交；更新需要重新解析所选引用�
 
 ## 升级与进程重启验收（开发者）
 
+### 本地预览检查
+
+先在目标 Profile 中通过 DSH 安装工作区的本地链接，再从源码目录执行：
+
+```powershell
+npm run dev:check -- --host "C:/test/host/node_modules/@deepseek-ai/dsh" --home "C:/test/dsh-home" --profile web --port 3094
+npm run dev:preview -- --host "C:/test/host/node_modules/@deepseek-ai/dsh" --home "C:/test/dsh-home" --profile web --port 3094
+npm run dev:check -- --host "C:/test/host/node_modules/@deepseek-ai/dsh" --home "C:/test/dsh-home" --profile web --running
+```
+
+`dev:check` 只读核对宿主包、Profile 插件链接、数据文件 JSON 和源码指纹；加 `--running` 后，还核对加载进程、实际源码目录和加载时指纹。同版本源码有改动也会提示重启。缺链接时先修复安装，脚本不会自动重装或重建用户数据。
+
+`dev:preview` 先检查端口，再后台启动指定宿主，等本次进程写出 `ready` 加载记录后返回进程号和地址。端口被占用时拒绝启动，不停止已有进程。启动失败只停止本次创建的进程；日志保存在指定 home 的 `dev-preview.log`，可能含本地登录地址，请勿公开粘贴。加载成功仅确认插件就绪，页面仍需浏览器验收。
+
+### 升级流程
+
 在源码仓库中运行以下脚本，参数依次为旧、新发行包解压后的 `package` 目录，以及旧、新官方 DSH 的包目录（均含 `package.json`）：
 
 ```powershell

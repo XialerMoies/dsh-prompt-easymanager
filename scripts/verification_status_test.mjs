@@ -107,7 +107,7 @@ try {
   enabled = false;
   let text = render(rows());
   eq(text.includes("等待加载或重启"), true, "页面不把配置关闭冒充当前进程已停止");
-  eq(text.includes("已读取的配置：关闭；当前进程：已加载"), true, "页面同时展示配置与加载事实");
+  eq(text.includes("配置：关闭 · 进程：已加载"), true, "页面同时展示配置与加载事实");
   eq(text.includes("配置文件有尚未被当前加载树读取的变更"), true, "页面提示磁盘配置尚未同步");
   enabled = true;
   writeFileSync(approvalFile, "// [dsh-purge] approval bypass\n");

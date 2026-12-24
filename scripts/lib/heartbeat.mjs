@@ -118,6 +118,7 @@ export function makeHeartbeat(o) {
     // 版本对不上的时候，很多"怪问题"其实一句话就解释完了
     dsh: o.dshVersion ?? null,
     node: o.nodeVersion,
+    runtime: o.runtime ?? null,
 
     paths: {
       // ⚠️ 这个特别有用：它可能就是老名字（迁移还没落盘时），

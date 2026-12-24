@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
         style.id = "dpe-management-style";
         style.textContent = `
           .dpe-page{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:var(--dsw-alias-label-primary);box-sizing:border-box}
-          .dpe-page-inner{box-sizing:border-box;width:100%;max-width:944px;margin:0 auto;padding:28px 32px 24px;display:flex;flex-direction:column;gap:20px;flex:1;min-height:0;overflow:auto}
+          .dpe-page-inner{box-sizing:border-box;width:100%;max-width:944px;margin:0 auto;padding:24px 32px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;overflow:auto}
           .dpe-page-title{margin:0;font-size:21px;font-weight:600;line-height:1.4}
           .dpe-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
           .dpe-page-nav{display:flex;gap:16px;border-bottom:1px solid var(--dsw-alias-border-l2);padding-bottom:10px}
@@ -39,7 +39,7 @@ window.__ModuleLoader__.load({
           .dpe-page-toolbar,.dpe-page-region{min-width:0}
           .dpe-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
           .dpe-page-stack{display:flex;flex-direction:column;gap:0;min-width:0}
-          .dpe-page-block{padding:18px 0;border:0;border-top:1px solid var(--dsw-alias-border-l2);min-width:0}
+          .dpe-page-block{padding:16px 0;border:0;border-top:1px solid var(--dsw-alias-border-l2);min-width:0}
           .dpe-page-block h3,.dpe-controls h3{margin:0;font-size:14px;font-weight:600}
           .dpe-page-block p{font-size:13px;line-height:1.6;margin:10px 0;color:var(--dsw-alias-label-secondary)}
           .dpe-settings-status{font-size:12px;line-height:1.6;margin:0 0 14px;color:var(--dsw-alias-label-secondary)}
@@ -55,8 +55,8 @@ window.__ModuleLoader__.load({
           .dpe-page-footer{flex-shrink:0;border-top:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-background-primary);padding:14px 32px}
           .dpe-page-footer-inner{max-width:880px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
           .dpe-page-footer .dpe-page-save{margin:0}
-          .dpe-controls-group{padding:20px 0;border-top:1px solid var(--dsw-alias-border-l2)}
-          .dpe-controls-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;row-gap:14px;margin-top:16px}
+          .dpe-controls-group{padding:16px 0;border-top:1px solid var(--dsw-alias-border-l2)}
+          .dpe-controls-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:12px;margin-top:12px}
           .dpe-control-option{display:flex;flex-direction:column;gap:4px;min-width:0}
           .dpe-control-help{display:block;margin-left:24px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
           .dpe-controls-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-top:16px}
@@ -181,7 +181,7 @@ window.__ModuleLoader__.load({
         }))].concat(promptPanes.map(function (p) { return h("div", { key: p[0], hidden: pane !== p[0], className: "dpe-page-pane", role: "tabpanel", "aria-label": p[1] }, p[2]); })));
         return h("div", { className: "dpe-page" }, [h("div", { key: "content", className: "dpe-page-inner" }, [
           h("header", { key: "header", className: "dpe-page-heading" }, [h("h1", { key: "title", className: "dpe-page-title" }, "提示词管理"),
-            button(h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, "aria-hidden": true }, [h("path", { key: "shape", d: "m9.5 3-.5 2-2 .9-1.8-.6-2.5 4.4 1.5 1.4v2.2l-1.5 1.4 2.5 4.4 1.8-.6 2 .9.5 2h5l.5-2 2-.9 1.8.6 2.5-4.4-1.5-1.4v-2.2l1.5-1.4-2.5-4.4-1.8.6-2-.9-.5-2z" }), h("circle", { key: "center", cx: 12, cy: 12, r: 3 })]), function () { setRegion(region === "runtime" ? "overview" : "runtime"); }, { key: "runtime", variant: "ghost", "aria-label": "运行设置", title: "运行设置", "aria-pressed": region === "runtime" }),
+            button([h("svg", { key: "icon", width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, "aria-hidden": true }, [h("path", { key: "shape", d: "m9.5 3-.5 2-2 .9-1.8-.6-2.5 4.4 1.5 1.4v2.2l-1.5 1.4 2.5 4.4 1.8-.6 2 .9.5 2h5l.5-2 2-.9 1.8.6 2.5-4.4-1.5-1.4v-2.2l1.5-1.4-2.5-4.4-1.8.6-2-.9-.5-2z" }), h("circle", { key: "center", cx: 12, cy: 12, r: 3 })]), h("span", { key: "label" }, "运行设置")], function () { setRegion(region === "runtime" ? "overview" : "runtime"); }, { key: "runtime", variant: region === "runtime" ? "outline" : "ghost", "aria-label": "运行设置", title: "运行设置", "aria-pressed": region === "runtime" }),
           ]),
           h("nav", { key: "nav", className: "dpe-page-nav", role: "tablist", "aria-label": "管理区域" }, regions.slice(0, 2).map(function (r) { return button(r[1], function () { setRegion(r[0]); }, { key: r[0], role: "tab", "aria-selected": region === r[0], "aria-controls": "dpe-region-" + r[0], variant: "ghost" }); })),
           h("div", { key: "toolbar", className: "dpe-page-toolbar", hidden: region !== "overview" }, [
@@ -195,7 +195,12 @@ window.__ModuleLoader__.load({
           m.err && region !== "runtime" ? h("div", { key: "error", role: "alert", className: "dpe-page-error" }, [m.err, button("重新读取（保留草稿）", function () { m.loadPresets(); m.load(); m.loadSections(); })]) : null,
           m.message && region !== "runtime" ? h("div", { key: "notice", role: "status", style: HINT }, m.message) : null,
           regionNode("overview", overview), regionNode("prompts", prompts),
-          regionNode("runtime", props.capabilities),
+          regionNode("runtime", props.CapabilitiesBlock ? h(props.CapabilitiesBlock, {
+            onPreviewTemplate: function (id) {
+              var run = function () { setRegion("overview"); return m.previewTemplate(id); };
+              if (!beforeTransfer(run)) return run();
+            },
+          }) : props.capabilities),
           apply ? h(Modal, { key: "apply", open: true, title: "保存并应用", onClose: closeApply }, [
             h("p", { key: "hint", style: HINT }, "选择使用范围。保存完成后应用到所选范围。"),
             h("div", { key: "scope", style: ROW }, [

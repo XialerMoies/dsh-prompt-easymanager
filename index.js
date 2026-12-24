@@ -5,6 +5,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSessionInjector } from "./scripts/lib/session-injection.mjs";
 import { liveRootAgents } from "./scripts/lib/host-api.mjs";
+import { loadedIdentity } from "./scripts/lib/runtime-identity.mjs";
 import { createPromptLibrary, createPromptStore } from "./scripts/lib/prompt-library.mjs";
 import { presetForSession } from "./scripts/lib/presets.mjs";
 import { SECTION_SLOTS } from "./scripts/lib/section-slots.mjs";
@@ -56,6 +57,7 @@ const { stateFilePath, stateWritePath, prunePresets, readState, editActivePreset
   createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGACY_STATE_FILE });
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const RUNTIME_IDENTITY = loadedIdentity(HERE, BOOT_AT);
 
 const PROMPTS_DIR =
   process.env.DSH_PROMPT_EASYMANAGER_CATALOG !== undefined
@@ -101,6 +103,7 @@ function heartbeatBase(phase, extra) {
     version: PLUGIN_VERSION,
     dshVersion: dshVersion(),
     nodeVersion: process.version,
+    runtime: RUNTIME_IDENTITY,
     stateFile: stateFilePath(),
     stateWriteFile: stateWritePath(),
     stateDir: STATE_DIR,

@@ -69,6 +69,7 @@ const capCalls = [];
 const capListeners = new Map();
 runInNewContext(readFileSync(new URL("../client.editor.capabilities.js", import.meta.url), "utf8"), {
   window: { addEventListener(name, fn) { capListeners.set(fn, name); }, removeEventListener(name, fn) { capListeners.delete(fn); }, __ModuleLoader__: { load(reg) { capFactory = reg.factory; } } },
+  setTimeout, clearTimeout,
   fetch(url, options) { capCalls.push({ url, body: options.body && JSON.parse(options.body) }); return Promise.resolve({ ok: true, json: async () => url === "/caps" ? { settingsRevision: capRevision, capabilities: { toolText: false }, rows: [] } : {} }); },
 });
 let capRevision = "settings-old";

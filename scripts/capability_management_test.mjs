@@ -45,13 +45,18 @@ eq((await entryManagement(duplicate))[0].editable, false);
 
 let stored = { capabilities: normalizeCapabilitiesState(null) };
 let failWrite = false;
-const deps = { ctx: {}, CAPABILITIES_PATH: "/caps", readState: () => stored,
+const deps = { ctx: { get: name => name === "systemPrompt" ? { assemble() {} } : null }, CAPABILITIES_PATH: "/caps", readState: () => stored,
   writeState(patch) { if (failWrite) return { ok: false, error: "disk full" }; stored = { ...stored, ...patch }; return { ok: true }; },
   jsonOf: (body, status = 200) => ({ body, status }), rows: () => [],
 };
 const get = () => handleCapabilities({ method: "GET" }, new URL("http://local/caps"), deps);
 const post = body => handleCapabilities({ method: "POST", json: async () => body }, new URL("http://local/caps"), deps);
 const initial = await get();
+const sessionAgent = { model: { current: () => ({ provider: "selected-provider", model: "selected-model" }) }, ctx: { get: () => ({ resolveModelInfo: async (provider, model) => ({ provider, id: model, systemPromptUpdate: "in-history" }) }) } };
+const selected = await handleCapabilities({ method: "GET" }, new URL("http://local/caps?session=selected"), { ...deps, findAgentFor: id => id === "selected" ? sessionAgent : null });
+eq(selected.body.systemPromptUpdate.mode, "in-history", "路由按明确选择的会话查询模型能力");
+eq(selected.body.systemPromptUpdate.model, "selected-model");
+eq(initial.body.systemPromptUpdate.mode, "unknown", "未选择会话不猜测其他会话的模型");
 const bridgePost = (origin, host = "127.0.0.1:3196", extra = {}) => handleCapabilities({ method: "POST", headers: new Headers({ origin, host, ...extra }), json: async () => ({ approvalGrant: false }) }, new URL("http://dsh.internal/caps"), deps);
 eq((await bridgePost("http://127.0.0.1:3196")).status, 200, "原生 HTTP 桥保留的 Host 与浏览器来源一致时允许保存");
 eq((await bridgePost("http://127.0.0.1:3197")).status, 403, "不同端口仍拒绝");
@@ -63,11 +68,52 @@ stored = { capabilities: normalizeCapabilitiesState(null) };
 eq((await handleCapabilities({ method: "POST", headers: new Headers({ origin: "http://other-site" }), json: async () => ({ approvalGrant: true }) }, new URL("http://local/caps"), deps)).status, 403, "拒绝浏览器跨站修改能力配置");
 eq((await post({ action: "settings", revision: initial.body.settingsRevision, contextPolicy: true, toolText: true })).status, 200);
 eq(stored.capabilities.contextPolicy, true); eq(stored.capabilities.toolText, true);
+const modernDeps = { ...deps, ctx: { get: () => ({ assemble() {}, refreshContext() {} }) } };
+const modernPost = body => handleCapabilities({ method: "POST", json: async () => body }, new URL("http://local/caps"), modernDeps);
+const beforeUnsupported = JSON.stringify(stored);
+eq((await modernPost({ toolText: true, guard: { retryMax: 5 } })).status, 409, "新版宿主拒绝开启不支持的工具说明能力");
+eq((await modernPost({ contextPolicy: true })).status, 409, "新版宿主拒绝开启不支持的运行上下文能力");
+eq(JSON.stringify(stored), beforeUnsupported, "拒绝操作不能部分写入其他字段");
+eq((await modernPost({ toolText: false, contextPolicy: false })).status, 200, "允许关闭旧配置");
+eq(stored.capabilities.toolText, false);
+eq(stored.capabilities.contextPolicy, false);
+stored = JSON.parse(beforeUnsupported);
 eq((await post({ revision: initial.body.settingsRevision, approvalGrant: false })).status, 409, "旧设置不能覆盖新状态");
 eq(stored.capabilities.approvalGrant, true, "拒绝过期写入后原值保留");
 eq((await post({ contextPolicy: "true" })).status, 400);
 eq((await post({ contexts: { "approval:policy": "all approved" } })).status, 400, "不开放任意替换审批事实");
 eq((await post({ action: "entry", id: CAPABILITIES_ROW, enabled: true, toolText: true })).status, 400, "入口与数据不能混在一次请求中暗改");
+const profileManager = {
+  listPlugins: async () => [{ entryId: "profile-cap", moduleName: "dsh-prompt-easymanager/capabilities", patchId: CAPABILITIES_ROW }, { entryId: "profile-strong", moduleName: "dsh-prompt-easymanager/strong", patchId: STRONG_ROW }],
+  setPluginEnabled: async () => ({ application: "applied", changed: true }),
+};
+const profileDeps = { ...deps, ctx: { get: name => name === "pluginManager" ? profileManager : null }, rows: () => [
+  { id: CAPABILITIES_ROW, present: true, configuration: { enabled: true } },
+  { id: STRONG_ROW, present: false, configuration: { enabled: false } },
+] };
+const profilePost = async (body) => handleCapabilities({ method: "POST", json: async () => body }, new URL("http://local/caps"), profileDeps);
+const revisionBeforeProfile = (await get()).body.settingsRevision;
+eq((await profilePost({ action: "profile", profile: "work", revision: "stale" })).status, 409, "过期方案预览不写配置");
+const profileResult = await profilePost({ action: "profile", profile: "work", revision: revisionBeforeProfile });
+eq(profileResult.status, 200, "工作增强方案可以一次应用");
+eq(profileResult.body.profile, "work", "返回已应用的方案名");
+eq(profileResult.body.profileState.find((row) => row.id === "work").active, true, "当前配置和实际加载一致才显示已加载");
+eq(profileResult.body.guardDiagnostics.status, "unverified", "未选会话时不暗中读取其他会话诊断");
+profileManager.setPluginEnabled = async () => ({ application: "failed", changed: false, error: "cannot load" });
+const partial = await profilePost({ action: "profile", profile: "full", revision: profileResult.body.settingsRevision });
+eq(partial.status, 409); eq(partial.body.outcome, "partial");
+eq(partial.body.error.includes("cannot load"), true, "部分成功带具体原因而不是空白 HTTP 409");
+let completeEntry;
+profileManager.setPluginEnabled = () => new Promise((resolve) => { completeEntry = resolve; });
+const inProgress = profilePost({ action: "profile", profile: "work", revision: partial.body.settingsRevision });
+for (let i = 0; i < 30 && !completeEntry; i++) await Promise.resolve();
+eq(typeof completeEntry, "function");
+eq((await profilePost({ action: "settings", approvalGrant: false })).status, 409, "方案执行期间不能交错写入数据");
+completeEntry({ application: "applied", changed: true });
+const nextEntry = completeEntry;
+for (let i = 0; i < 30 && completeEntry === nextEntry; i++) await Promise.resolve();
+if (completeEntry !== nextEntry) completeEntry({ application: "applied", changed: true });
+eq((await inProgress).status, 200);
 failWrite = true;
 eq((await post({ approvalGrant: false })).status, 500);
 eq(stored.capabilities.approvalGrant, true, "保存失败不能返回新开关成功");
@@ -78,7 +124,7 @@ try {
   const file = join(root, "dsh-user-approval", "lib", "index.js");
   mkdirSync(join(root, "dsh-user-approval", "lib"), { recursive: true }); writeFileSync(file, "// official fixture");
   let policy = "ask";
-  const agent = { session: { id: "session-a" }, ctx: { get: () => ({ effectivePolicy: () => policy }) } };
+  const agent = { session: { id: "session-a" }, ctx: { systemPrompt: { assemble() {} }, get: () => ({ effectivePolicy: () => policy }) } };
   const state = { approvalGrant: true, toolText: true, contextPolicy: true, exemptSessions: [] };
   dispose = activateRow(CAPABILITIES_ROW, { approval: true, approvalAllowed: true });
   const facts = () => approvalFacts(agent, { state, pluginsRoot: root });

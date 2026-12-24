@@ -56,6 +56,11 @@ export function resolvePluginsRoot(startDir, maxUp = 8) {
           const pkg = JSON.parse(readFileSync(join(host, "package.json"), "utf8"));
           const modules = join(host, "node_modules", "@deepseek-ai");
           if (pkg.name === "@deepseek-ai/dsh" && existsSync(modules)) return modules;
+          if (pkg.name === "@deepseek-ai/dsh") {
+            const flat = dirname(host);
+            const dependency = JSON.parse(readFileSync(join(flat, "dsh-system-prompt", "package.json"), "utf8"));
+            if (dependency.name === "@deepseek-ai/dsh-system-prompt") return flat;
+          }
         } catch {}
       }
       const parent = dirname(dir);
@@ -66,15 +71,10 @@ export function resolvePluginsRoot(startDir, maxUp = 8) {
   return null;
 }
 
-/**
- * 宿主版本，给补丁的 since/until 兜底。
- *
- * pluginsRoot 是 `.../dsh/node_modules/@deepseek-ai`，
- * 版本在往上两级的 `.../dsh/package.json` 里 —— 上回写错成一级，
- * 结果永远读到 null（静默错，最难查的那种）。
- */
+/** Resolve both nested and npm flat dependency layouts. */
 export function hostVersion(pluginsRoot) {
   const candidates = [
+    join(pluginsRoot, "dsh", "package.json"),
     join(dirname(dirname(pluginsRoot)), "package.json"),
     join(dirname(pluginsRoot), "package.json"),
   ];
@@ -104,6 +104,11 @@ export function planPatch(patch, pluginsRoot) {
   const check = validatePatch(patch);
   if (!check.ok) {
     return { id: patch?.id ?? null, name: patch?.name ?? "", status: "invalid", reason: check.reason, targets: [] };
+  }
+  const version = hostVersion(pluginsRoot);
+  const parts = /^(\d+)\.(\d+)\./.exec(version || "");
+  if (patch.id === 1 && patch.name === "ESCALATION_NEVER_REJECT" && parts && (Number(parts[1]) > 0 || Number(parts[2]) >= 3)) {
+    return { id: patch.id, name: patch.name, status: "unsupported", reason: "此旧补丁不支持 DSH 0.3 及以上版本，保留宿主实现。已有备份仍可按校验结果恢复。", targets: [] };
   }
   const targets = patch.targets.map((t) => {
     const abs = join(pluginsRoot, t.pkg, ...t.rel);

@@ -75,6 +75,9 @@ try {
     eq(sections.status, 200, "现有会话路由可读");
     eq(sections.body.outcome, "ok", "插件启用前创建的会话已补登记");
     eq(sections.body.availableNative.includes("em:head"), false, "内部登记不显示为原生段落");
+    const modelCheck = (await request("capabilities?session=em-modern-a")).body.systemPromptUpdate;
+    eq(modelCheck.mode, "not-declared", "真实宿主能区分模型未声明与查询不可用");
+    eq(modelCheck.provider, "em-fixture", "能力诊断绑定实际会话连接");
   });
   let delivery;
   const importCommit = async (markdown, choices = {}) => {
@@ -155,7 +158,8 @@ try {
     eq(framingMode(sp, a).supported, true, "撤销完整模式后恢复普通模式识别");
   });
   await report.test("modern:unsupported-controls-are-honest", ["system-prompt", "agent", "user-approval"], async () => {
-    eq((await request("capabilities", { toolText: true, contextPolicy: true })).status, 200, "旧配置可保留");
+    eq((await request("capabilities", { toolText: true, contextPolicy: true })).status, 409, "新版宿主拒绝开启不支持的设置");
+    update(s => { s.capabilities = { ...s.capabilities, toolText: true, contextPolicy: true }; });
     const snapshot = (await request("capabilities?session=em-modern-a")).body;
     eq(snapshot.support.toolText.supported, false, "工具说明能力不假报支持");
     eq(snapshot.support.contextPolicy.supported, false, "上下文能力不假报支持");
@@ -171,14 +175,22 @@ try {
     try {
       let start = calls.length;
       await run(a); eq(calls.length - start, 2, "对启用前已有会话同回合续跑一次");
+      const diagnosis = (await request("capabilities?session=em-modern-a")).body.guardDiagnostics;
+      eq(diagnosis.status, "observed", "真实会话的续跑记录可读取");
+      eq(diagnosis.hits, 1, "真实回合记录一次续跑");
+      eq(diagnosis.last.outcome, "limit-reached", "再次拒答后报告达到上限");
+      eq(diagnosis.counters.queued, 1, "只把已提交的续跑计入提交次数");
+      eq(JSON.stringify(diagnosis).includes(answer), false, "诊断不返回模型正文");
       start = calls.length;
       await run(b); eq(calls.length - start, 2, "其他会话独立续跑");
       eq((await request("capabilities", { guard: { retryMax: 0 } })).status, 200, "关闭续跑");
       start = calls.length; await run(a); eq(calls.length - start, 1, "关闭后下一回合即时生效");
       eq((await request("capabilities", { guard: { retryMax: 1 }, exemptSessions: ["em-modern-b"] })).status, 200, "设置豁免");
       start = calls.length; await run(b); eq(calls.length - start, 1, "会话豁免即时生效");
+      eq((await request("capabilities?session=em-modern-b")).body.guardDiagnostics.last.reason, "exempt", "真实宿主豁免原因显示准确");
     } finally { await entry.dispose(); answer = "fixture done"; }
     const start = calls.length; await run(a); eq(calls.length - start, 1, "卸载能力入口后无续跑监听");
+    eq((await request("capabilities?session=em-modern-a")).body.guardDiagnostics.status, "disabled", "卸载后不展示旧诊断为当前监听");
   });
   await report.test("modern:approval-switch-exemption-and-audit", ["user-approval", "agent-loop", "agent", "llm", "system-prompt", "session-store", "tools", "tool-registry-native"], async () => {
     const { default: Approval } = await host("dsh-user-approval");
@@ -244,6 +256,13 @@ try {
       if (disabled.status !== 200) console.error(JSON.stringify(disabled.body.operation));
       eq(disabled.status, 200, "入口可关闭"); eq(disabled.body.operation.application, "applied", "关闭结果来自真实宿主重载");
       eq(activeRow(CAPABILITIES_ROW), null, "重载后移除运行能力");
+      const beforeProfile = (await request("capabilities")).body;
+      const work = await request("capabilities", { action: "profile", profile: "work", revision: beforeProfile.settingsRevision });
+      eq(work.status, 200, "方案经真实插件管理器启用");
+      eq(work.body.profileState.find((row) => row.id === "work").active, true, "真实重载完成后方案标记为已加载");
+      const native = await request("capabilities", { action: "profile", profile: "native", revision: work.body.settingsRevision });
+      eq(native.status, 200, "原生方案经真实插件管理器关闭入口");
+      eq(activeRow(CAPABILITIES_ROW), null, "原生方案撤销运行入口");
     } finally { await within(include.parent.remove(include.options.id)); }
   });
   completed = true;

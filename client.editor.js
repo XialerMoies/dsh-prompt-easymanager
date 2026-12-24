@@ -35,7 +35,7 @@ window.__ModuleLoader__.load({
         var capabilities = props.CapabilitiesBlock && react.createElement(props.CapabilitiesBlock);
         if (props.ManagementPage) return react.createElement(props.ManagementPage, {
           model: m, ComboBlock: props.ComboBlock, comboProps: comboProps, library: library,
-          sections: sections, capabilities: capabilities, ReviewBlock: props.ReviewBlock, ControlsBlock: props.ControlsBlock,
+          sections: sections, capabilities: capabilities, CapabilitiesBlock: props.CapabilitiesBlock, ReviewBlock: props.ReviewBlock, ControlsBlock: props.ControlsBlock,
         });
         return react.createElement("div", { style: api.style.SECTION }, [
           react.createElement("div", { key: "header", style: { display: "flex", flexDirection: "column", gap: "4px" } }, [

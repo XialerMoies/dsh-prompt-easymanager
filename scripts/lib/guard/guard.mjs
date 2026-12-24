@@ -18,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import { liveRootAgents } from "../host-api.mjs";
 import { looksLikeRefusal, refusalMatchIndex, textOfContent, DEFAULT_NUDGE, DEFAULT_NUDGE_EN } from "./refusal.mjs";
 import { MODES, classifyRequest, nudgeForMode } from "./mode.mjs";
+import { observeDecision, observeSubmission, registerGuard, unregisterGuard } from "./diagnostics.mjs";
 
 export const PLUGIN_NAME = "dsh-prompt-easymanager/guard";
 
@@ -63,7 +64,7 @@ export function lastAssistantText(events) {
     if (event.type !== "assistant/message" && event.type !== "assistant/attempt") continue;
     const message = event.data?.message ?? event.data;
     const text = textOfContent(message?.content?.content ?? message?.content);
-    if (text) return text;
+    return text;
   }
   return "";
 }
@@ -175,20 +176,31 @@ export function install(agentCtx, options = {}) {
       stats.turn = turn;
       stats.hits = 0;
       stats.lastMatch = -1;
+      stats.diagnostic = null;
     }
     const verdict = decide(payload, { config, events, stats, isExempt: options.isExempt });
+    const record = observeDecision(stats, verdict);
     if (!verdict.act) return;
     const message = makeNudgeMessage(verdict.text);
+    const method = config.keepTurnOpen === false ? "followup" : "steer";
+    let delivery;
     try {
-      if (config.keepTurnOpen === false) payload.agent.followup(message);
-      else payload.agent.steer(message);
+      delivery = payload.agent[method](message);
     } catch {
+      observeSubmission(stats, record, method, "failed");
       return;
     }
     stats.hits += 1;
     stats.lastMatch = verdict.match;
     stats.lastMode = verdict.mode ?? null;
     stats.lastAt = new Date().toISOString();
+    if (delivery && typeof delivery.then === "function") {
+      return Promise.resolve(delivery).then(
+        () => observeSubmission(stats, record, method, "queued"),
+        () => observeSubmission(stats, record, method, "failed"),
+      );
+    }
+    observeSubmission(stats, record, method, "queued");
   });
   return { dispose, stats };
 }
@@ -222,9 +234,11 @@ export const plugin = {
           },
         });
         handles.set(agent, handle);
+        registerGuard(agent, handle.stats);
       };
       const onDisposed = ({ agent }) => {
         handles.get(agent)?.dispose?.();
+        unregisterGuard(agent);
         handles.delete(agent);
       };
       const offCreated = ctx.on("agent/created", onCreated);
@@ -236,7 +250,7 @@ export const plugin = {
       return () => {
         offCreated?.();
         offDisposed?.();
-        for (const handle of handles.values()) handle.dispose?.();
+        for (const [agent, handle] of handles) { handle.dispose?.(); unregisterGuard(agent); }
         handles.clear();
       };
     });

@@ -194,6 +194,7 @@ export function mountHostRoutes(ctx, deps) {
 
       const capabilitiesResponse = await handleCapabilities(request, url, {
         ctx, injector,
+        findAgentFor: (id) => findAgentFor(ctx, id),
         CAPABILITIES_PATH,
         readState,
         writeState,

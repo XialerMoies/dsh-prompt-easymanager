@@ -96,7 +96,7 @@ export function applyHostPatch(pluginsRoot, id) {
   }
   if (plan.status !== "pending") {
     appendAudit(auditFile(), { event: "apply-refused", id: patch.id, reason: plan.status, hostRoot: resolve(pluginsRoot), bootId: BOOT_ID, changed: false, action: "apply", outcome: "refused" });
-    return { ok: false, reason: `状态 ${plan.status}，不能写入（先 diagnose）`, plan };
+    return { ok: false, reason: plan.reason || `状态 ${plan.status}，不能写入（先 diagnose）`, plan };
   }
 
   let result;
