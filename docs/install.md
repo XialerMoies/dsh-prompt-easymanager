@@ -2,7 +2,7 @@
 
 ## 安装发布版本
 
-0.5.2 当前待发行；固定 tag 安装在发布后可用。本地生成的 0.5.2 tgz 可按下一节安装，也可显式跟随开发分支。
+当前发行版本为 0.5.2。可从固定 tag 安装，或下载发行版 tgz 按下一节安装；也可显式跟随开发分支。
 
 ```powershell
 dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
