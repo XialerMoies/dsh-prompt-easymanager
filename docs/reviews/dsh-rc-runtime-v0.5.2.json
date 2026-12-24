@@ -1,0 +1,490 @@
+{
+  "generatedAt": "2026-12-24T21:39:24.921Z",
+  "pluginVersion": "0.5.2",
+  "testedCommit": "57229fd4b862fb8fbd034057d804da9cf3e2780d",
+  "workflow": {
+    "runId": 51670630701,
+    "url": "https://github.com/XialerMoies/dsh-prompt-easymanager/actions/runs/51670630701",
+    "conclusion": "success"
+  },
+  "environment": {
+    "platform": "ubuntu-latest",
+    "node": "24.24.0",
+    "model": "fixed local adapter; no external model requests"
+  },
+  "artifactSha256": "e6c604c69ee6654329fd17286011daf5037c8c165878c91ae4faaf3f02473164",
+  "scope": "All 17 RC releases: core acceptance. Two baselines additionally run the existing full enhancement suite. No per-RC browser or real-model acceptance.",
+  "rows": [
+    {
+      "version": "0.2.0-rc.1",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 37,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+        "session": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+        "agent": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+        "system-prompt": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+        "tools": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+        "llm": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+        "agent-loop": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2"
+      }
+    },
+    {
+      "version": "0.2.0-rc.2",
+      "scope": "full",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 16,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 133,
+      "tests": [
+        "guard:cross-session-and-turn",
+        "persona:disabled",
+        "persona:community",
+        "persona:disabledGroup",
+        "persona:conditionalOff",
+        "persona:conditionalOn",
+        "persona:empty",
+        "persona:complete",
+        "core:persona-routes",
+        "framing:templates-scope-every-step-and-mode",
+        "core:import-and-rollback",
+        "capabilities:actual-context-tool-text-and-settings",
+        "approval:policy-exemption-and-audit",
+        "strong:checks-patch-new-process-and-recovery",
+        "core:unload-removes-projection",
+        "management:native-profile-persistence-and-loader-reconciliation"
+      ],
+      "hostFiles": {
+        "system-prompt": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+        "persona": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+        "user-approval": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+        "sandbox": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+        "agent-loop": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+        "llm": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+        "agent": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+        "session": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+        "tools": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+        "agent-preset-registry": "ed62d573b8cc6d7ed3e3cb7932dbf5e237f5a603b3cc9d9e586187db00e821cc",
+        "session-projection": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+        "sandbox-policy": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+        "permission-presets": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+        "app-boot": "234db45e1b3f8c683b5bc1f551948b2a2ec52a6468c7b6937725a23f1c0e0d96",
+        "plugin-manager": "f46a48b3422927eea5605a70b78502e06ef9ceaa29d7a73f4a7f742361ff51c8"
+      }
+    },
+    {
+      "version": "0.2.1-rc.1",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+        "session": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+        "agent": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+        "system-prompt": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+        "tools": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+        "llm": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+        "agent-loop": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      }
+    },
+    {
+      "version": "0.2.1-rc.2",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+        "session": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+        "agent": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+        "system-prompt": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+        "tools": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+        "llm": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+        "agent-loop": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      }
+    },
+    {
+      "version": "0.2.1-rc.3",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+        "session": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+        "agent": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+        "system-prompt": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+        "tools": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+        "llm": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+        "agent-loop": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      }
+    },
+    {
+      "version": "0.2.1-rc.4",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+        "session": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+        "agent": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+        "system-prompt": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+        "tools": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+        "llm": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+        "agent-loop": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      }
+    },
+    {
+      "version": "0.2.1-rc.5",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+        "session": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+        "agent": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+        "system-prompt": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+        "tools": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+        "llm": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+        "agent-loop": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      }
+    },
+    {
+      "version": "0.2.2-rc.1",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+        "session": "6fad466aa1f7aa64bfa038681ead5721f66c88e9891e25d357d2b8edbccd5494",
+        "agent": "8673b5cfadfbb6e6ce0bcb341d0ea2877adc2986eab1c2b6c8baf32726534c92",
+        "system-prompt": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7",
+        "tools": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd",
+        "tool-executor-native": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+        "llm": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a",
+        "agent-loop": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1"
+      }
+    },
+    {
+      "version": "0.2.2-rc.2",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+        "session": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+        "agent": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+        "system-prompt": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+        "tools": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+        "tool-executor-native": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+        "llm": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+        "agent-loop": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8"
+      }
+    },
+    {
+      "version": "0.2.2-rc.3",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+        "session": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+        "agent": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+        "system-prompt": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+        "tools": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+        "tool-executor-native": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+        "llm": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+        "agent-loop": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8"
+      }
+    },
+    {
+      "version": "0.2.2-rc.4",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+        "session": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+        "agent": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+        "system-prompt": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+        "tools": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+        "tool-executor-native": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+        "llm": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+        "agent-loop": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8"
+      }
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-projection": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+        "session": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+        "agent": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+        "system-prompt": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+        "tools": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+        "tool-executor-native": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+        "llm": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+        "agent-loop": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8"
+      }
+    },
+    {
+      "version": "0.3.0-rc.1",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-data-persisted": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+        "session-projection": "f1ed5371f3dc1cefbbc739be8d9f1588db814ca3e915dc3d4b743c903c18a853",
+        "session-store": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+        "agent": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+        "system-prompt": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+        "tools": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+        "tool-registry-native": "59aae95cdc712e67579e51d3b034a045cea24de45ef5287e94731eef37d0f382",
+        "llm": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+        "agent-loop": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6"
+      }
+    },
+    {
+      "version": "0.3.0-rc.2",
+      "scope": "full",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 107,
+      "tests": [
+        "modern:preexisting-agents-and-core-routes",
+        "modern:framing-sort-scope-literals-and-withdrawal",
+        "modern:ordinary-rewrite-and-restore",
+        "modern:ordinary-library-import-delete-and-retirement",
+        "modern:complete-mode-is-preserved",
+        "modern:unsupported-controls-are-honest",
+        "modern:guard-existing-agents-dynamic-state-and-unload",
+        "modern:approval-switch-exemption-and-audit",
+        "modern:unload-retires-committed-framing",
+        "modern:profile-management-persistence-and-reload"
+      ],
+      "hostFiles": {
+        "system-prompt": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+        "persona": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+        "agent": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+        "agent-loop": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+        "session-store": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+        "session-data-persisted": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+        "session-projection": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad",
+        "llm": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+        "tools": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+        "tool-registry-native": "59aae95cdc712e67579e51d3b034a045cea24de45ef5287e94731eef37d0f382",
+        "agent-preset-registry": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+        "user-approval": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d",
+        "plugin-manager": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+        "app-boot": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+      }
+    },
+    {
+      "version": "0.3.0-rc.3",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-data-persisted": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+        "session-projection": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad",
+        "session-store": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+        "agent": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+        "system-prompt": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+        "tools": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+        "tool-registry-native": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+        "llm": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+        "agent-loop": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+      }
+    },
+    {
+      "version": "0.3.0-rc.4",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-data-persisted": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+        "session-projection": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad",
+        "session-store": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+        "agent": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+        "system-prompt": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+        "tools": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+        "tool-registry-native": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+        "llm": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+        "agent-loop": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+      }
+    },
+    {
+      "version": "0.3.0-rc.5",
+      "scope": "core",
+      "completed": true,
+      "fullyVerified": true,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "assertions": 39,
+      "tests": [
+        "core:routes-independent-rewrite-and-import",
+        "core:session-scope-framing-and-next-turn",
+        "core:delete-body-clears-reference-preserves-combination",
+        "core:complete-mode-and-unsupported-settings"
+      ],
+      "hostFiles": {
+        "session-data-persisted": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+        "session-projection": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad",
+        "session-store": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+        "agent": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+        "system-prompt": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+        "tools": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+        "tool-registry-native": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+        "llm": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+        "agent-loop": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+      }
+    }
+  ]
+}
