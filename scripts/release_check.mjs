@@ -6,13 +6,14 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { releaseVersions } from "./lib/release-versions.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PKG = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
 const NODE = process.execPath;
 // Explicit release baseline; never infer validation coverage from the developer's installed version.
-const DSH_VERSIONS = ["0.2.0-rc.2", "0.3.0-rc.2"];
+const DSH_VERSIONS = releaseVersions(process.env.DSH_RELEASE_VERSION);
 let packedFiles = [];
 
 function run(command, args, options = {}) {
@@ -117,7 +118,8 @@ try {
     console.log("验证发行包：DSH " + version);
     const reportPath = join(work, "dsh-acceptance-" + version + ".json");
     const cleanResult = run(NPM, ["run", "test:dsh:clean", "--", version], {
-      env: { ...process.env, DSH_TEST_PLUGIN_ROOT: installedDir, DSH_TEST_REPORT: reportPath },
+      env: { ...process.env, DSH_TEST_PLUGIN_ROOT: installedDir, DSH_TEST_REPORT: reportPath,
+        DSH_TEST_SCOPE: ["0.2.0-rc.2", "0.3.0-rc.2"].includes(version) ? "full" : "core" },
     });
     console.log(cleanResult.stdout.trim());
     const report = JSON.parse(readFileSync(reportPath, "utf8"));
@@ -133,7 +135,7 @@ try {
     console.log(`指定安装目录通过：${configuredDir}`);
   }
 
-  console.log(`发布检查通过：${PKG.name}@${PKG.version}`);
+  console.log(`${process.env.DSH_RELEASE_VERSION ? "单版本发行验收" : "完整发行检查"}通过：${PKG.name}@${PKG.version}；DSH ${DSH_VERSIONS.join(", ")}`);
   console.log(`tgz 可安装并加载：${archive}`);
   console.log(`客户端文件已同步：${clientFiles(ROOT).join(", ")}`);
 } finally {

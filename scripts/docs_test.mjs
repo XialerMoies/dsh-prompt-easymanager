@@ -777,10 +777,11 @@ const readme = readFileSync(at("README.md"), "utf8");
   //
   //    ⚠️ 这几条是当前有证据的版本（0.1.7-rc.2 真跑过，后续版本比对过
   //       依赖包哈希并完成了隔离安装启动）。多放行一个版本 = 声称了没验证过的事。
-  for (const v of ["0.1.7-rc.2", "0.2.0-rc.1", "0.2.0-rc.2", "0.2.1-alpha.1"]) {
+  const rcTargets = JSON.parse(readFileSync(at("scripts", "dsh-rc-versions.json"), "utf8"));
+  for (const v of ["0.1.7-rc.2", "0.2.1-alpha.1", ...rcTargets]) {
     eq(satisfies(v, range), true, "  engines.dsh 覆盖了 " + v);
   }
-  for (const v of ["0.1.7-rc.1", "0.3.0-rc.1", "0.3.0", "0.0.9"]) {
+  for (const v of ["0.1.7-rc.1", "0.2.0-rc.3", "0.2.1-rc.6", "0.2.2-rc.6", "0.3.0-rc.6", "0.3.0", "0.4.0-alpha.1", "0.0.9"]) {
     eq(satisfies(v, range), false, "  engines.dsh **没有**放行没测过的 " + v);
   }
 

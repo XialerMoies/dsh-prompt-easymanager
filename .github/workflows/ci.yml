@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'compat/**']
   pull_request:
 
 permissions:
@@ -38,6 +38,34 @@ jobs:
       - name: Verify package contents
         run: npm run pack:check
 
-      - name: Build and install release tarball
-        if: matrix.node-version == '24.x'
+  compatibility-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.matrix.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - id: matrix
+        run: node -e 'const fs = require("node:fs"); fs.appendFileSync(process.env.GITHUB_OUTPUT, "versions=" + JSON.stringify(require("./scripts/dsh-rc-versions.json")) + "\n");'
+
+  compatibility:
+    name: DSH ${{ matrix.dsh-version }}
+    needs: [test, compatibility-matrix]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        dsh-version: ${{ fromJSON(needs.compatibility-matrix.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - run: npm install --ignore-scripts
+      - name: Verify installed artifact on the exact official DSH release
+        env:
+          DSH_RELEASE_VERSION: ${{ matrix.dsh-version }}
         run: npm run release:check

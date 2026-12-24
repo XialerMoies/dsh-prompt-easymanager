@@ -1,0 +1,1435 @@
+{
+  "generatedAt": "2026-12-24T21:06:02.613Z",
+  "registry": "https://registry.npmjs.org",
+  "scope": "Official source symbols and hashes only; not functional, browser, model or full dependency compatibility evidence.",
+  "rows": [
+    {
+      "version": "0.2.0-rc.1",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.0-rc.1",
+          "name": "system-prompt",
+          "integrity": "sha512-AZC0HBWaiopkVcJXh/WEzyyF19+/yBPnbuLrZoD7h+UJYF8iG8tlDabauWfMw+dvgoYe9hIiTV2EcFRv4AgJhw==",
+          "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+          "typesSha256": "954717f76586dc0e824f74bb51378529cf4963aff4582e3d25a7bc3c8142727d",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": false
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "agent",
+          "integrity": "sha512-PQ4Qtu7QiI6j2n730p8RJ+u4l7ywwhVJ4NeIe/Tj86hBYYZNvNT8iMhViECn+GSepAk7GmM/1eb7e7hvmYhsKA==",
+          "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "agent-loop",
+          "integrity": "sha512-01JWFfTcne/44tqfGLAOH0KkMicq6VVFBV1YjQbO9vj6Q0SmcHsPObm11fP0opEZIqEmdUN5wwS6LAzCjViDlg==",
+          "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "persona",
+          "integrity": "sha512-iq618bx0VAswW8JmetEA9BvC7ouRSPqSfoC3iOhIrh414fYYahrebDcbMmAQixBAs5xyDOs6sR3lbdBJgiNgQQ==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "llm",
+          "integrity": "sha512-F5ZlBG8z8o5PfEWeEF/PN9t/A1N/oEErvqmpqE4J8f9mJR85DvBdV+rjDs7OjAbMJsJ8INjkbroruG5NNKDg5A==",
+          "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+          "typesSha256": "c5e3c6d92c7c2cf1529ff34eeaf0af92ccee56f2e5ae0f06c36f8548736f9c55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "plugin-manager",
+          "integrity": "sha512-5GVhQcwQi1O9UG4YTNgvR+PO3BDV9+XAAF2+YrIm2ycFwQ60bk2wevpepm7Pcw+g4dD9pmjigg4OY0pC4YBHjg==",
+          "sha256": "f46a48b3422927eea5605a70b78502e06ef9ceaa29d7a73f4a7f742361ff51c8",
+          "typesSha256": "dd11912bf1e2f3f6bb8dfbbeecbe56c3267e068b13e6f4fe6c78c27940c93448",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.1",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-66oQDnV4N0vaolLb+/YjfnDlK1+HeIORqCs0kAVsDeyFCKwyxvQhy6JJdAfm8S1nhQdC5Qo8u4IQ9UjYjhlncA==",
+          "sha256": "ed62d573b8cc6d7ed3e3cb7932dbf5e237f5a603b3cc9d9e586187db00e821cc",
+          "typesSha256": "03cf74da393804e5e49fac60d89d397793d14985c19c67d624c95c7a8250db8d",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.0-rc.2",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.0-rc.2",
+          "name": "system-prompt",
+          "integrity": "sha512-ZZNk2gkXFV8CIT0IOZXS+pFaxNVJaRknYyH2vc4ZgZAiHKT+RqUYNr8e1F5Kp0AaN0DNlcTkjOGP5MCxeXfDjg==",
+          "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+          "typesSha256": "954717f76586dc0e824f74bb51378529cf4963aff4582e3d25a7bc3c8142727d",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": false
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "agent",
+          "integrity": "sha512-CUkbU+c1G0ETXkpoLkpAFo5midz66FQGtlgQOP9pzvU9H3zJQVl4H5LrhhGVbEXKLFgdbtQiOynEW8hpWn3y0Q==",
+          "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "agent-loop",
+          "integrity": "sha512-Ayi1L7s1LIJAq3iCCRFDCGM9Y2lriGlV6nblIYXhKrq+J8bUFQtOdfBYNE1N39WcYb3CwSvTNHDtzZ4oW6MZ6A==",
+          "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "persona",
+          "integrity": "sha512-GfOs+GRlYVN4KHmCmAYal7aONmNQ9Z8m5yLwZKVC2c9tG1TsF2+wU+sHUXU1KrStdF5UDOKoE5qMhz2lPkC6xA==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "llm",
+          "integrity": "sha512-6QFrQn/h0iNqCfPpgQidnHtLSpA99A7ZND/uYKaGSd/4BGP8KBhuRd0w63e9s4u+hfW8jc3j29WKcNLIOeUfcA==",
+          "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+          "typesSha256": "c5e3c6d92c7c2cf1529ff34eeaf0af92ccee56f2e5ae0f06c36f8548736f9c55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "plugin-manager",
+          "integrity": "sha512-WnLDgkj3snW8YnOESlAhHTYerLSZBVEqYlup8XHJBXly2SnOTG6GG11phLvngocSDbhvMI6PB3L2oWkFNTYNFQ==",
+          "sha256": "f46a48b3422927eea5605a70b78502e06ef9ceaa29d7a73f4a7f742361ff51c8",
+          "typesSha256": "dd11912bf1e2f3f6bb8dfbbeecbe56c3267e068b13e6f4fe6c78c27940c93448",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.0-rc.2",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-Awdhxsnm85ZrQASUc/fLpBHnggAnI2ar7RIJL++Lcy04Hx9q/INqJlFfCKVL68ugZGh14iJNy5/OM+ZfcmbjUw==",
+          "sha256": "ed62d573b8cc6d7ed3e3cb7932dbf5e237f5a603b3cc9d9e586187db00e821cc",
+          "typesSha256": "03cf74da393804e5e49fac60d89d397793d14985c19c67d624c95c7a8250db8d",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.1-rc.1",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.1-rc.1",
+          "name": "system-prompt",
+          "integrity": "sha512-eN3FLgoRWIYyqSbe98PbutYbS7JDfhJDdD6BfCV6uObc70qWdP+g7XUvRIbw+JjMZpZVPCP2MHwK43ETmU9k6g==",
+          "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+          "typesSha256": "8ddabd2930e7405b85e6b3b0e6698e2084ce7550abd5e945d5d2016b47963bec",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "agent",
+          "integrity": "sha512-lwnLPKbEixZdMfYgTWmeUiDaQIKgYjdhjNxF7DRDVljaknanivsSAwSUqyJ6ze3xnsBU36CZ365faeEduNEGdQ==",
+          "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "agent-loop",
+          "integrity": "sha512-FiSNfvpoMP9XSFUirQchRG4mDhNvQx/Ia5OdbkJzEDMUckZ+ecailEmvLn7bcl6EhfmEmAKvzUyuNs4C9qHM1Q==",
+          "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "persona",
+          "integrity": "sha512-iNVeqIPHUUZFZ9HKEsXhEE0ZfibzixpXLb1mhoCI9Njpwb4+KCf+Yl/2uas22h25CjV/iHZVJktoKPdcnJXGVg==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "llm",
+          "integrity": "sha512-4yIQJlXxZ8vabIo5nmYdqUlk4FFgICq3bCTieTKCNmqNEYU3NrlHwGXDXWgK+w7JuJqh3ofO3RaLMxVjNCEu6w==",
+          "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "plugin-manager",
+          "integrity": "sha512-M85PkuuD6pdX1lDnN4D8RVThHFHeUhEsCRdsrNYRkGpdSr4MYkI8QNGy5cv7IA2OuR/rZlWW4PGyxyfUHei4Zg==",
+          "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+          "typesSha256": "7bc5a8f155c45d78dd6a769074bed0665772f506057db2bddad1cfdcfeaf92a2",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.1",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-ZgGKXKZb3YeRq2kfCVhOKSBdi6DhXWWJJr9jY2qlI15E7PZ55Se1LMpD6zdMrDhm0CVOLIPOGY/n1obFsz8b0A==",
+          "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+          "typesSha256": "522519826855083e6cb1b57386d8c779020cfda186b98c38e3e237bec3b477a7",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.1-rc.2",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.1-rc.2",
+          "name": "system-prompt",
+          "integrity": "sha512-X1WG2FMyfZapAkcCYyTl0UO5vVqDcCsA9wECJY7eeDTLHJDsqrilQJg2DRgHQzM+2/7T01QyzFZhKd7hfALJxg==",
+          "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+          "typesSha256": "8ddabd2930e7405b85e6b3b0e6698e2084ce7550abd5e945d5d2016b47963bec",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "agent",
+          "integrity": "sha512-e96Tnq8g/RNCDDUW7kAypY/4cho5QxjLHMhk86BGGIEu9b31XEkSFqwqQIwtYXQez3cDR5z7LZpAM8Uqx9Y8KA==",
+          "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "agent-loop",
+          "integrity": "sha512-dM0tvxTywkTPtXGCQS/FMhigW37JS4g4ChjQFiaBqrMYet8FDbQbMJb8uFFPPpcRnQufzdq7NqJziYwpsaQBOw==",
+          "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "persona",
+          "integrity": "sha512-gLXwnjcvcY61K+8wbtNGplELxwr7TphdYPLaDjij0zWiY4nbfhPwrbGGqWrFXgfXZCCMdr2/9CEBp9w9gCLYbA==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "llm",
+          "integrity": "sha512-3xfoMDHEpUJGcH2Lu+lNXUJYRBclYfBkdCG9Au02VzIjYAm9BrFmc/MNuaVTg0vwgvPpTsd6Fx1IeGtfmQFvlg==",
+          "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "plugin-manager",
+          "integrity": "sha512-ow+AWsO5tYsMjef2HpNnKMh6QjLC/r/dsE91Ad94KP26FLFpoA/Wp4Kd+rLNRp4vSzHC7A007BfWxmb5mVJ8Kw==",
+          "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+          "typesSha256": "7bc5a8f155c45d78dd6a769074bed0665772f506057db2bddad1cfdcfeaf92a2",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.2",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-EOqmmIhmHl4usjmH1IuYqsza3D5vkmNhTq4fVTMI3MkX0Au6RujfcdqPvJv9/ePTvy2sRZA4L+lFhoyvhTmAPg==",
+          "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+          "typesSha256": "522519826855083e6cb1b57386d8c779020cfda186b98c38e3e237bec3b477a7",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.1-rc.3",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.1-rc.3",
+          "name": "system-prompt",
+          "integrity": "sha512-2CXnigUF0N2Ps0AG/lOvvY9qeEhvo5uUCGCqvoGrH9IWbhoh/tfvzo9KTa5svyZIBW6mLMAyLyHOdi7f1T9tfg==",
+          "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+          "typesSha256": "8ddabd2930e7405b85e6b3b0e6698e2084ce7550abd5e945d5d2016b47963bec",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "agent",
+          "integrity": "sha512-S6x/deneAsd+pOgecRLM1PC1No9O472kHjS9pS57nuTXi2Vtdo9l7qF+q7PfiHRezL5dxv5gUBQMORPmIYDNvQ==",
+          "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "agent-loop",
+          "integrity": "sha512-H9fuiuaBv/IBvw2Ja3G+EZmUC+nwvOEXUH2BJtQNVs4bSEtb2L+f/eqFsX2pWXGFR6ptUQBteJzGLFzEQJgFSg==",
+          "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "persona",
+          "integrity": "sha512-WI4H8w5+c1quEJtzh+vWL0zbwh/QrqXal2RIqsDlqW0nfVUTdib4ioQ3yUPFf5dVBS+d/mmJs0K0BnfltRaOuQ==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "llm",
+          "integrity": "sha512-7Fq7zS3yQb1J1PsaNmahQ1gHDdsb338UhTkmZCexlNecmc5I44c/PbkHcT5pJ5SO4hnLplJOdDhiIMFpvvyAaw==",
+          "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "plugin-manager",
+          "integrity": "sha512-jmu0cUTq4EL/8XNfZ/2+KXAE8XAyWb8mCwabQJd9ueQdu6FtRKE7Kc/+PpvLM3b665A8GJD6S0snM8uJNXuI8Q==",
+          "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+          "typesSha256": "7bc5a8f155c45d78dd6a769074bed0665772f506057db2bddad1cfdcfeaf92a2",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.3",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-o6DLIkZXKk20dE9Zk3PqAzjRPssHNtsXgg7uVzsmTSA7K4fe3IDU+S8qolVAA/nyE7/TeawRsHPbo0dvvdKaDg==",
+          "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+          "typesSha256": "522519826855083e6cb1b57386d8c779020cfda186b98c38e3e237bec3b477a7",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.1-rc.4",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.1-rc.4",
+          "name": "system-prompt",
+          "integrity": "sha512-L4aszbUgOUlsa4UV2TEV6mVEDmejMb7nQqLaEgGVjo6wElrN0CPvdRqtVJOV+MK0jbPBGTRRCkmi4IJwBa8+MA==",
+          "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+          "typesSha256": "8ddabd2930e7405b85e6b3b0e6698e2084ce7550abd5e945d5d2016b47963bec",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "agent",
+          "integrity": "sha512-3l/QwI87Cn618wGxDZ6TBbU2OyGSFKfJdHKP3xrpwP0aMhRGHLCGUJFB7YzmR3kZCYAi+dZ7dHx7BwA+8gw5Jg==",
+          "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "agent-loop",
+          "integrity": "sha512-KjrrYqwwwBoh3PUp3ILqLSESZQBe52V8LJ+sBgSpONxR1cf5UpZOS+K1RPOa5+zvLohU+4LKf4PhespnTmnwnQ==",
+          "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "persona",
+          "integrity": "sha512-cdAfvI4O98J2p3rL+W0H4w3FN8XOaoKS4FOB3sCYqlTBVku1xYLA4Ou+N+oAcuwnwKWJJ1eTbO537WXF9VDRhA==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "llm",
+          "integrity": "sha512-AzKbc7JIS0Pi0o6lKMou1Lh3OrHntt/N93x6Po6JU9zkW910kUfeSSUx+19N4BjSpLpP/a3dbIr2KNlYYg9u6Q==",
+          "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "plugin-manager",
+          "integrity": "sha512-W83qzeonsXrcqRF/Hvz3lUBYG+iuJ+zY0CvawNAS3ijTEqGS0ioa4EMhtobrSyaUcLnxBhCmwed7qy6QPgWkpQ==",
+          "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+          "typesSha256": "7bc5a8f155c45d78dd6a769074bed0665772f506057db2bddad1cfdcfeaf92a2",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.4",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-MvmS9zS6pHT4ao67NbQCFptTphYcplzwTFwkRa5o/nEygvtNBkFcrjN94KgrQj+QJyDw3Uk5WQrfj+0d1uNxLQ==",
+          "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+          "typesSha256": "522519826855083e6cb1b57386d8c779020cfda186b98c38e3e237bec3b477a7",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.1-rc.5",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.1-rc.5",
+          "name": "system-prompt",
+          "integrity": "sha512-HWW0k4Ug4XjRbCghLZYFMpLh8Ywcuh/bS7DAnjWfq4HbwwB+hV0XXJRF3iCf5600uYArfbuv4Ttz+4PHKu7k9w==",
+          "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+          "typesSha256": "8ddabd2930e7405b85e6b3b0e6698e2084ce7550abd5e945d5d2016b47963bec",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "agent",
+          "integrity": "sha512-mHNbxag0rZVNHaXZvr4OhiveaTTGMNPEpzO4nS8ohOQiQL0MWqA7brwtjBbaAlB3aMZ13tbHGHINpFlXdu8J3Q==",
+          "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+          "typesSha256": "3531899158347ff10627228732c67462c78ea0352e31a7eabc19631f90b08bc1",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "agent-loop",
+          "integrity": "sha512-fWDnhe4md8D0D18puVuNQIg5EklenitiqtyL4p1sbCUytraGn11naUqiUJ77O0Mpit4qJTvCozsgEzyBpbsXuA==",
+          "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+          "typesSha256": "906f202b859b11f7b0a399d8c4921c47384dd6177c990d59b8a93026a9875e8e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "persona",
+          "integrity": "sha512-kmnf89/j/a1JlOj2OU5aeyt2stz3RqzM8n6pmptYYB45mMqzrHtFYDaDIxocZYHOJcRckQ7f0X1CrzrgPjU5Tg==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "llm",
+          "integrity": "sha512-g9mSILkqY7wByl0tpLBhXxWxQ3MoNzXokuJq86R/snPL3v1OonXv1b46wtvldEgyr88aK1gBBlifMsRnXjMWTA==",
+          "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "plugin-manager",
+          "integrity": "sha512-VRfuEhPcZLh+ASO8WLEulShvNKZ0GvZquiO8/AzfFNnublSiEGKdZZU7j7R4+on16IbJtoUthYz1Re6QpoBepw==",
+          "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+          "typesSha256": "7bc5a8f155c45d78dd6a769074bed0665772f506057db2bddad1cfdcfeaf92a2",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.1-rc.5",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-esA0qBU7Jt1VYhl7jpr6iK48byQeTajqP6mfz7JvJJuu+hzQzxFVTZMzn/DIRC+cOXvdguSFhJVP4PnKUYmDHg==",
+          "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+          "typesSha256": "522519826855083e6cb1b57386d8c779020cfda186b98c38e3e237bec3b477a7",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.1",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.2-rc.1",
+          "name": "system-prompt",
+          "integrity": "sha512-1p9imdrenPnJTkLb6Coq+ELBDjngblM/YGP1Pa/xf1oisjLHcCoK2n9kkOUTIfgvoFtqWfxZJNZeKef71ZmlrA==",
+          "sha256": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7",
+          "typesSha256": "4afc0b474b802e8d91cc62d71aefcc4c62051cd2b0b45e74de50eb36ce5d6b5d",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "agent",
+          "integrity": "sha512-3zNf9+SRLKkzItWN83OAZtG1M2TO3fPB6vi3w/Z44jiXJioz1WoZJj6qFYHwP57i+8RmMUOWP7OBPpV9m/Sqlw==",
+          "sha256": "8673b5cfadfbb6e6ce0bcb341d0ea2877adc2986eab1c2b6c8baf32726534c92",
+          "typesSha256": "2029b9ca3fabb5527210842d7a747d5847fa08bd7ec9b86a2513a85513335904",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "agent-loop",
+          "integrity": "sha512-LsmoSB/wckh2bNVMIKan+6G3QlAYM9Uhthh+9ti6N5AXqFqR7m7gWdEbQ/MWks9DgjWw/EP6x943UBga+TADCA==",
+          "sha256": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1",
+          "typesSha256": "950ac8fd8c6d69cd990a5a30957ead11919e4b8d8a62b32393607a116218e205",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "persona",
+          "integrity": "sha512-uy2vZenm44NjP3ogc5rNtl9ous6BTh7jPfW0xuXg+0l2sGwF18ORf0LR/jeoJBUstiCEScTj9ijxz9mUptkGdA==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "llm",
+          "integrity": "sha512-XeEvH+6bpkjx0E2P1B5ZE+WWa+VHp4DimQaJDKNUZEFouqHMuN1B61TIz6IzUquRxa/6X4yJy+qXQ9WwAeMw5w==",
+          "sha256": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a",
+          "typesSha256": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "plugin-manager",
+          "integrity": "sha512-6C48x7f9H6OJecb0NrO//ccOE9/xoHPMTiW5yYAYXrsHqpneXMvVdjuOR/hbeKaBOUZQEjwHRM6wu2BX6jngrQ==",
+          "sha256": "6f0fdc6a6e4cd2bc9d969ba582636729ade450e415f0fc20bbef9da3f65823f3",
+          "typesSha256": "4dc00ab3d2ee7e0d846e6d8ff92fa131560486f4fcedc4d1e17b74f02a41c89d",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.1",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-ODRb9BSGJ1OPsZvYSjsVwQkIV/Cr4GxbwJmAAMagtigVgWrF7rhpbRwHKoFNXb8qTOVVMToVQGP+6UTeINonMg==",
+          "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+          "typesSha256": "0c23d3995814d5ba2e1cc01f0bfae58834db6ac6d5031475830a072548e747df",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.2",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.2-rc.2",
+          "name": "system-prompt",
+          "integrity": "sha512-HxioKGJueKqCef7y4V20dh/stxdRPzjnDeBzOyI+VEBjD0dbHpsLxmk3wIB3E27WShmryGl8gRTspDqtFObbsw==",
+          "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+          "typesSha256": "e8301eb58632eec17d4ea7f45be701f2ff724c5612ca1c235778be3994053aea",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "agent",
+          "integrity": "sha512-UsbQ3QBB8Gl8YTzQ7ScuXHuuI8o+1m1vZktAA3ayzxZHxvX1uRAG3kYkKf8sDRlkhue63Zb+DfAw3VPjd3PSpw==",
+          "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+          "typesSha256": "7cfd3fd513389a2f2e3ecb0b5809cc1b743f4af0c8e2076cea55ec870fbfeca9",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "agent-loop",
+          "integrity": "sha512-jV/xbmSi/WUdjMRQbtv6xcPl4d2pOhXlyXt8t1Rf2QcUlOVh1DZoSazGmm+/P3CiyYuBwsE3Y5nwldQOGdHmHw==",
+          "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+          "typesSha256": "14cddcb21b7ca35f3043b523f79c4265bb508d844c286f7761c1f793a2519a2e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "persona",
+          "integrity": "sha512-WONT3GlpASiLecz+tH46p1HM0aceG3LogQqFu4ovFE4XRE0eH2V21ISBm90XbqRiFXXIAnnd5s/udhkwqFOxiw==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "llm",
+          "integrity": "sha512-JPUhqQP4Z/XGX0t7fNvzPUoCSzBRar1ZLbpbZ/evCCvoBVFKtONbKLUyIyS2GOw6Z8bnCEbCIs2Da25SZ6aiVQ==",
+          "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+          "typesSha256": "3e610cc7e379e95f557a312e511bf69d1499242c3a34951b1df0fa9381adbd7d",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "plugin-manager",
+          "integrity": "sha512-4PzFSgV2xayLoMHBsgKS0Glh53CYWoA0cUIWUAXzPgz/V5mY3FZ3wW5Rys9TzXQTfdTiFYfqBuYdE+jnverg6Q==",
+          "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+          "typesSha256": "f4c6c2559fc8a2d1ddbf1c9d5cf8237b188b8fc087c89c931f42210b43a2a132",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.2",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-AprITdOZyEGWaiNcdQHofpj6CYGVNnmEW3Wwtj18vdYDf2bh0MurmFvMdQ+RnFS1ZR7TKI1HuN1hVG7rk9j0WA==",
+          "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+          "typesSha256": "0c23d3995814d5ba2e1cc01f0bfae58834db6ac6d5031475830a072548e747df",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.3",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.2-rc.3",
+          "name": "system-prompt",
+          "integrity": "sha512-T/F5VSFLR8xj3/A5vkMPwCv0QjURSrNzKruVFPj8F3BYSc7mHTFVunbVXu0dF6iPukDhtDq+/wrQaUty6mLgZw==",
+          "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+          "typesSha256": "e8301eb58632eec17d4ea7f45be701f2ff724c5612ca1c235778be3994053aea",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "agent",
+          "integrity": "sha512-e8ZraO5pcjJh7JJrTpjT3DhGVYjjzZFEiAOnqpqZyUW+WT3hK84yaBqV+wgiqmUz+A43ucd8ilPzkq/yWEUaLA==",
+          "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+          "typesSha256": "7cfd3fd513389a2f2e3ecb0b5809cc1b743f4af0c8e2076cea55ec870fbfeca9",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "agent-loop",
+          "integrity": "sha512-lClWqSU0/dFiBgF+E5DGyxJOzCH4X16F2qamw8urRf0bv8mLVV6H1tiukRY3wguu670sXng7RzgclEaOH/bhpg==",
+          "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+          "typesSha256": "14cddcb21b7ca35f3043b523f79c4265bb508d844c286f7761c1f793a2519a2e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "persona",
+          "integrity": "sha512-Hx9Hu7Hoy42cqh4VCyTO5lodQ2sQHh0wfRbSayBGcGUOPirHzgyDf3bjda4EHzkvkbo+yyeHiCRRUvs5rwdZ+g==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "llm",
+          "integrity": "sha512-WdpGURXwBmFchHE7k8o+PUtncjPjU4NNkpnv4lBWT02ZrA+2sIF0WwcU3L/g40QmT6C9yRtFEUe+2GhpzUcTWQ==",
+          "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+          "typesSha256": "3e610cc7e379e95f557a312e511bf69d1499242c3a34951b1df0fa9381adbd7d",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "plugin-manager",
+          "integrity": "sha512-kjuDnp4jAV9maZvFretZTWTtc5QWACwi/ziJoBUTSu4D65X5yMRmpFsUvFjr14wZZYk1khjXvizxqsomOFd4OQ==",
+          "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+          "typesSha256": "f4c6c2559fc8a2d1ddbf1c9d5cf8237b188b8fc087c89c931f42210b43a2a132",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.3",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-vDb4Lsf32sRydAnQQBoHNVSqC+RT9QJ7YMTj4olqxZaTvDOy8cAFZBLn6EpC06EJqyaP1P9OMaALMa+Gpcmovw==",
+          "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+          "typesSha256": "0c23d3995814d5ba2e1cc01f0bfae58834db6ac6d5031475830a072548e747df",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.4",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.2-rc.4",
+          "name": "system-prompt",
+          "integrity": "sha512-sYeulZsfNEnHQ+ebufpXw6ideFEJoSR9p+EbrgiCDP2EZpgBs43HohbsfOHQQuvojY6dVDvW8dzSk7L2DoBauw==",
+          "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+          "typesSha256": "e8301eb58632eec17d4ea7f45be701f2ff724c5612ca1c235778be3994053aea",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "agent",
+          "integrity": "sha512-b1PG4lMrGW4BlH3gmvz2YqmMqNWLnagHgMACNEiLUXgWnD0e7Ds5E5daJq9AHAG1kgatYOs/I5/IMYjWvBfUfg==",
+          "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+          "typesSha256": "7cfd3fd513389a2f2e3ecb0b5809cc1b743f4af0c8e2076cea55ec870fbfeca9",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "agent-loop",
+          "integrity": "sha512-pQ+phYVEcVqBXzjspHJ1Kp5Vuf4x88q39PwNBGkif7HyV2/V7a2M+IQwdvlR2miykG33uwxAXhYn0LCkQJSosQ==",
+          "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+          "typesSha256": "14cddcb21b7ca35f3043b523f79c4265bb508d844c286f7761c1f793a2519a2e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "persona",
+          "integrity": "sha512-fFiHq9p6TPoABuhj4pD02LrOlHtPJ+5pJhpI88bkmvfipsszXqPe7144gcGFWwshodOrFdRbqMTEB7o4kCdmdw==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "llm",
+          "integrity": "sha512-yb6SERJsgX8zodmU7DiGLe3SQPdqSv2bgWDq0kf0hO4qb5hcZrX2irm4kvdwessg/P6fy9kjKcx5Ov/Kxipi2g==",
+          "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+          "typesSha256": "3e610cc7e379e95f557a312e511bf69d1499242c3a34951b1df0fa9381adbd7d",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "plugin-manager",
+          "integrity": "sha512-/ao/Xs2Wf06X8H9hcSwfCv1FNxu2nf548pPWwlmoDZIk1tLya8K0UPDQN0iDSdohvJaSg7nZyPYlKak0I9dHDw==",
+          "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+          "typesSha256": "f4c6c2559fc8a2d1ddbf1c9d5cf8237b188b8fc087c89c931f42210b43a2a132",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.4",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-Kx7FfAdRqO1iMoafsvwkt9+GnOyAMAsFI4zzyb3eCoyuHFhG6nrU6bKtrL3YE67k/ZP6TcvzAtsfddvoPvWMuQ==",
+          "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+          "typesSha256": "0c23d3995814d5ba2e1cc01f0bfae58834db6ac6d5031475830a072548e747df",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.2.2-rc.5",
+          "name": "system-prompt",
+          "integrity": "sha512-XeKC54+m2N/euS/PoHpkTpE2Hp32NkFd+nlNeUzoyC+SKdIvo1RTcTQWY6DZcJm51znnd8B92V+mhfnppGbb6Q==",
+          "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+          "typesSha256": "e8301eb58632eec17d4ea7f45be701f2ff724c5612ca1c235778be3994053aea",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "agent",
+          "integrity": "sha512-nT7dv7OyNmtkGe50RfSlNp8QwbaP66LHr83sZ3wb9J6LJQINZHPhjxVamQ1h2JhnFfi8RSkajl6l2Kdp6GCGqw==",
+          "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+          "typesSha256": "7cfd3fd513389a2f2e3ecb0b5809cc1b743f4af0c8e2076cea55ec870fbfeca9",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "agent-loop",
+          "integrity": "sha512-k/WGOe8J81AlqTaG0t+p3AGB+TnQg8TZTEaBRC5eG6F6/zsszDVxycHprqGCwHsn0echFjZtS7V1ft4c1B6kbQ==",
+          "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+          "typesSha256": "14cddcb21b7ca35f3043b523f79c4265bb508d844c286f7761c1f793a2519a2e",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "persona",
+          "integrity": "sha512-DzIlCxEb3hpwYtIq9FWyEnSm/0/LDRdRLjMeMRPnILjVDJiTrXp1LksJZvarK4OfR/CICoZW8LHY71l5Fs+UjQ==",
+          "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+          "typesSha256": "097e36e5baa71c4979763fe812ecafdbfada3ef404d751711c3c7b9f15b91d22",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "llm",
+          "integrity": "sha512-zT/KCq/lQ5H/wqOaZH8sa6Uq+9x8du1w4MvbbCgdsK3JA2kxh0T5GEcWcvIvU5s7h0L43tnOV7Df5hZNZ+Sj0A==",
+          "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+          "typesSha256": "3e610cc7e379e95f557a312e511bf69d1499242c3a34951b1df0fa9381adbd7d",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "plugin-manager",
+          "integrity": "sha512-E6Gw0DydPk2uQTpsscGA/JXO85SGKkw4PJFT7dnPvieO0P/9Y91V3c+mFeSl3yzOG8JfbPw2pfylsfWUeN2DSQ==",
+          "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+          "typesSha256": "f4c6c2559fc8a2d1ddbf1c9d5cf8237b188b8fc087c89c931f42210b43a2a132",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.2.2-rc.5",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-IPNYOo7NeI8HYlMwuZ8pL7TFTMGZtkfP7L16rqDSdstQiDMCj1nKMOdL51J7oZ/zbCO6CFEmFEI7NnIXL0fbMA==",
+          "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+          "typesSha256": "0c23d3995814d5ba2e1cc01f0bfae58834db6ac6d5031475830a072548e747df",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.0-rc.1",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.3.0-rc.1",
+          "name": "system-prompt",
+          "integrity": "sha512-InSJbhc9Cjp/5LJgKnsw2VeX0cyxWkLDu3d8uffS2MJ2gtNy+RPojMXdNeHjGfJvg+OQbfCwYpx/pB0WOI8Eag==",
+          "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+          "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "agent",
+          "integrity": "sha512-LN56p1/3AI9RY+iaQkkr2BtqcPwGzuycrV8MClq1BK811+/J5N71KWl5bjR08ogXYGnyihQj0c3sK6kLZUsN4g==",
+          "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+          "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "agent-loop",
+          "integrity": "sha512-2BVH3OqXQnO52gf7sIEmVBts0slrgrQclrQKN9hCuz/NIA2t7hkyoSdtIWTl1vPQZdb1G97bj+nLqRKDTYzilw==",
+          "sha256": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6",
+          "typesSha256": "b4c9eec14e040e06642da315e7c502252d74d2ab5823844e09a86dc4a29bd241",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "persona",
+          "integrity": "sha512-oVvTy+UVJCb77mWT7UlWC/aJdYR4TtgfVR/ebdd4JfxJ0iR/Ph+QPGmgNpSBTgMHexZYhWCTCsNWBYCQebYq0g==",
+          "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+          "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "llm",
+          "integrity": "sha512-PT42tXRPVZbTtIirjH3KQyHYFXTwlTv9xL9Jwn0aDQapi/Pr2/jzIR9j1Om8w7ggJjsC+APtSMY4903b9TlTww==",
+          "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+          "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "plugin-manager",
+          "integrity": "sha512-9BnJt/4CEGvc2ZFK4E7aKegY7yZi1juz7pjQT1XMLEVbg13kkvs9TfowUK6VrkIEbH33Ai8oNQ7XS60gZ3UlIw==",
+          "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+          "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.1",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-q2jq1fPf1xQASkfzDqRVmdjcBjRLBh7JCMSVo6zGQK8kmbd0EYQbo/OWR0o5N/TPbEKs7Yj0pJ771kORgMmBhA==",
+          "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+          "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.0-rc.2",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.3.0-rc.2",
+          "name": "system-prompt",
+          "integrity": "sha512-wJ32ctjeL0jqx6q5uALFQqJCR/pfsUBddCA2ckP2bDp2vSQek3Hs+vaNU6RkzHRQtPjBDyGIwuo5LuXdAN4YzQ==",
+          "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+          "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "agent",
+          "integrity": "sha512-sudIjfSEMphc1Cbc0DS9hA4+H7hAasBMYiX8Z/1uoxpxFvaXh7CVK/7RFTTo7yyHe6pRTK3NxUD7mYtfdlrM8Q==",
+          "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+          "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "agent-loop",
+          "integrity": "sha512-nTn+oms6BebW0OODktJayDDmoQnmeQouWijKLiyuv2sZ9Zd4HCsW5LRfkonx+XwSy0lIAVZXFtEDwM3Cg36luQ==",
+          "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+          "typesSha256": "bb2636e24f13f9daa6f327eb085b68509b8431bb41e9614033e03792ada4c91f",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "persona",
+          "integrity": "sha512-JFXf/U2U5h6Wrhiak8pk8jc3DFf7mxZJtXV/MdnS8oOBq3OxjEygCPVndh1vhIXFrzvnKVlrkZ06yhgUFFnbuQ==",
+          "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+          "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "llm",
+          "integrity": "sha512-rWoLS3/xaEi11F5Qle+VV1rrtJJermTiMxgOP0gBTFBMg1mFkqx+IZa3TI2VsxalaeiV5kk90T6/EXB0rpeCXw==",
+          "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+          "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "plugin-manager",
+          "integrity": "sha512-bk0/OYOA3cqctO+XgwH8lrFxBAMhmoQuoGkclpJDbPhG0jTtQGEa890HdOJM0yZkweSFfahKti3zro/CUmihlQ==",
+          "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+          "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.2",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-e0CstznC/uzPnrup7pMIKpbusmXHaO/dSLalwifJaNfKirT+TnbFwAeApRRTaGfzWxWr+coDDpByMA9Dk10Q2w==",
+          "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+          "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.0-rc.3",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.3.0-rc.3",
+          "name": "system-prompt",
+          "integrity": "sha512-N/M2oybL2RdFSnAPCAq9s/pI594FGGu8WOxTDViCOoe3MVIGAncUAfs1ROF10wSWlEoqj4FdvL2FICSU5p9mCA==",
+          "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+          "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "agent",
+          "integrity": "sha512-qTFyK8QTusftU3Vv0+4NsFy55cBiMHnpIb8Lmztp4gjX1lVxyHKsJdPaP8tQJEH3nUknClbtDy1dV/cQ0XSvDA==",
+          "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+          "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "agent-loop",
+          "integrity": "sha512-cKBpftdzDQB7TU8nMru8NEQqEGZPhmEKo2k2d3cfp0gKuVC+D8LDjjI5JBLUZUKS2nXWH2jZTpNxznb8QBsrPA==",
+          "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+          "typesSha256": "bb2636e24f13f9daa6f327eb085b68509b8431bb41e9614033e03792ada4c91f",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "persona",
+          "integrity": "sha512-vM6wHmEOVA/XA5wdAWJZtLnZvn491drViZYpxx37Rr2wNrUNfe0WIUe2xdXq5upgch7QdO5skXIV8e/b0ZlvSQ==",
+          "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+          "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "llm",
+          "integrity": "sha512-Cn5ht1jQ9Ggu0EjZZHLJia1sy/5Poqzpa/aaNBKyDfjcoHp4/ajvQ/1+rnXODNIRR/HAkY6hdow60R4E3MOFCw==",
+          "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+          "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "plugin-manager",
+          "integrity": "sha512-q/9D/o5DDkfUWr3n1oDDqRsXTKscw1H2mb6yASLOi/8sP8vLkibtjlYGzes047jEgacZ/ZBXEzSuWJske0bCAw==",
+          "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+          "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.3",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-DapqigUgeVVLJeevDVLxSiimXjfBdK3uXVJmRT3JgVR/5BTf39dpvHtxkqSWr8Au+fsqrJ87aHnVlM1H4+QOcQ==",
+          "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+          "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.0-rc.4",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.3.0-rc.4",
+          "name": "system-prompt",
+          "integrity": "sha512-b1Z7YzA/J9puF9dMRxA6uV96Olz15stIelecH4tQmjrhWzmn1ulmuQJC00K108BcByXTv5F9hsHniS+X6z+5Vg==",
+          "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+          "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "agent",
+          "integrity": "sha512-Qlhtl2cExNJfN+Zd5HMtHHkknbQzrNDr0G9rwip3ZfLrfw2q4w6RWg5iFp6Dn0+gdY1Y/OGU4VnWxFwGi1/tug==",
+          "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+          "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "agent-loop",
+          "integrity": "sha512-f2BZbdCsmJ7/vSmePcyL9k0NUwvH9kBZNuclDRJp85gsOgTrUe4PrKMdbup2m/GRIErYM50khGB3u8sH6HKB/A==",
+          "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+          "typesSha256": "bb2636e24f13f9daa6f327eb085b68509b8431bb41e9614033e03792ada4c91f",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "persona",
+          "integrity": "sha512-n8iJ6uCVtaVlIWWgDw+V8ViN80cLMMZgyyioMWqiuUc7zLE8WgDl6xiX7qtc9qOv+PVscqM3KbdN1LSvIF3gQA==",
+          "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+          "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "llm",
+          "integrity": "sha512-BC81d2puC6fQ466AG+45u+yjaaSatcA0HJUb10aqTz4a2tTfgOPnYV/Pe7KNv7YgfqgHXaSgGelrExbklnkYiA==",
+          "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+          "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "plugin-manager",
+          "integrity": "sha512-jbRFpSnqpZWhWXrODjgNJY/HjMjfIQ+k3FPCZj4W7PR9XjmuyKYT86nF5TejLozjTqWLxG1npbsZcHawPDUDpQ==",
+          "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+          "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.4",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-FI4J8n79To5cSyi5lLRUN7Ry7IU/tL7HZJ6vEoHQPs77QGZdmHOXSOrEc0Btk3WksOCctJhwmOAcld01gbUbnA==",
+          "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+          "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.0-rc.5",
+      "status": "source-contracts-matched",
+      "runtime": "not-run",
+      "missing": [],
+      "packages": [
+        {
+          "version": "0.3.0-rc.5",
+          "name": "system-prompt",
+          "integrity": "sha512-qP6WlyJG8BUeff0HtKSXWLhRWJQQFIRKzXmsnVK3f/xfx0BXvXvY2jXQL0dBvg42nHkvSjZYPLhgqpo1cHMK5g==",
+          "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+          "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721",
+          "contract": {
+            "section": true,
+            "assemble": true,
+            "layers": true,
+            "assembleHook": true,
+            "literalText": true
+          },
+          "incremental": true
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "agent",
+          "integrity": "sha512-e7ay/AGmPghlki4a804U9KniInDOXXTdDxsOVuSMuZoycOGyJaU31lf+2nIU/iJUaQOOp8alYtnbkbYXipYnNA==",
+          "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+          "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958",
+          "contract": {
+            "registry": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "agent-loop",
+          "integrity": "sha512-IG0OGTmOt0qLpsbk755ogQpMasDw0e0O6zpgkBga/4mnvPDbRhWKZFlKaFKjaNpMw+nYO/ja6mNm8spQvwdZmg==",
+          "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+          "typesSha256": "bb2636e24f13f9daa6f327eb085b68509b8431bb41e9614033e03792ada4c91f",
+          "contract": {
+            "create": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "persona",
+          "integrity": "sha512-ooixSkIrMVPVOMUc+H6yxtmUzNb8PslaQ0VyWnX50ucgnQxc1siMG3fgGHgDOQpLyBoxd/RUP+SmhCR9gmKSsA==",
+          "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+          "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c",
+          "contract": {
+            "prefix": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "llm",
+          "integrity": "sha512-1R7/+EMRlpr8ejVh0uwpzZl0z8qNSlJt3PSRQ7mD74ov6hB4RdPryIXaWy5QGaJI2jJJrgGDcVTI3rH1HHOXZw==",
+          "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+          "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55",
+          "contract": {
+            "modelMetadata": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "plugin-manager",
+          "integrity": "sha512-b3XHRCRnbNfIinSc2N934VLJvOs1+p20OJpCue3r61AABcMHqbjEZ6Zw+4gG7m70ZcFraXNJUivzpNx7u6WA1Q==",
+          "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+          "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b",
+          "contract": {
+            "list": true,
+            "enable": true
+          }
+        },
+        {
+          "version": "0.3.0-rc.5",
+          "name": "agent-preset-registry",
+          "integrity": "sha512-SI3TT9vmAQTVDWSaDdcyj0RF+jWI5SitXcE6IUVpqjcO4NekO3/1jn5XsWTUwkDtNEsCzkJgekebx6RSh2JLKg==",
+          "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+          "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9",
+          "contract": {
+            "service": true
+          }
+        }
+      ]
+    }
+  ]
+}

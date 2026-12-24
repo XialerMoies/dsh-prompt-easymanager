@@ -22,7 +22,7 @@ DSH 的系统提示词由多个段落组成。这个插件把个人提示词、�
 使用 DSH 从 GitHub 安装：
 
 ```powershell
-dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.1
+dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
 ```
 
 将 `web` 换成实际使用的 DSH profile 名称。安装或更新完成后重启 DSH Web。
@@ -56,7 +56,8 @@ dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.1
 - 预设、会话选择和提示词库保存在 `$DSH_HOME` 下，升级或卸载插件不会删除这些用户数据。
 - 提示词库位于 `$DSH_HOME/prompts/`，状态文件为 `$DSH_HOME/dsh-prompt-easymanager-state.json`。
 - 改动插件代码后需要重启 DSH；保存提示词后重新加载，已经引用它的预设在后续装配时使用新正文。保存或切换编辑对象不会自动改变预设分配。
-- 已适配 DSH 0.3.0-rc.2 的增量提示词更新。该版暂不支持工具描述和审批 context 调整；完整提示词模式保留宿主原文，已保存改写显示为未应用。
+- 本版适配目标为 DSH 0.2.0、0.2.1、0.2.2、0.3.0 系列已发布的 17 个 RC。逐版状态见 [权限说明](docs/permissions.md)，允许安装不表示全部实测完成。
+- 按宿主实际接口处理增量提示词更新；具有新版上下文刷新接口时，暂不支持工具描述和审批 context 调整。完整提示词模式保留宿主原文，已保存改写显示为未应用。
 - 核心提示词管理与可选增强的验证范围不同，以 `package.json` 和 [权限说明](docs/permissions.md) 为准；不将提示词接口一致当成全部增强能力都已验证。
 
 ## 开源协议

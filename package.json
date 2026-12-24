@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-easymanager",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "给 DeepSeek Harness 管理个人提示词和系统提示词改写，按全局或会话组合预设，并通过 Markdown 导入导出。",
   "type": "module",
   "main": "./index.js",
@@ -25,7 +25,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.3.0-0 || 0.3.0-rc.2"
+    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5"
   },
   "exports": {
     ".": "./index.js",
@@ -119,7 +119,7 @@
     "dev:check": "node scripts/dev-preview.mjs",
     "dev:preview": "node scripts/dev-preview.mjs --start",
     "harness:check": "node scripts/check-syntax.mjs && node scripts/check-props.mjs",
-    "test": "node scripts/check-props.mjs && node scripts/capability_profiles_test.mjs && node scripts/capability_probe_test.mjs && node scripts/dev_preview_test.mjs && node scripts/host_api_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/work_comparison_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs",
+    "test": "node scripts/rc_compatibility_test.mjs && node scripts/check-props.mjs && node scripts/capability_profiles_test.mjs && node scripts/capability_probe_test.mjs && node scripts/dev_preview_test.mjs && node scripts/host_api_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/work_comparison_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs",
     "test:client": "node scripts/client_render_test.mjs",
     "bench": "node scripts/capability_probe_test.mjs",
     "bench:work": "node scripts/live_work_comparison.mjs",
@@ -134,7 +134,8 @@
     "prepack": "node scripts/bump-client-rev.mjs",
     "test:dsh": "node scripts/dsh_runtime_test.mjs",
     "test:dsh:clean": "node scripts/test-dsh-clean.mjs",
-    "test:system-update": "node scripts/system_prompt_update_test.mjs"
+    "test:system-update": "node scripts/system_prompt_update_test.mjs",
+    "test:compat:source": "node scripts/audit-dsh-rc.mjs"
   },
   "publishConfig": {
     "access": "public",
@@ -143,7 +144,7 @@
   "dsh": {
     "id": "dsh-prompt-easymanager",
     "name": "个人提示词",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "repo": "XialerMoies/dsh-prompt-easymanager",
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -230,21 +231,35 @@
         "scope": "session-scoped"
       },
       "hooks": {
-        "description": "默认关闭的 capabilities 入口可挂载拒答续跑和审批处理；页面可保存入口、数据开关和会话豁免。工具描述与 approval:policy context 处理不改变实际审批规则；上下文只影响后续装配，不改历史。 DSH 0.3.0-rc.2 暂不支持工具描述及审批 context 调整，页面说明原因，旧设置可关闭。",
+        "description": "默认关闭的 capabilities 入口可挂载拒答续跑和审批处理；页面可保存入口、数据开关和会话豁免。工具描述与 approval:policy context 处理不改变实际审批规则；上下文只影响后续装配，不改历史。 具有 refreshContext/systemUpdates 接口的宿主暂不支持工具描述及审批 context 调整，页面说明原因，旧设置可关闭。",
         "scope": "process-with-session-exemptions",
         "defaultEnabled": false,
         "requiresEntry": "dsh-prompt-easymanager-capabilities"
       }
     },
     "compatibility": {
-      "note": "dshReleases 使用 DSH Store 认可的枚举，表示核心提示词管理的兼容依据。engines 只是允许安装范围；可选能力按 featureCompatibility 单独列证据，不从两个提示词包一致推导全部服务一致。",
+      "note": "dshReleases 是核心提示词管理的逐版状态，compatible/unknown 与 evidence 配套。engines 允许安装，不等于逐版实测完成；可选增强按 featureCompatibility 独立判断。",
       "method": "比对这两个包的 lib/index.js（SHA-256 前 16 位）：dsh-system-prompt = FF422AFAC6BA85F8（17395 字节），dsh-agent-instructions = E15B1A6340EA1CB7（53316 字节）。复现：npm pack @deepseek-ai/<包名>@<版本> 后算哈希。",
       "dshReleases": {
         "0.1.7-rc.2": "compatible",
         "0.2.0-rc.1": "compatible",
         "0.2.0-rc.2": "compatible",
         "0.2.1-alpha.1": "compatible",
-        "0.3.0-rc.2": "compatible"
+        "0.3.0-rc.2": "compatible",
+        "0.2.1-rc.1": "unknown",
+        "0.2.1-rc.2": "unknown",
+        "0.2.1-rc.3": "unknown",
+        "0.2.1-rc.4": "unknown",
+        "0.2.1-rc.5": "unknown",
+        "0.2.2-rc.1": "unknown",
+        "0.2.2-rc.2": "unknown",
+        "0.2.2-rc.3": "unknown",
+        "0.2.2-rc.4": "unknown",
+        "0.2.2-rc.5": "unknown",
+        "0.3.0-rc.1": "unknown",
+        "0.3.0-rc.3": "unknown",
+        "0.3.0-rc.4": "unknown",
+        "0.3.0-rc.5": "unknown"
       },
       "evidence": {
         "0.1.7-rc.2": {
@@ -266,12 +281,68 @@
         "0.3.0-rc.2": {
           "level": "tested",
           "details": "Windows x64、Node 24.24.0；隔离安装官方完整依赖，验证已有会话补登记、普通提示词和改写、头尾最终排序、跨回合增量更新、关闭和卸载撤回、完整模式边界、导入及删除组合保留正文、续跑、审批开关与豁免、原生入口写入及重载。模型响应固定；另在隔离浏览器验收独立页面入口、模板创建、草稿切换、全局应用、明确会话装配核对、能力状态及400/700px布局。工具描述、审批 context 调整和旧源码补丁不支持；文件监听尚未验证。"
+        },
+        "0.2.1-rc.1": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.1-rc.2": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.1-rc.3": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.1-rc.4": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.1-rc.5": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.2-rc.1": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.2-rc.2": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.2-rc.3": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.2-rc.4": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.2.2-rc.5": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.3.0-rc.1": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.3.0-rc.3": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.3.0-rc.4": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
+        },
+        "0.3.0-rc.5": {
+          "level": "source-reviewed-runtime-pending",
+          "details": "官方7个服务包入口与类型符号核对通过；已加入发行包逐版CI矩阵，完整依赖运行验收待完成，不从源码符号存在推导全部功能兼容。"
         }
       },
       "featureCompatibility": {
         "promptManagement": {
-          "evidence": "见 evidence；api-identical 仅涉及两个提示词核心文件",
-          "modernBoundary": "0.3.0-rc.2 普通模式支持；完整系统提示词保留宿主原文，已保存改写标为未应用。预览按增量系统消息显示，不把最后一条更新当完整正文。"
+          "evidence": "见逐版 evidence；source-reviewed 仅表示官方服务入口和类型符号已核对，待运行验收。",
+          "modernBoundary": "按实际接口识别完整模式与增量系统更新；完整模式保留宿主原文。中途装配更新不等于模型执行新指令。"
         },
         "personaDiagnostics": {
           "method": "宿主当前作用域与实际合成结果；缺少接口时报告未知"
@@ -290,7 +361,11 @@
           "otherListedReleases": "unknown",
           "requires": "显式加载 strong，按当前锚点规划，应用与恢复均核对宿主和备份",
           "unsupported": [
-            "0.3.0-rc.2"
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5"
           ]
         },
         "promptFraming": {
@@ -316,7 +391,21 @@
           "otherListedReleases": "unknown",
           "scope": "仅 approval:policy，依据会话 effectivePolicy；宿主审批实现被修改或不可确认时保留原文",
           "unsupported": [
-            "0.3.0-rc.2"
+            "0.2.1-rc.1",
+            "0.2.1-rc.2",
+            "0.2.1-rc.3",
+            "0.2.1-rc.4",
+            "0.2.1-rc.5",
+            "0.2.2-rc.1",
+            "0.2.2-rc.2",
+            "0.2.2-rc.3",
+            "0.2.2-rc.4",
+            "0.2.2-rc.5",
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5"
           ]
         },
         "toolText": {
@@ -326,9 +415,47 @@
           "otherListedReleases": "unknown",
           "scope": "仅说明字段，参数结构不变；EM 审批处理可用、策略为 ask、未豁免且宿主实现可确认时启用",
           "unsupported": [
-            "0.3.0-rc.2"
+            "0.2.1-rc.1",
+            "0.2.1-rc.2",
+            "0.2.1-rc.3",
+            "0.2.1-rc.4",
+            "0.2.1-rc.5",
+            "0.2.2-rc.1",
+            "0.2.2-rc.2",
+            "0.2.2-rc.3",
+            "0.2.2-rc.4",
+            "0.2.2-rc.5",
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5"
           ]
         }
+      },
+      "targetReleases": [
+        "0.2.0-rc.1",
+        "0.2.0-rc.2",
+        "0.2.1-rc.1",
+        "0.2.1-rc.2",
+        "0.2.1-rc.3",
+        "0.2.1-rc.4",
+        "0.2.1-rc.5",
+        "0.2.2-rc.1",
+        "0.2.2-rc.2",
+        "0.2.2-rc.3",
+        "0.2.2-rc.4",
+        "0.2.2-rc.5",
+        "0.3.0-rc.1",
+        "0.3.0-rc.2",
+        "0.3.0-rc.3",
+        "0.3.0-rc.4",
+        "0.3.0-rc.5"
+      ],
+      "sourceAudit": {
+        "command": "npm run test:compat:source",
+        "report": "docs/reviews/dsh-rc-source-audit.json",
+        "scope": "17个RC、7个官方服务包的入口源码及类型符号核对，校验npm SHA-512及文件SHA-256；不是运行、页面或模型验收。"
       }
     },
     "data": {

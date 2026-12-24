@@ -7,7 +7,7 @@
 ```json
 "engines": {
   "node": "^22.19.0 || >=24.0.0",
-  "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.3.0-0 || 0.3.0-rc.2"
+  "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5"
 }
 ```
 
@@ -20,6 +20,17 @@
 | `0.2.0-rc.2` | 既有 Profile 使用记录；当前官方核心包的真实服务测试 | 已验证续跑、动态开关、能力生命周期、自检、补丁应用与恢复 |
 | `0.2.1-alpha.1` | 两个提示词核心包一致，且有隔离安装和启动记录 | 未完成当前增强流程的独立实测 |
 | `0.3.0-rc.2` | 官方完整依赖下验证普通提示词、改写、头尾排序与撤回、组合导入及删除 | 验证续跑、审批开关和原生入口管理；工具描述及审批 context 调整不支持，旧源码补丁禁止应用 |
+
+0.5.2 将以下已发布 RC 全部列入适配和发行测试目标。新增版本的官方入口源码与类型符号已核对；逐版完整依赖测试未完成前，兼容声明保留 `unknown`，不将“可安装”当作“已实测”。
+
+| 系列 | RC 目标 | 本轮新增运行验收 |
+|---|---|---|
+| `0.2.0` | `rc.1`、`rc.2` | 待逐版 CI；保留既有证据 |
+| `0.2.1` | `rc.1`、`rc.2`、`rc.3`、`rc.4`、`rc.5` | 待逐版 CI |
+| `0.2.2` | `rc.1`、`rc.2`、`rc.3`、`rc.4`、`rc.5` | 待逐版 CI |
+| `0.3.0` | `rc.1`、`rc.2`、`rc.3`、`rc.4`、`rc.5` | 待逐版 CI；保留 rc.2 既有证据 |
+
+源码核对覆盖 7 个服务包，包含精确版本、npm SHA-512 和入口/类型 SHA-256；它只说明所查符号存在，不证明函数行为、完整依赖或 Web 页面兼容。0.2.1 已出现上下文刷新接口，本插件按接口判断可用项，不按版本数字粗略外推。
 
 `dshReleases` 使用商城支持的 `compatible`、`incompatible`、`unknown`，这里的兼容依据针对核心提示词管理；`featureCompatibility` 单独列出可选能力的证据。未验证的能力不据此承诺兼容其他版本。
 
@@ -108,10 +119,11 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 
 ## 测试能保证什么、不能保证什么
 
-项目共有 **50 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
+项目共有 **51 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
 
 | 类别 | 套件 | 验证范围 |
 |---|---|---|
+| RC 矩阵与源码读取 | `rc_compatibility` | 目标版本覆盖、单版本选择限制、官方源码归档完整性与坏文件拒绝；不执行宿主 |
 | 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` · `capability_profiles` · `capability_probe` · `work_comparison` · `dev_preview` | 数据模型、校验、迁移、能力方案、离线续跑探针、工作任务评分、预览启动检查及错误边界 |
 | 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
 | 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
@@ -143,4 +155,6 @@ npm run test:dsh:clean -- "D:\Node\node_global\node_modules\@deepseek-ai\dsh"
 
 `test:dsh:clean` 从官方 registry 安装精确 DSH 版本及其全部依赖，不再借用本机依赖；使用临时目录，验证后清理。可直接传版本（如 `npm run test:dsh:clean -- 0.3.0-rc.2`），也可传安装目录及可选的精确版本。它要求零跳过、零失败。测试不修改真实安装目录或用户配置。
 
-`npm run release:check` 固定以 DSH **0.2.0-rc.2、0.3.0-rc.2** 为发行验收基准，先跑常规检查，再构建并安装 tgz，对发行包每个文件核对内容，并强制运行 `test:dsh:clean` 验证该安装包。不依赖本机 DSH 安装，本机版本不会改变基准。运行完整发行检查需使用满足新版 DSH 要求的 Node（当前为 `^24.22.3 || >=26.13.1`）；CI 在 Node 24 执行发行检查，Node 22 保留常规回归。核心版本、包路径、零跳过、零失败或完整执行任一条件不满足，都拒绝通过发行检查。
+`npm run release:check` 使用固定 RC 清单，覆盖 DSH **0.2.0-rc.1～rc.2、0.2.1-rc.1～rc.5、0.2.2-rc.1～rc.5、0.3.0-rc.1～rc.5**，共 17 版。先跑常规检查，再构建并安装 tgz，对发行包每个文件核对内容，并强制运行 `test:dsh:clean` 验证该安装包。不依赖本机 DSH 安装，本机版本不会改变基准。CI 通过 `DSH_RELEASE_VERSION` 逐版分片，仅该片通过不代表完整矩阵完成。运行完整发行检查需使用满足新版 DSH 要求的 Node（当前为 `^24.22.3 || >=26.13.1`）；CI 在 Node 24 执行发行检查，Node 22 保留常规回归。核心版本、包路径、零跳过、零失败或完整执行任一条件不满足，都拒绝通过发行检查。
+
+`npm run test:compat:source` 仅在内存核对官方服务包源码与类型，不安装依赖或启动 DSH；无需为它另装宿主。该命令和常规测试均不能替代上述逐版发行验收。

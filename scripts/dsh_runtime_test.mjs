@@ -8,4 +8,5 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 if (pkg.name !== "@deepseek-ai/dsh") throw new Error("请传入 DSH 安装目录");
 const requireHost = createRequire(join(root, "package.json"));
 const { default: SystemPrompt } = await import(pathToFileURL(requireHost.resolve("@deepseek-ai/dsh-system-prompt")).href);
-await import(typeof SystemPrompt?.prototype?.systemUpdates === "function" ? "./dsh_runtime_modern.mjs" : "./dsh_runtime_legacy.mjs");
+await import(process.env.DSH_TEST_SCOPE === "core" ? "./dsh_runtime_core.mjs"
+  : typeof SystemPrompt?.prototype?.systemUpdates === "function" ? "./dsh_runtime_modern.mjs" : "./dsh_runtime_legacy.mjs");
