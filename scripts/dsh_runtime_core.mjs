@@ -100,7 +100,7 @@ try {
     const assembled = await assemble(a);
     eq(assembled.sections[0].name, "em:head"); eq(assembled.sections.at(-1).name, "em:tail");
     eq(bodyOf(assembled, "em:head"), "RC head {{literal}}", "花括号按字面保留");
-    eq(bodyOf(assembled, "prompt-manager:rc-ordinary"), "RC ordinary {{literal}}");
+    eq(bodyOf(assembled, "prompt-manager:rc-ordinary"), "RC ordinary { {literal}}", "普通提示词沿用已声明的花括号转义");
     eq(bodyOf(assembled, "deployment:persona-prefix"), "RC rewritten persona");
     eq(bodyOf(await assemble(b), "em:head"), "", "会话分配不串到另一会话");
     for (let turn = 0; turn < 2; turn++) {
@@ -108,7 +108,7 @@ try {
       a.followup(createUserMessage({ content: [{ type: "text", text: "fixture" }], source: { kind: "human" } }));
       await within(a.whenIdle()); eq(calls.length, start + 1, "固定响应适配器收到真实回合请求");
       const sent = JSON.stringify(calls.at(-1));
-      for (const text of ["RC head {{literal}}", "RC tail {{literal}}", "RC ordinary {{literal}}", "RC rewritten persona"]) {
+      for (const text of ["RC head {{literal}}", "RC tail {{literal}}", "RC ordinary { {literal}}", "RC rewritten persona"]) {
         eq(sent.includes(text), true, "模型请求含已应用正文：" + text);
       }
     }
