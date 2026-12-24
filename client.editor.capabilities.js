@@ -277,6 +277,13 @@ window.__ModuleLoader__.load({
                 failedChecks.length ? h("div", { key: "check-heading", className: "dpe-runtime-note" }, "需要调整配置") : null,
                 failedChecks.map(function (check, index) { return h("div", { key: "check" + index, className: "dpe-runtime-note" }, check.why); }),
               ]),
+              data && data.capabilities && data.capabilities.systemPromptUpdate ? h("section", { key: "system-update" }, [
+                h("h4", { key: "title" }, "会话提示词更新"),
+                h("div", { key: "label", className: "dpe-runtime-note" }, data.capabilities.systemPromptUpdate.label),
+                h("div", { key: "detail", className: "dpe-runtime-note" }, data.capabilities.systemPromptUpdate.detail),
+                data.capabilities.systemPromptUpdate.source ? h("div", { key: "source", className: "dpe-runtime-note" }, "来源：" + data.capabilities.systemPromptUpdate.source) : null,
+                h("div", { key: "boundary", className: "dpe-runtime-note" }, "本插件保证重新装配并发送更新；模型是否在已有会话中立即按新提示词执行，由当前连接能力决定。"),
+              ]) : null,
               data ? contextDetails(controlsProps) : null,
             ]),
           ]),

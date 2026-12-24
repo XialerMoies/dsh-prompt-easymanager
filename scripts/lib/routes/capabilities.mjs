@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { normalizeCapabilitiesState } from "../capabilities/state.mjs";
 import { entryManagement, changeEntry } from "../capabilities/entry-management.mjs";
 import { promptHostFeatures } from "../host-api.mjs";
+import { describeSystemPromptUpdate } from "../system-prompt-update.mjs";
 const revisionOf = (data) => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 const NOTES = ["数据开关在下一次装配或判断时生效；未加载的入口不会因为保存数据而开启。", "入口配置由 DSH 原生插件管理服务保存并应用，可能需要重启。", "context 目前只管理 approval:policy，不回写已有历史。"];
 
@@ -11,8 +12,10 @@ export async function handleCapabilities(request, url, deps) {
   if (url.pathname !== CAPABILITIES_PATH) return null;
   const snapshot = async () => {
     const data = normalizeCapabilitiesState(readState().capabilities);
+    const promptUpdate = describeSystemPromptUpdate("unknown");
     return { ok: true, capabilities: data, settingsRevision: revisionOf(data),
       support: promptHostFeatures(ctx?.get?.("systemPrompt")),
+      systemPromptUpdate: { mode: "unknown", ...promptUpdate, source: "当前连接的 provider/model 未向插件暴露能力声明" },
       rows: typeof rows === "function" ? rows() : [],
       management: await entryManagement(ctx),
       context: typeof injector?.inspectContexts === "function" ? await injector.inspectContexts(url.searchParams.get("session") || undefined) : { status: "unavailable", reason: "当前无法读取会话审批说明" },

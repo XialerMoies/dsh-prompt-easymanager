@@ -87,6 +87,7 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 - 不启动子进程，不执行 shell 命令，不执行导入 Markdown、HTML 或代码块中的内容。
 - 不读取、存储或传输模型密钥、账号凭据。token 计数指提示词规模估算。
 - `test:dsh:clean` 是不随发行包提供的开发测试：它会下载官方 npm 包并启动验证子进程。这不属于插件运行时能力。
+- `live_dialogue_test.mjs` 是不打入插件包的自选开发验收，必须带 `--allow-model-requests` 才能发送模型请求；仅复用明确指定的现有连接，在隔离目录写测试数据，凭据只交给宿主适配器，记录不含密钥、请求头或推理正文。它会产生模型用量，不加入默认测试。
 
 ## 保存、补丁与恢复
 
@@ -102,23 +103,25 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 
 ## 测试能保证什么、不能保证什么
 
-项目共有 **43 个套件**。`npm test` 跑常规测试，真实 DSH 和升级重启套件单独运行。
+项目共有 **46 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
 
 | 类别 | 套件 | 验证范围 |
 |---|---|---|
-| 纯逻辑 | `host_api` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` | 数据模型、校验、迁移及错误边界 |
+| 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` | 数据模型、校验、迁移及错误边界 |
 | 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
 | 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
 | 扫描覆盖 | `syntax_scan` | 新增入口、嵌套目录及 JS/MJS/CJS 文件发现 |
 | 验证与状态 | `verification_status` | 按依赖跳过、真实失败保留，以及配置、加载、冲突与待重启的区分 |
 | 真实宿主 | `dsh_runtime` | 按宿主代际选择独立运行脚本；新版验证增量提示词、撤回与入口管理；旧版还验证沙箱源码在新进程应用和恢复 |
 | 升级与重启 | `upgrade_restart` | 使用解压后的两个发行包及官方宿主，在五个独立进程间核对数据、预设应用和实际装配；运行方法见 [安装文档](install.md) |
+| 真实模型与证据 | `live_dialogue` · `live_dialogue_evidence` | 前者显式开启后复用指定的已配置模型连接，分别检查装配、线上请求、跨回合更新及模型回复；后者离线检查替换、撤回、传输顺序和记录脱敏，不发送模型请求 |
 | 文档 | `docs` | 版本、声明、路由、包白名单及文档链接一致性 |
 
 ### ⚠️ 它们不保证这些
 
 - 常规界面测试使用 React 替身，不证明实际浏览器的布局和样式正确。
 - 真实宿主测试使用固定模型响应和不执行命令的 shell 接口，不评价真实模型的输出质量。原生插件管理验证使用真实 Profile 写入与 Loader 重载，仅将 HMR 串行队列替换为直接执行接口，不覆盖真实文件监听器行为。
+- 自选真实模型验收只证明指定宿主、连接和样例的结果；请求送达不等于模型遵循，中途更新可能由宿主适配为用户提醒。不能把单次测试中的回复匹配率当作整体效果提升幅度。
 - 两个 Agent 的独立计数和新进程补丁行为有测试；多个 DSH 进程共享状态文件时，没有跨进程写入锁。
 - 两个提示词包的哈希一致，不等于全部宿主服务或社区插件都兼容。旧版完整增强流程的既有实测环境为 Windows x64、Node 22.23.2、DSH 0.2.0-rc.2；本次用 Node 24.24.0 重新验证旧版，并独立验证 DSH 0.3.0-rc.2。新版不延用旧版源码补丁验收结论。
 
