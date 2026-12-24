@@ -50,7 +50,7 @@ try {
   const calls = [];
   class Fixture extends LlmAdapter {
     async *stream(request) {
-      calls.push(request);
+      calls.push(structuredClone(request));
       yield { type: "block-start", index: 0, blockType: "text" };
       yield { type: "text-delta", index: 0, text: "fixture" };
       yield { type: "block-end", index: 0, block: { type: "text", text: "fixture" } };
@@ -107,6 +107,10 @@ try {
       const start = calls.length;
       a.followup(createUserMessage({ content: [{ type: "text", text: "fixture" }], source: { kind: "human" } }));
       await within(a.whenIdle()); eq(calls.length, start + 1, "固定响应适配器收到真实回合请求");
+      const sent = JSON.stringify(calls.at(-1));
+      for (const text of ["RC head {{literal}}", "RC tail {{literal}}", "RC ordinary {{literal}}", "RC rewritten persona"]) {
+        eq(sent.includes(text), true, "模型请求含已应用正文：" + text);
+      }
     }
     eq((await assemble(a)).sections.filter(row => row.name === "em:head").length, 1, "跨回合不重复登记");
   });
@@ -136,10 +140,11 @@ try {
   completed = true;
 } finally {
   const summary = report.summary(completed, count);
+  for (const test of summary.cases.filter(test => test.status === "failed")) console.error(test.name + ": " + test.reason);
   if (process.env.DSH_TEST_REPORT) writeFileSync(process.env.DSH_TEST_REPORT, JSON.stringify(summary, null, 2));
   try { await core?.dispose(); } finally {
     try { await ctx.fiber.dispose(); } finally { rmSync(home, { recursive: true, force: true }); }
   }
   console.log(`DSH ${pkg.version} core: ${summary.passed} passed, ${summary.skipped} skipped, ${summary.failed} failed, ${count} assertions`);
-  if (process.env.DSH_TEST_STRICT_CLEAN === "1" && !summary.fullyVerified) throw new Error("RC core acceptance requires zero skips/failures");
+  if (completed && process.env.DSH_TEST_STRICT_CLEAN === "1" && !summary.fullyVerified) throw new Error("RC core acceptance requires zero skips/failures");
 }

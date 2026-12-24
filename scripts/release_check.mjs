@@ -1,7 +1,7 @@
 // Verify the artifact that would be published, rather than only the working tree.
 // Release acceptance installs each pinned official host with its own complete dependency tree.
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -117,14 +117,22 @@ try {
   for (const version of DSH_VERSIONS) {
     console.log("验证发行包：DSH " + version);
     const reportPath = join(work, "dsh-acceptance-" + version + ".json");
+    const scope = ["0.2.0-rc.2", "0.3.0-rc.2"].includes(version) ? "full" : "core";
     const cleanResult = run(NPM, ["run", "test:dsh:clean", "--", version], {
       env: { ...process.env, DSH_TEST_PLUGIN_ROOT: installedDir, DSH_TEST_REPORT: reportPath,
-        DSH_TEST_SCOPE: ["0.2.0-rc.2", "0.3.0-rc.2"].includes(version) ? "full" : "core" },
+        DSH_TEST_SCOPE: scope },
     });
     console.log(cleanResult.stdout.trim());
     const report = JSON.parse(readFileSync(reportPath, "utf8"));
-    if (report.hostVersion !== version || report.pluginRoot !== installedDir || !report.completed || !report.fullyVerified || report.failed !== 0 || report.skipped !== 0 || report.passed < 1) {
+    if (report.hostVersion !== version || report.pluginRoot !== installedDir || (report.scope ?? "full") !== scope || !report.completed || !report.fullyVerified || report.failed !== 0 || report.skipped !== 0 || report.passed < 1) {
       throw new Error("发行验收不完整：必须验证本次 tgz、固定 DSH 版本且零跳过、零失败");
+    }
+    if (process.env.DSH_RELEASE_REPORT_DIR) {
+      mkdirSync(process.env.DSH_RELEASE_REPORT_DIR, { recursive: true });
+      writeFileSync(join(process.env.DSH_RELEASE_REPORT_DIR, version + ".json"), JSON.stringify({
+        ...report, scope, pluginVersion: PKG.version, artifactSha256: sha256(archive),
+        commit: process.env.GITHUB_SHA ?? null,
+      }, null, 2));
     }
   }
 

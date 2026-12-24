@@ -68,4 +68,11 @@ jobs:
       - name: Verify installed artifact on the exact official DSH release
         env:
           DSH_RELEASE_VERSION: ${{ matrix.dsh-version }}
+          DSH_RELEASE_REPORT_DIR: ${{ runner.temp }}/em-compat-report
         run: npm run release:check
+      - name: Preserve exact-version runtime evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-${{ matrix.dsh-version }}
+          path: ${{ runner.temp }}/em-compat-report/*.json
+          if-no-files-found: error
