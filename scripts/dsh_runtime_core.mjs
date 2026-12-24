@@ -76,7 +76,8 @@ try {
   let id;
   await report.test("core:routes-independent-rewrite-and-import", modules, async () => {
     eq((await request("state")).status, 200);
-    eq((await request("sections?session=rc-core-a")).body.outcome, "ok", "启用前已有会话可读取");
+    const native = (await request("sections?session=rc-core-a")).body;
+    eq(native.outcome, "ok", "启用前已有会话可读取：" + (native.error ?? "ok"));
     eq((await request("sections?session=rc-core-a", { action: "replace", name: "deployment:persona-prefix", text: "RC rewritten persona" })).status, 200, "无生效预设也可保存改写");
     eq(bodyOf(await assemble(a), "deployment:persona-prefix"), "RC native persona", "保存未应用不改变装配");
     const { serializePresetBundle } = await plugin("scripts/lib/preset-transfer.mjs");
