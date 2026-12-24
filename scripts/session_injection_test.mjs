@@ -790,4 +790,28 @@ rmSync(dir, { recursive: true, force: true });
   );
 }
 
+// Disposing a session must release the hook slot so the same session id can be opened again.
+{
+  const makeScoped = (id) => {
+    const listeners = new Set();
+    const scope = { on: (_, fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
+    const agent = { id, session: { id, header: {} }, ctx: { inject: (_, callback) => callback(scope) } };
+    const assemble = async () => {
+      let value = { sections: [{ name: "custom:persona", text: "native" }] };
+      for (const listener of listeners) value = await listener(value, { agent, scope: agent }, async () => value);
+      return value.sections[0].text;
+    };
+    return { agent, listeners, assemble };
+  };
+  const injector = createSessionInjector({ getSectionOverrides: () => ({ listed: ["custom:persona"], excluded: [], known: [], sections: { "custom:persona": { text: "rewrite", original: "native" } } }) });
+  const first = makeScoped("reopened"); injector.handleAgentCreated(first.agent);
+  eq(await first.assemble(), "rewrite", "首次打开挂载段落覆盖");
+  injector.handleAgentDisposed(first.agent);
+  eq(first.listeners.size, 0, "会话释放时移除段落覆盖监听");
+  const second = makeScoped("reopened"); injector.handleAgentCreated(second.agent);
+  eq(second.listeners.size, 1, "同一会话 id 再打开能重新挂钩");
+  eq(await second.assemble(), "rewrite", "重开后的段落覆盖仍生效");
+  injector.disposeAll(); eq(second.listeners.size, 0, "插件卸载也释放覆盖监听");
+}
+
 done();

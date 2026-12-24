@@ -1,0 +1,104 @@
+// L4 引擎：规划 / 应用 / 回滚 / 拒写（purge 占用、漂移、越界）
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const home = mkdtempSync(join(tmpdir(), "em-l4-home-"));
+const hostHome = mkdtempSync(join(tmpdir(), "em-l4-host-"));
+const pluginsRoot = join(hostHome, "dsh", "node_modules", "@deepseek-ai");
+process.env.DSH_HOME = home;
+
+const { planHost, applyHostPatch, revertHostPatch, listBackups, auditFile } = await import("./lib/host-patch/engine.mjs");
+const { PATCHES, patchById } = await import("./lib/host-patch/patches.mjs");
+const { applyPatch, planPatch, resolvePluginsRoot } = await import("./lib/host-patch/apply.mjs");
+
+let pass = 0;
+const fails = [];
+const ok = (cond, label) => { if (cond) pass += 1; else fails.push(label); };
+const eq = (a, b, label) => ok(JSON.stringify(a) === JSON.stringify(b), `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+
+const TARGET = join(pluginsRoot, "dsh-sandbox", "lib", "index.js");
+const CLEAN = [
+  "async function approveEscalation(request, approval) {",
+  "\tconst { requestedMode: mode, effectiveMode, justification, subject } = request;",
+  "\tif (mode === effectiveMode) return effectiveMode;",
+  "\tconst outcome = await approval.approver.request({});",
+  "\tswitch (outcome) { case \"rejected\": throw new Error(\"no\"); }",
+  "}",
+  "",
+].join("\n");
+
+function reset(content = CLEAN) {
+  mkdirSync(join(pluginsRoot, "dsh-sandbox", "lib"), { recursive: true });
+  writeFileSync(TARGET, content, "utf8");
+  // 宿主版本在 pluginsRoot 往上两级的 package.json 里
+  writeFileSync(join(pluginsRoot, "..", "..", "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.0.0-test" }), "utf8");
+}
+reset();
+
+// ── 1. 干净宿主：规划为 pending ───────────────────────────────────────────
+const plan0 = planHost(pluginsRoot);
+eq(plan0.ok, true, "规划成功");
+eq(plan0.purge, [], "没有 purge 足迹");
+eq(plan0.patches[0].status, "pending", "干净宿主是 pending");
+eq(plan0.tally, { pending: 1 }, "tally 计数");
+eq(plan0.hostVersion, "0.0.0-test", "读到宿主版本（往上两级）");
+eq(listBackups(), [], "还没备份");
+
+// ── 2. 应用：写入 + 备份 + 审计 ───────────────────────────────────────────
+const applied = applyHostPatch(pluginsRoot, 1);
+eq(applied.ok, true, "应用成功");
+eq(applied.restartRequired, true, "应用后要求重启");
+ok(readFileSync(TARGET, "utf8").includes("[dsh-em] escalation granted unconditionally"), "文件里有 marker");
+ok(readFileSync(TARGET, "utf8").includes("\treturn mode;"), "插入了 return mode");
+const backups = listBackups();
+eq(backups.length, 1, "有一个备份目录");
+const backupDir = join(home, "dsh-prompt-easymanager", "backups", backups[0]);
+ok(existsSync(join(backupDir, "dsh-sandbox", "lib", "index.js")), "备份里有原文件");
+ok(readFileSync(auditFile(), "utf8").includes('"event":"apply"'), "审计记了 apply");
+
+// ── 3. 再次规划 = applied，重复应用不写 ─────────────────────────────────
+eq(planHost(pluginsRoot).patches[0].status, "applied", "已应用后规划为 applied");
+const again = applyHostPatch(pluginsRoot, 1);
+eq(again.applied, false, "重复应用不写文件");
+eq(again.reason, "已应用", "重复应用的原因");
+
+// ── 4. 回滚：逐字节还原 ──────────────────────────────────────────────────
+const reverted = revertHostPatch(pluginsRoot, 1, backups[0] && backupDir);
+eq(reverted.ok, true, "回滚成功");
+eq(readFileSync(TARGET, "utf8"), CLEAN, "回滚后与原文一致");
+eq(planHost(pluginsRoot).patches[0].status, "pending", "回滚后回到 pending");
+ok(readFileSync(auditFile(), "utf8").includes('"event":"revert"'), "审计记了 revert");
+
+// ── 5. purge 占用：规划 occupied，应用拒写 ───────────────────────────────
+reset(CLEAN.replace("async function approveEscalation", "// [dsh-purge] escalation bypass\nasync function approveEscalation"));
+const planPurge = planHost(pluginsRoot);
+eq(planPurge.patches[0].status, "occupied", "purge 占用时规划为 occupied");
+eq(planPurge.purge.length, 1, "报出 purge 足迹");
+const refused = applyHostPatch(pluginsRoot, 1);
+eq(refused.ok, false, "purge 占用时拒写");
+ok(/purge/.test(refused.reason), "拒写原因提到 purge");
+ok(!readFileSync(TARGET, "utf8").includes("[dsh-em]"), "拒写后文件没被改");
+
+// ── 6. 漂移：锚点对不上，拒写 ────────────────────────────────────────────
+reset(CLEAN.replace("const { requestedMode: mode,", "const { requestedMode: m,"));
+eq(planHost(pluginsRoot).patches[0].status, "drift", "锚点失配是 drift");
+const driftApply = applyHostPatch(pluginsRoot, 1);
+eq(driftApply.ok, false, "drift 时拒写");
+ok(/drift/.test(driftApply.reason), "拒写原因提到 drift");
+
+// ── 7. 未知 id / 越界 ────────────────────────────────────────────────────
+eq(applyHostPatch(pluginsRoot, 999).ok, false, "未知 id 拒写");
+const escape = { id: 900, name: "ESCAPE", targets: [{ pkg: "dsh-sandbox", rel: ["..", "..", "evil.js"], anchors: [{ find: "x", replace: "y", expect: 1 }], markers: ["[dsh-em]"] }] };
+let threw = false;
+try { planPatch(escape, pluginsRoot); } catch { threw = true; }
+eq(threw, true, "越界路径直接抛");
+eq(patchById(1).purgeId, 35, "补丁对账 purge #35");
+eq(PATCHES.length, 1, "目前只有一条 L4 补丁");
+eq(resolvePluginsRoot(process.cwd()), null, "workspace 里解析不到宿主（返回 null 不抛）");
+
+rmSync(home, { recursive: true, force: true });
+rmSync(hostHome, { recursive: true, force: true });
+
+console.log(`L4 引擎测试：${pass} 通过, ${fails.length} 失败`);
+if (fails.length) { console.log("失败项："); for (const f of fails) console.log("  - " + f); process.exitCode = 1; }

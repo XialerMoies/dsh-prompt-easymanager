@@ -39,4 +39,5 @@ jobs:
         run: npm run pack:check
 
       - name: Build and install release tarball
+        if: matrix.node-version == '24.x'
         run: npm run release:check

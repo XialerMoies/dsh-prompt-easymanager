@@ -1,5 +1,6 @@
+import { withStatePersistence } from "./persistence.mjs";
 // Preview, reload the prompt library, and assign a preset to a session.
-export async function handleSessions(request, url, deps) {
+async function handleSessionsRequest(request, url, deps) {
   const {
     ctx,
     PREVIEW_PATH,
@@ -137,3 +138,5 @@ if (path === ASSIGN_PATH && request.method === "POST") {
 }
 
 
+
+export const handleSessions = withStatePersistence(handleSessionsRequest);

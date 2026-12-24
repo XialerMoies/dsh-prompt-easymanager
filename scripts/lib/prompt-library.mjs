@@ -25,7 +25,8 @@
 //   给人看的组织维度，和「给机器看的插入位置」（order）分开，但**新建时会带出建议 order**。
 //   内置五类，也可以自己写任意字符串（自由分类不会带出建议 order）。
 
-import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join, resolve, relative, isAbsolute } from "node:path";
 
 export const MODES = ["none", "append"];
@@ -129,6 +130,7 @@ function normalizeEntry(raw, index) {
     return { error: `提示词 id 非法（只允许字母数字 . _ -）：${id}` };
   }
   const mode = MODES.includes(raw.mode) ? raw.mode : null;
+  if (raw.position != null && !["ordered", "head", "tail"].includes(raw.position)) return { error: `提示词「${id}」的注入位置非法` };
   if (!mode) {
     // 单独给 replace 一条明确的迁移提示 —— 老目录里可能有，直接报「非法」太生硬
     if (raw.mode === "replace") {
@@ -160,6 +162,7 @@ function normalizeEntry(raw, index) {
       description: typeof raw.description === "string" ? raw.description : "",
       category,
       mode,
+      ...(["head", "tail"].includes(raw.position) ? { position: raw.position } : {}),
       order: Number.isFinite(raw.order) ? raw.order : DEFAULT_ORDER,
       source,
       // section 名随 id 走，保证不同提示词不会互相遮蔽
@@ -219,7 +222,7 @@ export function createPromptLibrary({ catalogPath, baseDir }) {
       // 文本在这里一次性读入并缓存；文件缺失只影响这一条，不影响其他条目
       let text = "";
       try {
-        text = escapeTemplateBraces(readTextOf(entry));
+        text = entry.position ? readTextOf(entry) : escapeTemplateBraces(readTextOf(entry));
       } catch (err) {
         errors.push(`提示词「${entry.id}」读正文失败：${err?.message ?? String(err)}`);
         return;
@@ -238,13 +241,21 @@ export function createPromptLibrary({ catalogPath, baseDir }) {
     loadedAt: () => loadedAt,
     /** 全量条目（含正文），供 UI 列表使用 */
     list: () =>
-      [...prompts.values()].map(({ id, name, description, category, mode, order, text }) => ({
+      [...prompts.values()].map(({ id, name, description, category, mode, order, position, text }) => ({
         id, name, description, category, mode, order,
+        ...(position ? { position } : {}),
         tokens: estimateTokens(text),
         chars: text.length,
       })),
     /** 取一条（含正文），找不到返回 undefined */
     resolve: (id) => prompts.get(id),
+    // Backups must preserve source text, before escaping it for DSH interpolation.
+    portable: (id) => {
+      const entry = prompts.get(id);
+      if (!entry) throw new Error(`提示词「${id}」不可读取，无法完整导出或比较`);
+      const { name, description, category, mode, order, position } = entry;
+      return { id, name, description, category, mode, order, ...(position ? { position } : {}), text: readTextOf(entry) };
+    },
     has: (id) => prompts.has(id),
     size: () => prompts.size,
     /** 编辑器要改原始条目（含 file/inline 的来源形态），这里给出目录里的原样 */
@@ -290,13 +301,59 @@ function safeJoin(baseDir, relPath, what) {
  * @param {string} options.catalogPath
  * @param {string} options.baseDir    prompts/ 的绝对路径
  */
-export function createPromptStore({ catalogPath, baseDir }) {
+export function createPromptStore({ catalogPath, baseDir, io = {} }) {
+  const fs = { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, ...io };
+
+  // Backups precede all mutations; retain their paths if restoring a file fails.
+  function transact(paths, mutate) {
+    const snapshots = [];
+    let started = false;
+    const cleanup = () => { for (const entry of snapshots) {
+      try { if (entry.backup && fs.existsSync(entry.backup)) fs.unlinkSync(entry.backup); } catch {}
+    } };
+    try {
+      for (const path of [...new Set(paths)]) {
+        const backup = fs.existsSync(path) ? `${path}.dpe-recovery-${randomUUID()}.bak` : null;
+        const bytes = backup ? fs.readFileSync(path) : null;
+        snapshots.push({ path, backup });
+        if (backup) fs.writeFileSync(backup, bytes, { mode: 0o600 });
+      }
+      started = true;
+      const result = mutate();
+      cleanup();
+      return result;
+    } catch (error) {
+      const restoreErrors = [];
+      if (started) for (const entry of snapshots.reverse()) {
+        try {
+          if (entry.backup) fs.renameSync(entry.backup, entry.path);
+          else if (fs.existsSync(entry.path)) fs.unlinkSync(entry.path);
+        } catch (restore) { restoreErrors.push({ path: entry.path, backup: entry.backup, error: String(restore.message ?? restore) }); }
+      }
+      if (!restoreErrors.length) cleanup();
+      return { ok: false, outcome: "storage-write-failed", status: 500,
+        error: `提示词操作失败：${error?.message ?? error}${restoreErrors.length ? "；恢复未完成，请保留备份：" + restoreErrors.map(entry => entry.backup || entry.path).join("、") : ""}`, rolledBack: started && !restoreErrors.length,
+        ...(restoreErrors.length ? { restoreErrors } : {}),
+      };
+    }
+  }
   function readRawCatalog() {
     return readRawCatalogAt(catalogPath);
   }
 
+  function writableCatalog() {
+    if (!fs.existsSync(catalogPath)) return { root: { version: 1, prompts: [] }, entries: [] };
+    const root = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+    if (!root || Array.isArray(root) || !Array.isArray(root.prompts)) throw new Error("catalog.json 格式不正确");
+    return { root, entries: root.prompts };
+  }
+
   function writeCatalog(root) {
-    writeFileSync(catalogPath, JSON.stringify(root, null, 2) + "\n", "utf8");
+    const temporary = `${catalogPath}.${randomUUID()}.tmp`;
+    try {
+      fs.writeFileSync(temporary, JSON.stringify(root, null, 2) + "\n", "utf8");
+      fs.renameSync(temporary, catalogPath);
+    } finally { try { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); } catch {} }
   }
 
   return {
@@ -306,7 +363,7 @@ export function createPromptStore({ catalogPath, baseDir }) {
      * 新增或更新一条。
      * @returns {{ok: true, id: string, created: boolean}|{ok: false, error: string}}
      */
-    save(input) {
+    save(input, { commit } = {}) {
       const id = typeof input?.id === "string" ? input.id.trim() : "";
       if (!id) return { ok: false, error: "id 不能为空" };
       if (!ID_RE.test(id)) {
@@ -314,6 +371,7 @@ export function createPromptStore({ catalogPath, baseDir }) {
       }
       const mode = MODES.includes(input?.mode) ? input.mode : null;
       if (!mode) return { ok: false, error: `mode 非法：${JSON.stringify(input?.mode)}` };
+      if (input.position != null && !["ordered", "head", "tail"].includes(input.position)) return { ok: false, error: "注入位置必须是 ordered / head / tail" };
 
       const name = typeof input?.name === "string" && input.name.trim() ? input.name.trim() : id;
       const description = typeof input?.description === "string" ? input.description : "";
@@ -325,89 +383,62 @@ export function createPromptStore({ catalogPath, baseDir }) {
       if (!Number.isFinite(order)) order = DEFAULT_ORDER;
       const text = typeof input?.text === "string" ? input.text : "";
 
-      const { root, entries } = readRawCatalog();
+      let catalog;
+      try { catalog = writableCatalog(); }
+      catch (error) { return { ok: false, status: 500, outcome: "invalid-storage", error: `提示词目录不可读取，未修改：${error.message}` }; }
+      const { root, entries } = catalog;
       const idx = entries.findIndex((e) => e && e.id === id);
       const created = idx < 0;
 
-      // none 模式没正文；其余一律落到文件
-      let entry = {
-        id,
-        name,
-        description,
-        category,
-        mode,
-        order,
-      };
-      if (mode !== "none") {
-        let fileAbs;
-        try {
-          fileAbs = safeJoin(baseDir, `${id}.md`, "正文文件");
-        } catch (err) {
-          return { ok: false, error: err.message };
-        }
-        try {
-          writeFileSync(fileAbs, text, "utf8");
-        } catch (err) {
-          return { ok: false, error: `写正文文件失败：${err?.message ?? String(err)}` };
-        }
-        entry.file = `${id}.md`;
-      } else {
-        // 从有正文改成 none：把旧文件删掉，别留孤儿
-        const old = idx >= 0 ? entries[idx] : null;
-        if (old && typeof old.file === "string" && old.file) {
-          try {
-            unlinkSync(safeJoin(baseDir, old.file, "旧正文文件"));
-          } catch {
-            /* 文件不在就算了 */
-          }
-        }
-      }
-
-      if (created) entries.push(entry);
-      else entries[idx] = entry;
-
-      root.prompts = entries;
-      if (!root.version) root.version = 1;
+      const old = idx >= 0 ? entries[idx] : null;
+      let fileAbs;
       try {
+        fileAbs = mode !== "none" ? safeJoin(baseDir, `${id}.md`, "正文文件")
+          : old?.file ? safeJoin(baseDir, old.file, "旧正文文件") : null;
+      } catch (error) { return { ok: false, error: error.message }; }
+      return transact([catalogPath, ...(fileAbs ? [fileAbs] : [])], () => {
+        const entry = { id, name, description, category, mode, order,
+          ...(["head", "tail"].includes(input.position) ? { position: input.position } : {}),
+        };
+        if (mode !== "none") {
+          fs.writeFileSync(fileAbs, text, "utf8");
+          entry.file = `${id}.md`;
+        } else if (fileAbs && fs.existsSync(fileAbs)) fs.unlinkSync(fileAbs);
+        if (created) entries.push(entry); else entries[idx] = entry;
+        root.prompts = entries;
+        if (!root.version) root.version = 1;
         writeCatalog(root);
-      } catch (err) {
-        return { ok: false, error: `写 catalog.json 失败：${err?.message ?? String(err)}` };
-      }
-      return { ok: true, id, created };
+        commit?.();
+        return { ok: true, id, created };
+      });
     },
 
     /**
      * 删除一条。正文文件是它自己管的话一并删掉。
      * @returns {{ok: true, id: string, fileRemoved: boolean}|{ok: false, error: string}}
      */
-    remove(id) {
+    remove(id, { commit } = {}) {
       if (typeof id !== "string" || !id) return { ok: false, error: "id 不能为空" };
-      const { root, entries } = readRawCatalog();
+      let catalog;
+      try { catalog = writableCatalog(); }
+      catch (error) { return { ok: false, status: 500, outcome: "invalid-storage", error: `提示词目录不可读取，未修改：${error.message}` }; }
+      const { root, entries } = catalog;
       const idx = entries.findIndex((e) => e && e.id === id);
       if (idx < 0) return { ok: false, error: `目录里没有 id=${id}` };
       const entry = entries[idx];
 
-      let fileRemoved = false;
-      if (entry && typeof entry.file === "string" && entry.file) {
-        try {
-          const abs = safeJoin(baseDir, entry.file, "正文文件");
-          if (existsSync(abs)) {
-            unlinkSync(abs);
-            fileRemoved = true;
-          }
-        } catch (err) {
-          // 文件删不掉不该阻断条目删除，但要如实报告
-          return { ok: false, error: `删除正文文件失败：${err?.message ?? String(err)}` };
-        }
-      }
-      entries.splice(idx, 1);
-      root.prompts = entries;
-      try {
+      let abs;
+      try { abs = entry?.file ? safeJoin(baseDir, entry.file, "正文文件") : null; }
+      catch (error) { return { ok: false, error: error.message }; }
+      return transact([catalogPath, ...(abs ? [abs] : [])], () => {
+        const fileRemoved = Boolean(abs && fs.existsSync(abs));
+        if (fileRemoved) fs.unlinkSync(abs);
+        entries.splice(idx, 1);
+        root.prompts = entries;
         writeCatalog(root);
-      } catch (err) {
-        return { ok: false, error: `写 catalog.json 失败：${err?.message ?? String(err)}` };
-      }
-      return { ok: true, id, fileRemoved };
+        commit?.();
+        return { ok: true, id, fileRemoved };
+      });
     },
   };
 }

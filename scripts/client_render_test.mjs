@@ -154,6 +154,12 @@ function makeShims() {
       stateOverrides = values;
       stateIndex = 0;
     },
+    withEditorStates(render) {
+      // Existing fixtures contain the two removed defaults slots; production no longer keeps dead hooks.
+      const previous = stateOverrides;
+      stateOverrides = previous.filter((_, index) => index !== 6 && index !== 7);
+      try { return render(); } finally { stateOverrides = previous; }
+    },
     /**
      * 按真 React 的语义渲染一个组件：同一个组件实例的 state 跨渲染保留，
      * 抛出的 Promise 会被重试。
@@ -419,125 +425,21 @@ const regs = [];
     },
   };
   mod.apply(ctx);
-  ok(regs.length === 2, "注册了 2 处槽位占用（会话头部入口 + 设置页 tab）");
+  ok(regs.length === 4, "注册会话入口、空白会话入口、主导航和独立管理页");
+  ok(regs.some(r => r.opts.name === "conversation.hero.options"), "空白会话选择器使用宿主的会话作用域");
+  const main = regs.find((r) => r.opts.name === "main");
+  const sidebar = regs.find((r) => r.opts.name === "sidebar.panellist");
+  eq(main.opts.key, sidebar.opts.id, "主导航与页面共享同一个注册标识");
 
   const header = regs.find((r) => r.opts.id === "prompt-picker");
   ok(!!header, "注册了会话头部动作位");
   ok(header.opts.name === "conversation.session.header.actions", "头部占用槽位正确");
   ok(typeof header.Component === "function", "头部注册的是组件");
 
-  // ⚠️ 注册的是 **settings.section**（设置面板侧边栏的独立一项），
-  //    不是 settings.plugins.tab（那样会塞进「插件」标签页里当个子 Tab）。
-  //    用户要求：「不要放在内置插件标签页作为一个 Tab 了，而是独立成一个标签页」。
-  const sec = regs.find((r) => r.opts.name === "settings.section");
-  ok(!!sec, "**注册到 settings.section**（设置面板的独立一项）");
-  ok(
-    !regs.some((r) => r.opts.name === "settings.plugins.tab"),
-    "**没有再注册 settings.plugins.tab**（不许缩回插件标签页里）",
-  );
-  if (sec) {
-    ok(sec.opts.id === "prompt-manager", "section id 正确");
-    ok(typeof sec.Component === "function", "section 注册的是组件");
-    ok(typeof sec.opts.label === "function", "section 带 label 函数");
-    eq(sec.opts.label(), "提示词管理", "**导航项标题是「提示词管理」**");
-    // 内置几项的 order：general 0 / models 10 / plugins 15 / agent-presets 20
-    ok(typeof sec.opts.order === "number", "section 带 order（决定排在哪）");
-    ok(sec.opts.order > 0, "**排在「通用」之后**（order > 0）");
-  }
-}
-
-// ── 2c. 设置导航图标恢复插件原有自绘铅笔 ─────────────────────────────────────
-{
-  const makeEl = (tag) => {
-    const attrs = {};
-    const el = {
-      tagName: tag.toUpperCase(),
-      textContent: "",
-      children: [],
-      style: {},
-      attrs,
-      getAttribute: (k) => (k in attrs ? attrs[k] : null),
-      setAttribute: (k, v) => {
-        attrs[k] = String(v);
-      },
-      appendChild(c) {
-        this.children.push(c);
-        return c;
-      },
-      querySelector(sel) {
-        if (sel !== "svg") return null;
-        return this.children.find((c) => c.tagName === "SVG") || null;
-      },
-      replaceWith(next) {
-        const i = this.parent.children.indexOf(this);
-        if (i >= 0) this.parent.children[i] = next;
-      },
-    };
-    return el;
-  };
-  const mk = (tag, parent) => {
-    const e = makeEl(tag);
-    e.parent = parent || null;
-    return e;
-  };
-
-  // 造一个「侧边栏」：两个按钮，其中一个文案是「提示词管理」，里面带齿轮 svg
-  const nav = mk("div");
-  const otherBtn = mk("button", nav);
-  otherBtn.textContent = "插件";
-  otherBtn.appendChild(mk("svg", otherBtn));
-  const ourBtn = mk("button", nav);
-  ourBtn.textContent = "提示词管理";
-  const gear = mk("svg", ourBtn);
-  ourBtn.appendChild(gear);
-  nav.children.push(otherBtn, ourBtn);
-
-  const body = mk("body");
-  const fakeDoc = {
-    body,
-    head: null,
-    getElementById: () => null,
-    createElementNS: (_ns, tag) => mk(tag),
-    querySelectorAll: (sel) => (sel === "button" ? [otherBtn, ourBtn] : []),
-  };
-
-  // ⚠️ `document` 是**第二个参数**（opts）里的，不是 shims 里的。
-  //    第一版写成 `createClientSandbox({ react, reactDom, document })` ——
-  //    被当成 shims，`opts.document` 恒为 undefined，于是拿到默认的残缺 document，
-  //    补丁静默失败、断言红得莫名其妙。
-  const sb = createClientSandbox({ react: {}, reactDom: {} }, { document: fakeDoc });
-  const loaded = sb.load("client.js");
-  loaded.mod.apply({
-    slots: { inject: () => {}, register: () => {} },
-  });
-
-  const now = ourBtn.children.find((c) => c.tagName === "SVG");
-  ok(!!now, "提示词管理导航项仍有 svg");
-  eq(ourBtn.getAttribute("pmNavIconDone"), "1", "提示词管理导航项被标记为已替换");
-  ok(now !== gear, "提示词管理导航项替换为自绘图标");
-  ok(!!now.children.find((c) => c.tagName === "PATH"), "自绘图标包含笔画 path");
-  eq(otherBtn.getAttribute("pmNavIconDone"), null, "**别的导航项不被动**（只认「提示词管理」那一项）");
-
-  // 注册标题继续使用插件自己的单一文案常量。
-  {
-    const regs2 = [];
-    const sb2 = createClientSandbox({ react: {}, reactDom: {} }, { document: fakeDoc });
-    sb2.load("client.js").mod.apply({
-      slots: {
-        inject: (_name, fn) => fn(),
-        register: (o) => regs2.push(o),
-      },
-    });
-    const declared = regs2.find((o) => o.name === "settings.section");
-    ok(!!declared, "拿到 settings.section 的注册选项");
-    if (declared) {
-      eq(
-        declared.label(),
-        "提示词管理",
-        "设置导航注册了提示词管理标题",
-      );
-    }
-  }
+  ok(!regs.some((r) => ["settings.section", "settings.plugins.tab"].includes(r.opts.name)), "设置中不再保留重复入口");
+  const icon = sidebar.Component();
+  eq(icon.type, "svg", "主导航直接注册自绘 SVG");
+  ok(JSON.stringify(icon).includes("M11.2 2.3"), "保留原有铅笔图标");
 }
 
 // ── 3. factory 必须**同步**交出 exports ────────────────────────────────────
@@ -552,7 +454,7 @@ const regs = [];
 
 const headerReg = regs.find((r) => r.opts.id === "prompt-picker");
 const PickerSlot = headerReg.Component;
-const EditorSlot = regs.find((r) => r.opts.name === "settings.section").Component;
+const EditorSlot = regs.find((r) => r.opts.name === "main").Component;
 
 // 走**真实路径**把两个槽位跑通：useChunk → require.async → chunk.create(api)。
 //
@@ -607,6 +509,7 @@ const EditorSlot = regs.find((r) => r.opts.name === "settings.section").Componen
     editorEl = await shims.renderAsync(EditorSlot, {});
   } catch (e) {
     ok(false, "设置页槽位渲染不抛异常 —— 实际抛了: " + e.message);
+    if (process.env.PM_DEBUG) console.error(e.stack);
   }
   ok(editorEl !== null, "设置页槽位渲染出了东西（不是 null）");
   if (editorEl) {
@@ -635,6 +538,8 @@ const EditorSlot = regs.find((r) => r.opts.name === "settings.section").Componen
       "**宿主把 MasterSwitch 递给了编辑器**（漏了就是总开关静默消失）",
     );
     ok(typeof seenEditorProps.helpIcon === "function", "**宿主把 helpIcon 递给了编辑器**");
+    ok(typeof seenEditorProps.ImportPanel === "function", "宿主把导入预览组件递给编辑器");
+    ok(typeof seenEditorProps.TransferStatus === "function", "宿主把导入结果组件递给编辑器");
     ok(
       typeof seenEditorProps.SectionsBlock === "function",
       "**宿主把 SectionsBlock 递给了编辑器**（漏了系统提示词那一整块静默消失）",
@@ -689,7 +594,11 @@ const pickerBox = modPicker.create(strict.api, {
   session: modPickerSession,
   hero: modPickerHero,
 });
-const editorBox = modEditor.create(strict.api);
+sandbox.preload("client.editor.actions.js");
+sandbox.preload("client.editor.model.js");
+const editorActionsBox = sandbox.cache.get("dsh-prompt-easymanager/client.editor.actions.js").create(strict.api);
+const editorModelBox = sandbox.cache.get("dsh-prompt-easymanager/client.editor.model.js").create(strict.api, editorActionsBox);
+const editorBox = modEditor.create(strict.api, editorModelBox);
   // ── 新会话页那个下拉框（HeroPresetChip）────────────────────────────────
   //
   // ⚠️ 它**没有 sessionId** —— 新会话页还没有会话，所以它改的是**全局那条预设**
@@ -1034,6 +943,21 @@ const modLibrary = sandbox.cache.get("dsh-prompt-easymanager/client.editor.libra
 ok(!!modLibrary, "拿得到 library chunk 模块");
 const libraryBox = modLibrary.create(strict.api);
 ok(typeof libraryBox.LibraryBlock === "function", "library chunk 导出了 LibraryBlock");
+{
+  const props = { prompts: [{ id: "managed", name: "关联正文", mode: "append", text: "body", position: "head", tokens: 1 }],
+    presets: [{ id: "preset", name: "关联预设", controls: { bindings: { head: { id: "managed" } } } }],
+    builtinCategories: [], customCategories: [], closedCats: [], openId: "managed", busy: false };
+  shims.setStates([]);
+  let managedTree = shims.render(libraryBox.LibraryBlock, props);
+  const managedGroup = findEl(managedTree, (el) => el.props?.["data-pm-disclosure"] && flattenText(el).join(" ").includes("常用设置正文"));
+  ok(managedGroup.props["aria-expanded"] === false, "配套正文默认折叠");
+  managedGroup.props.onClick();
+  shims.setStates([null, true]);
+  let text = flattenText(shims.render(libraryBox.LibraryBlock, props)).join(" ");
+  ok(text.includes("常用设置") && text.includes("关联预设"), "提示词库展示来自常用设置的正文及其关联预设");
+  text = flattenText(shims.render(libraryBox.LibraryBlock, { ...props, presets: [], prompts: [{ ...props.prompts[0], id: "em-settings-head-user" }] })).join(" ");
+  ok(!text.includes("常用设置"), "没有设置元数据时不凭文件名推断来源");
+}
 
 const EDITOR_PROPS = {
   MasterSwitch: switchBox.MasterSwitch,
@@ -1068,7 +992,7 @@ const renderPicker = (props) =>
   shims.render(Picker, Object.assign({ PreviewPanel: previewBox.PreviewPanel }, props));
 /** 渲染 Editor。默认带上宿主会递的那两个 props（总开关组件 + 「?」图标）。 */
 const renderEditor = (props = {}) =>
-  shims.render(Editor, Object.assign({}, EDITOR_PROPS, props));
+  shims.withEditorStates(() => shims.render(Editor, Object.assign({}, EDITOR_PROPS, props)));
 
 // ── 3e. 拆出去的「总开关 + ?图标」两个方向都要验 ──────────────────────────
 //
@@ -1090,7 +1014,7 @@ const renderEditor = (props = {}) =>
   // 方向一之二：编辑器**只靠 props 拿**，不再自己 require.async 拉一份
   // （自己拉会两边各一份缓存 + 各自的加载态，而测试是同步渲染、等不到异步）
   ok(!/loadSwitch|useSwitchChunk/.test(edSrc), "编辑器不再自己拉 switch chunk（改由宿主递 props）");
-  ok(/props && props\.MasterSwitch/.test(edSrc), "编辑器从 props 取 MasterSwitch");
+  ok(/MasterSwitch:\s*props\.MasterSwitch/.test(edSrc), "编辑器把原生 MasterSwitch 传给组合区");
   ok(/props && props\.helpIcon/.test(edSrc), "编辑器从 props 取 helpIcon");
 
   // ── 「系统提示词段落改写」那一块（第二个拆出去的）────────────────────
@@ -1270,7 +1194,7 @@ const renderEditor = (props = {}) =>
     !/保存到 props\./.test(libSrc) && !/写到 props\./.test(libSrc),
     "**字符串字面量没被 props 替换误伤**（保存路径提示里不该出现 props.）",
   );
-  ok(/保存到 prompts\//.test(libSrc), "保存路径提示还在（\"保存到 prompts/<id>.md\"）");
+  ok(!/保存到 prompts\//.test(libSrc), "基础表单不显示文件保存路径");
 
   // ⚠️ 分组逻辑原来在编辑器里写了**两遍**（一遍永远走不到），搬过来时合成一份。
   ok(
@@ -1999,7 +1923,8 @@ const renderEditor = (props = {}) =>
     eq(spy.length, 1, "**回车真的调到了 doPreset**（改名链路没被 props 断掉）");
     eq(spy[0] && spy[0].action, "update", "提交的是 update（改名和改内容是同一个动作）");
     eq(spy[0] && spy[0].name, "新名字", "交出新名字");
-    eq(renamed[0], false, "提交后收起输入框");
+    await Promise.resolve();
+    eq(renamed[0], false, "成功提交后收起输入框");
   }
 }
 
@@ -2013,9 +1938,9 @@ const renderEditor = (props = {}) =>
 // 这里把 PromptEditor 里 useState 的**数量与顺序**钉住：动了就必须来改这张表，
 // 顺带被迫检查所有按索引塞状态的地方。
 {
-  const src = readFileSync(join(HERE, "..", "client.editor.js"), "utf8");
-  const start = src.indexOf("function PromptEditor(");
-  ok(start > 0, "找得到 PromptEditor");
+  const src = readFileSync(join(HERE, "..", "client.editor.model.js"), "utf8");
+  const start = src.indexOf("function useEditorModel(");
+  ok(start > 0, "找得到编辑器状态模型");
   if (start > 0) {
     const rest = src.slice(start);
     // ⚠️ 会多抓到后面别的函数里的 useState —— 用 `react.useCallback` 截断：
@@ -2023,7 +1948,7 @@ const renderEditor = (props = {}) =>
     //    （setActivePrompts）之后就不属于「状态声明区」了。
     const cbAt = rest.search(/react\.useCallback/);
     const head = cbAt > 0 ? rest.slice(0, cbAt) : rest;
-    const headNames = [...head.matchAll(/var\s+(\w+)\s*=\s*react\.useState\(/g)].map((m) => m[1]);
+    const headNames = [...head.matchAll(/var\s+(\w+)\s*=\s*(?:react\.useState|useDraftState)\(/g)].map((m) => m[1]);
     const expected = [
       "listSt",
       "busySt",
@@ -2031,8 +1956,6 @@ const renderEditor = (props = {}) =>
       "editSt",
       "msgSt",
       "openSt",
-      "defSt",
-      "defBusySt",
       "secSt",
       "secBusySt",
       "secOpenSt",
@@ -2052,6 +1975,8 @@ const renderEditor = (props = {}) =>
       "catSt",
       "rnSt",
       "rnDraftSt",
+      "sectionMessageSt", "importSt", "transferBusySt", "transferErrorSt", "importResultSt",
+      "editingState", "revisionState", "controlsState",
     ];
     eq(
       headNames.join(","),
@@ -2090,8 +2015,8 @@ const renderEditor = (props = {}) =>
   }
   if (el) {
     const text = flattenText(el).join(" ");
-    ok(text.includes("预览"), "渲染出预览按钮");
-    ok(text.includes("正在回炉重造，敬请期待"), "预览入口显示重构状态");
+    ok(!text.includes("敬请期待"), "会话选择器不显示未实现入口");
+    ok(!text.includes("正在回炉重造"), "移除预览占位文案");
     ok(text.includes("↻"), "渲染出重载按钮");
     ok(countElements(el) > 3, "渲染出多个元素（" + countElements(el) + " 个）");
   }
@@ -2929,7 +2854,11 @@ const posts = tap("跟随全局", { s1: "写代码" }); // 当前是「写代码
     ok(values.includes("a"), "id 预填");
     ok(text.includes("保存"), "**编辑表单**里有保存按钮");
     ok(text.includes("取消"), "有取消按钮");
-    ok(text.includes("保存到 prompts/a.md"), "提示保存位置");
+    ok(text.includes("高级设置"), "技术字段折叠到高级设置");
+    const advanced = findEl(el, (n) => n.type === "details" && flattenText(n).includes("高级设置"));
+    ok(!!advanced && !advanced.props.open, "普通提示词表单高级设置默认收起");
+    ok(!findEl(advanced, (n) => n.props && n.props["aria-label"] === "提示词名称"), "名称保留在基础表单中");
+    ok(!findEl(advanced, (n) => n.props && n.props["aria-label"] === "提示词正文"), "正文保留在基础表单中");
     ok(text.includes("约 4 字符"), "显示正文长度");
     const footer = findEl(el, (n) => {
       if (!n.props || !n.props.style || n.props.style.display !== "flex") return false;
@@ -2997,8 +2926,8 @@ const posts = tap("跟随全局", { s1: "写代码" }); // 当前是「写代码
     const text2 = flattenText(el2).join(" ");
     ok(text2.includes("id 非法"), "非法 id 当场提示");
     ok(
-      text2.includes("保存到 prompts/坏 id.md"),
-      "新建时提示保存目标路径（用当前 id）",
+      !text2.includes("保存到 prompts/"),
+      "非法 id 不在基础表单中显示文件路径",
     );
   } catch (e) {
     ok(false, "**单独渲染表单**不抛异常 —— 抛了 " + e.message);
@@ -3979,11 +3908,11 @@ function makeSectionsData(over = {}) {
   // ⚠️ 「改的是哪一层」这段话**从屏幕上挪进了「?」图标的 title 里**。
   //    以前是两行常驻灰字压在标题下面，每一眼都要读一遍 —— 用户嫌乱。
   //    所以判据也变了：不是「屏幕上看得见」，而是「挂在 title 上、够得着」。
-  const tip = collectTitles(el).find((t) => t.includes("全局默认")) || "";
+  const tip = collectTitles(el).find((t) => t.includes("保存系统改写后")) || "";
   ok(tip !== "", "**作用范围说明挂在「?」的 title 上**（不是丢了）");
-  ok(tip.includes("会话头"), "**并指出会话级的东西去哪找**（否则用户找不到）");
+  ok(tip.includes("在预设中选用"), "说明保存正文与预设选用分离");
   ok(tip.includes("管理 dsh 原生系统提示词段落"), "title 里说清了这些段落是什么");
-  ok(tip.includes("单会话请用会话头部"), "title 里说清了单会话入口");
+  ok(!tip.includes("全局默认"), "移除已经过时的改写作用范围说明");
   ok(!text.includes("官方以后新增段落会自动出现在这里"), "**屏幕上不再常驻这段长说明**");
 }
 // ── 提示词组合（生效列表）+ 快速预设 ──────────────────────────────────────
@@ -4161,8 +4090,8 @@ function makeSectionsData(over = {}) {
     const nativeButton = findEl(nativeView, (n) => n.type === "button" && n.props && n.props["aria-haspopup"] === "menu");
     ok(flattenText(nativeButton).join(" ").includes("系统提示词（原生）"), "选择器按钮同步显示原生配置");
 
-    const editorSource = readFileSync(join(HERE, "..", "client.editor.js"), "utf8");
-    ok(/function \(next, presetId\)/.test(editorSource), "全局开关回调可接收显式预设选择");
+    const editorSource = readFileSync(join(HERE, "..", "client.editor.actions.js"), "utf8");
+    ok(/function toggleEnabled\(next, presetId\)/.test(editorSource), "全局开关回调可接收显式预设选择");
     ok(/if \(arguments\.length > 1\) body\.presetId = presetId/.test(editorSource), "显式选择会把 presetId 写入全局请求");
     ok(/if \(hasPresetOverride\) loadPresets\(\)/.test(editorSource), "显式选择成功后重读预设以刷新选择器");
   }

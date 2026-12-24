@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { generatedBodies, controlOptions, validateControls } from "./lib/preset-controls.mjs";
+import { controlsView, planControls } from "./lib/managed-controls.mjs";
+import { createPromptLibrary, createPromptStore } from "./lib/prompt-library.mjs";
+import * as presets from "./lib/presets.mjs";
+import * as selections from "./lib/prompt-selection.mjs";
+import { presetRevision } from "./lib/editor-revision.mjs";
+import { serializePresetBundle, parsePresetBundle } from "./lib/preset-transfer.mjs";
+import { planPresetImport } from "./lib/preset-import.mjs";
+import { handlePresets } from "./lib/routes/presets.mjs";
+let count = 0;
+const eq = (a, b, label) => { assert.deepEqual(a, b, label); count++; };
+const selection = { listed: [], excluded: [], sections: {}, known: [] };
+const homes = [];
+function fixture() {
+  const home = mkdtempSync(join(tmpdir(), "dpe-controls-")); homes.push(home);
+  const dir = join(home, "prompts"); mkdirSync(dir);
+  const paths = { prompts: dir, catalog: join(dir, "catalog.json"), state: join(home, "state.json") };
+  writeFileSync(paths.catalog, '{"version":1,"prompts":[]}');
+  writeFileSync(paths.state, JSON.stringify({ presets: {}, global: { enabled: false, presetId: null }, assignments: {}, sectionOverrides: {} }));
+  const library = createPromptLibrary({ catalogPath: paths.catalog, baseDir: dir });
+  const store = createPromptStore({ catalogPath: paths.catalog, baseDir: dir });
+  const deps = { ...presets, ...selections, ctx: {}, PRESETS_PATH: "/presets", transferPaths: paths, diag: {},
+    libraryOf: () => library, storeOf: () => store, jsonOf: (value, status = 200) => Response.json(value, { status }),
+    readState: () => JSON.parse(readFileSync(paths.state, "utf8")),
+    writeState(patch) { writeFileSync(paths.state, JSON.stringify({ ...deps.readState(), ...patch })); return { ok: true }; },
+    syncInjector() {}, parsePresetBundle, serializePresetBundle,
+  };
+  async function request(body, query) {
+    const res = await handlePresets({ method: query !== undefined ? "GET" : "POST", json: async () => body }, new URL("http://x/presets" + (query || "")), deps);
+    return { status: res.status, data: res.headers.get("content-type").includes("json") ? await res.json() : await res.text() };
+  }
+  const draft = (source = null, options = { proactive: true, verify: true }) => ({ version: 1, generatorVersion: 1, mode: "generated", options, expectedRevision: controlsView(source, library).revision });
+  return { home, paths, library, store, deps, request, draft };
+}
+try {
+  eq(generatedBodies({}), { head: "", tail: "" }, "全关不生成空壳指令");
+  for (const key of ["proactive", "resultFirst", "resolveObstacles", "continuity", "verify", "concise", "reduceIntro"]) {
+    const text = generatedBodies({ [key]: true });
+    eq(Boolean(text.head || text.tail), true, key + "有对应正文");
+  }
+  eq(generatedBodies({ resultFirst: true }).head.match(/先给结论/g).length, 1, "结果优先只有一份");
+  assert.throws(() => controlOptions(null), /格式/); count++;
+  assert.throws(() => controlOptions({ verify: "true" }), /布尔值/); count++;
+  assert.throws(() => validateControls({ version: 1, generatorVersion: 1, mode: "generated", options: {}, bindings: { head: null } }), /关联/); count++;
+  const f = fixture(), before = readFileSync(f.paths.state, "utf8");
+  const preview = await f.request({ action: "controls-preview", options: { role: "审阅 {{literal}}" } });
+  eq(preview.status, 200, "预览成功");
+  eq(readFileSync(f.paths.state, "utf8"), before, "预览不写文件");
+  const saved = await f.request({ action: "save", name: "A", prompts: [], selection, controls: f.draft() });
+  eq(saved.status, 200, "正文与预设同时保存：" + JSON.stringify(saved.data));
+  let state = f.deps.readState(), source = state.presets[saved.data.id];
+  eq(source.prompts.length, 2, "生成头尾两个普通提示词");
+  eq(state.global.enabled, false, "保存不打开全局");
+  eq(controlsView(source, f.library).status, "generated", "从实际正文确认生成态");
+  const unselected = { ...source, prompts: [] };
+  eq(controlsView(unselected, f.library).status, "generated", "取消选择不把生成正文误判为自定义");
+  eq(controlsView(unselected, f.library).enabled, false, "从实际预设引用读取停用状态");
+  f.store.save({ id: "ordinary", name: "普通提示词", mode: "append", category: "domain", position: "ordered", order: 950, text: "普通正文" }); f.library.reload();
+  const off = await f.request({ action: "save", name: "停用设置", prompts: ["ordinary"], selection, controls: { ...f.draft(), enabled: false } });
+  eq(off.status, 200, "可在保存选项的同时停用常用设置");
+  let offPreset = f.deps.readState().presets[off.data.id];
+  eq(offPreset.prompts, ["ordinary"], "停用仅移除受管正文，不影响普通提示词");
+  eq(controlsView(offPreset, f.library).status, "generated", "停用后仍可编辑选项");
+  const offEdit = await f.request({ action: "update", id: off.data.id, expectedRevision: presetRevision(offPreset), prompts: offPreset.prompts, selection, controls: f.draft(offPreset, { role: "停用时修改角色", verify: true }) });
+  eq(offEdit.status, 200, "停用时调整选项可保存");
+  offPreset = f.deps.readState().presets[off.data.id];
+  eq(offPreset.prompts, ["ordinary"], "未显式开启时编辑选项不会重新启用");
+  const offExport = await f.request(null, "?export=1&id=" + off.data.id);
+  eq(offExport.status, 200, "停用设置仍可导出");
+  const offBundle = parsePresetBundle(offExport.data);
+  eq(offBundle.preset.prompts.length, 3, "停用正文随导出保留");
+  const offImport = planPresetImport(offBundle, f.deps.readState(), f.library);
+  eq(offImport.promptIds, ["ordinary"], "导入停用设置不自动勾选受管正文");
+  eq(controlsView({ controls: offImport.controls, prompts: offImport.promptIds }, f.library).status, "generated", "停用设置往返后仍可编辑选项");
+  const on = planControls({ ...f.draft(offPreset, offPreset.controls.options), enabled: true }, offPreset, offPreset.prompts, f.library, "停用设置");
+  eq(on.prompts.length, 3, "显式启用重新引用正文");
+  eq(on.writes.length, 0, "启用不改动已保存正文");
+  const partialPreset = { ...offPreset, prompts: ["ordinary", offPreset.controls.bindings.head.id] };
+  f.deps.writeState({ presets: { ...f.deps.readState().presets, [off.data.id]: partialPreset } });
+  const partialExport = await f.request(null, "?export=1&id=" + off.data.id);
+  const partialImport = planPresetImport(parsePresetBundle(partialExport.data), f.deps.readState(), f.library);
+  eq(partialImport.promptIds, partialPreset.prompts, "旧预设只选部分受管正文时导出导入保持原选择");
+  const unchanged = planControls(f.draft(source), source, source.prompts, f.library, "A", state.presets);
+  eq(unchanged.writes.length, 0, "重复保存不增加正文");
+  const copy = await f.request({ action: "save", name: "B", prompts: source.prompts, selection, controlsSource: saved.data.id, sourceRevision: presetRevision(source), sourceControlsRevision: controlsView(source, f.library).revision });
+  eq(copy.status, 200, "另存组合保留设置");
+  eq(f.deps.readState().presets[copy.data.id].controls, source.controls, "另存的元数据不丢失");
+  const oldHead = source.controls.bindings.head.id, oldText = f.library.portable(oldHead).text;
+  const changed = await f.request({ action: "update", id: saved.data.id, expectedRevision: presetRevision(source), name: "A", prompts: source.prompts, selection, controls: f.draft(source, { proactive: true, verify: true, role: "新角色 {{literal}}" }) });
+  eq(changed.status, 200, "修改设置可保存");
+  state = f.deps.readState(); source = state.presets[changed.data.id];
+  eq(source.controls.bindings.head.id !== oldHead, true, "变化正文另存新ID");
+  eq(f.library.portable(oldHead).text, oldText, "共用原文未被覆盖");
+  eq(state.presets[copy.data.id].controls.bindings.head.id, oldHead, "另一个预设引用保持");
+  const md = serializePresetBundle({ preset: source, prompts: source.prompts.map((id) => f.library.portable(id)) });
+  const parsed = parsePresetBundle(md);
+  eq(parsed.version, 4, "有设置时使用格式4");
+  eq(parsed.preset.controls, source.controls, "元数据往返无损");
+  eq(parsed.preset.prompts[0].text.includes("{{literal}}"), true, "占位符按原文保留");
+  const edited = parsePresetBundle(md.replace("工作角色：新角色 {{literal}}", "工作角色：手工改文"));
+  const imp = planPresetImport(edited, state, f.library);
+  eq(imp.controls.bindings.head.id, imp.preview.promptRows[0].targetId, "导入冲突另存后重映射关联");
+  const importLibrary = { raw: () => imp.writes, portable: (id) => imp.writes.find((p) => p.id === id) || f.library.portable(id), resolve: (id) => imp.writes.find((p) => p.id === id) || f.library.resolve(id) };
+  eq(controlsView({ controls: imp.controls, prompts: imp.promptIds }, importLibrary).status, "custom", "手改文件不会伪装成生成态");
+  const skipped = planPresetImport(parsed, state, f.library, { choices: { prompts: { [source.prompts[0]]: "skip" } } });
+  eq(skipped.controls.mode, "custom", "跳过受管正文切为自定义");
+  eq(skipped.controls.bindings.head, undefined, "跳过不保留悬挂关联");
+  const reused = planPresetImport(edited, state, f.library, { choices: { prompts: { [source.prompts[0]]: "reuse" } } });
+  eq(controlsView({ controls: reused.controls, prompts: reused.promptIds }, f.library).status, "generated", "复用恰好与选项一致的本地原文仍为生成态");
+  const templateResponse = await f.request(null, "?template=delivery");
+  const templateData = parsePresetBundle(templateResponse.data.markdown);
+  eq(templateData.version, 4, "新交付模板初始化常用设置");
+  eq(templateData.preset.controls.options.verify, true, "模板核验选项已初始化");
+  const stale = f.draft(source);
+  const record = f.library.portable(source.controls.bindings.head.id);
+  f.store.save({ ...record, text: record.text + "\n外部修改" }); f.library.reload();
+  eq(controlsView(source, f.library).status, "custom", "库中编辑正文被识别为自定义");
+  const different = planPresetImport(parsed, f.deps.readState(), f.library, { choices: { prompts: { [source.prompts[0]]: "reuse" } } });
+  eq(controlsView({ controls: different.controls, prompts: different.promptIds }, f.library).status, "custom", "复用不同本地正文时不会伪造生成态");
+  const rejected = await f.request({ action: "update", id: changed.data.id, expectedRevision: presetRevision(source), prompts: source.prompts, controls: stale });
+  eq(rejected.status, 409, "正文变化拒绝旧草稿");
+  const unknown = { ...source, controls: { version: 99, generatorVersion: 99, bindings: { head: null } } };
+  eq(controlsView(unknown, f.library).status, "unknown", "未知格式可读而不解释");
+  const future = parsePresetBundle(serializePresetBundle({ preset: unknown, prompts: source.prompts.map((id) => f.library.portable(id)) }));
+  eq(future.preset.controls, unknown.controls, "未知设置仍能完整导出导入");
+  const list = await f.request(null, "");
+  eq(list.data.presets.find((p) => p.id === changed.data.id).controlsView.status, "custom", "列表按刷新后的真实正文显示状态");
+  const fail = fixture(), failState = readFileSync(fail.paths.state, "utf8"), failCatalog = readFileSync(fail.paths.catalog, "utf8");
+  fail.deps.writeState = () => { throw new Error("模拟状态写入失败"); };
+  const failed = await fail.request({ action: "save", name: "fail", prompts: [], selection, controls: fail.draft() });
+  eq(failed.status, 500, "状态保存失败向前端报错");
+  eq(failed.data.rolledBack, true, "保存失败完整撤回");
+  eq(readFileSync(fail.paths.state, "utf8"), failState, "状态字节恢复");
+  eq(readFileSync(fail.paths.catalog, "utf8"), failCatalog, "目录字节恢复");
+  eq(readdirSync(fail.paths.prompts), ["catalog.json"], "失败不残留正文");
+  const disabled = await f.request({ action: "update", id: changed.data.id, expectedRevision: presetRevision(source), prompts: source.prompts, selection, controls: f.draft(source, {}) });
+  eq(disabled.status, 200, "关闭全部选项可保存");
+  eq(f.library.has(oldHead), true, "关闭不删除旧正文");
+  eq(f.deps.readState().presets[disabled.data.id].prompts, [], "关闭只去掉该预设受管引用");
+  eq((await f.request(null, "")).data.presets.find((p) => p.id === disabled.data.id).isNative, false, "空设置预设仍作为独立编辑对象");
+  console.log(`预设常用设置：${count} assertions passed`);
+} finally { for (const home of homes) rmSync(home, { recursive: true, force: true }); }

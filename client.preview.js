@@ -140,7 +140,7 @@ window.__ModuleLoader__.load({
               react.createElement(
                 "div",
                 { key: "a" },
-                react.createElement("strong", null, "模型实际收到 ≈ " + fmtTokens(data.totalTokens)),
+                react.createElement("strong", null, (data.incremental ? "当前装配参考 ≈ " : "模型实际收到 ≈ ") + fmtTokens(data.totalTokens)),
               ),
               react.createElement(
                 "div",
@@ -172,7 +172,7 @@ window.__ModuleLoader__.load({
                 // ⚠️ 这是**界面文案**，不能写 markdown 星号 ——
                 //    它不会变粗体，只会原样显示两个 `*`。有一条守卫盯着这个
                 //    （「没有会原样显示的 markdown 星号」），已经抓到过我一次。
-                "这些 token 每轮请求都要重算一次（不是一次性开销）。改了哪一段，" +
+                data.incremental ? data.previewNote : "这些 token 每轮请求都要重算一次（不是一次性开销）。改了哪一段，" +
                   "前缀就变了，那一轮之后模型侧的 KV cache 会失效 —— 下一轮更贵。",
               ),
               react.createElement(
@@ -211,7 +211,7 @@ window.__ModuleLoader__.load({
             react.createElement(
               "div",
               { key: "h-logged", style: HEADING },
-              data.logged && data.logged.ok
+              data.incremental ? "当前会话系统消息（含增量更新与撤回通知）" : data.logged && data.logged.ok
                 ? "系统提示词正文（模型上次实际收到的）· " + fmtTokens(data.logged.tokens)
                 : "系统提示词正文（模型上次实际收到的）— 读不到",
             ),
@@ -222,7 +222,7 @@ window.__ModuleLoader__.load({
                 react.createElement(
                   "div",
                   { key: "m", style: MUTED },
-                  "第 " + (data.logged.turn == null ? "?" : data.logged.turn) +
+                  data.incremental ? data.logged.chars + " 字符 · 当前包含 " + data.logged.messageCount + " 条系统消息。正文按宿主提交时的原样显示。" : "第 " + (data.logged.turn == null ? "?" : data.logged.turn) +
                     " 轮 / 第 " + (data.logged.step == null ? "?" : data.logged.step) +
                     " 步 · " + data.logged.chars + " 字符 · 日志共 " +
                     (data.logged.eventCount == null ? "?" : data.logged.eventCount) +
@@ -235,7 +235,7 @@ window.__ModuleLoader__.load({
                   // 轮次看着旧是正常的：dsh 只在提示词**变化时**才写这条日志
                   // （dsh-agent-loop project() 里 `if (latest.text === rendered) return []`）。
                   // 没说清的话，用户会以为这份是过期的。
-                  "轮次看着旧是正常的 —— dsh 只在提示词「发生变化时」才写这条日志。" +
+                  data.incremental ? "下面按会话当前消息顺序展示；此前正文由后续替换或撤回通知更新，不能只看最后一条消息。" : "轮次看着旧是正常的 —— dsh 只在提示词「发生变化时」才写这条日志。" +
                     "没变就说明当前生效的就是这一份。",
                 ),
                 react.createElement(

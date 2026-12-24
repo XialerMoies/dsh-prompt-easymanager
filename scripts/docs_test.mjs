@@ -137,7 +137,7 @@ const readme = readFileSync(at("README.md"), "utf8");
   );
   eq(
     [...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]),
-    ["介绍", "解决什么问题", "安装", "注意事项", "开源协议"],
+    ["介绍", "解决什么问题", "安装", "管理页面", "注意事项", "开源协议"],
     "README 只保留规定的用户章节",
   );
 }
@@ -174,50 +174,26 @@ const readme = readFileSync(at("README.md"), "utf8");
   eq(hard, [], "测试里没有硬编码当前版本号（应从 package.json 读）");
 }
 
-// ── 3d. docs/install.md 里的版本号必须是**占位符**，不是具体数字 ─────────────
-//
-// ⚠️ 这条是发版时踩出来的。
-//
-//    `docs/install.md` 里有好几处版本号（安装命令、对照表、「你装的 / 上游发了」），
-//    那些数字**不是真相、是示意** —— 讲的是「标签怎么钉版本」这件事，
-//    换成哪两个相邻版本都一样。但写死具体数字的话：
-//
-//      · 每次发版都得手改文档，早晚有一次忘掉
-//      · 忘掉之后文档会指着一个**不存在或过期的标签**，而没人会发现
-//        （`docs_test` 原来只查测试文件里的硬编码，**不查文档**）
-//
-//    所以约定：install.md 里用 `v0.3.N` / `v0.3.N+1` 这种占位符，
-//    并在文件里明说那是占位符、真值去哪看。
+// 安装命令可直接使用；版本必须与包声明一致，防止文档滞后。
 {
-  const inst = readFileSync(at("docs", "install.md"), "utf8");
-
-  // ① 不许在**安装命令 / spec 说明**里钉死当前版本
-  //
-  //    ⚠️ 判据要精确到形式，不能光看「有没有这个串」——
-  //      文件里那句「比如 `#v0.3.4`」是**解释占位符怎么用**的，
-  //      拿 `includes("#v" + version)` 去查会把它一起误伤。
-  //      所以只查**像安装 spec 的地方**：`easymanager#vX.Y.Z`。
   const pkg = JSON.parse(readFileSync(at("package.json"), "utf8"));
-  const pinnedSpecs = inst.match(/easymanager#v[0-9]+\.[0-9]+\.[0-9]+/g) ?? [];
-  eq(pinnedSpecs, [], "**install.md 的安装命令里没有钉死具体版本**（应该用占位符）");
-
-  // ② 该用占位符的地方得有占位符
-  ok(/v0\.3\.N/.test(inst), "**install.md 里用了 `v0.3.N` 占位符**");
-  ok(/v0\.3\.N\+1/.test(inst), "  也有「下一个版本」的写法（讲更新机制要用）");
-
-  // ③ 得明说那是占位符 —— 不然用户会照抄一个不存在的标签
-  ok(
-    /占位符/.test(inst),
-    "**文档明说了那些是占位符、不是真标签**",
-  );
-  ok(
-    /releases/.test(inst),
-    "  并指出真值去哪看（releases 页）",
-  );
-
-  // ④ 占位符别退化成别的东西（`v0.3.NN`、`v0.3.x` 之类容易跟真标签混淆）
-  const weird = inst.match(/v0\.3\.(?:x|X|NN|\*)/g) ?? [];
-  eq(weird, [], "没有别的不规范占位写法（统一用 `v0.3.N`）");
+  const inst = readFileSync(at("docs", "install.md"), "utf8");
+  for (const [name, source] of [["README", readme], ["install", inst]]) {
+    const tags = [...source.matchAll(/easymanager#v([0-9]+\.[0-9]+\.[0-9]+)/g)].map(m => m[1]);
+    ok(tags.length > 0, name + " 提供明确的发行版安装命令");
+    eq([...new Set(tags)], [pkg.version], name + " 的安装版本与 package.json 一致");
+  }
+  ok(inst.includes("dsh-prompt-easymanager-" + pkg.version + ".tgz"), "tgz 示例与包版本一致");
+  ok(inst.includes("/releases"), "安装文档指向发行版列表");
+  const caps = pkg.dsh.capabilities;
+  eq(caps.network.scope, "same-origin-routes", "运行时网络声明对应同源路由");
+  eq(caps.files.conditionalWritePaths.explicitActionRequired, true, "宿主写入声明需要显式操作");
+  eq(caps.files.conditionalWritePaths.entry, "dsh-prompt-easymanager-strong", "宿主写入声明对应强模式入口");
+  eq(caps.commands.scope, "none", "开发验证子进程不扩大插件运行时命令权限");
+  eq(caps.credentials.scope, "none", "导入导出不扩大凭据权限");
+  const features = pkg.dsh.compatibility.featureCompatibility;
+  eq(features.behaviorEnhancement.otherListedReleases, "unknown", "增强能力不从核心兼容性推断");
+  eq(features.hostPatch.otherListedReleases, "unknown", "宿主补丁不从核心兼容性推断");
 }
 
 // ── 4. docs/ 顶层只放给用户的 ───────────────────────────────────────────────
@@ -231,6 +207,9 @@ const readme = readFileSync(at("README.md"), "utf8");
     "permissions.md",
     // 安装与更新 —— 装之前要看，更新时也要看
     "install.md",
+    "preset-transfer.md",
+    "prompt-framing.md",
+    "capability-controls.md",
   ]);
   const top = readdirSync(at("docs"), { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".md"))
@@ -631,7 +610,7 @@ const readme = readFileSync(at("README.md"), "utf8");
 
   // ③ 测试套件数：文档说「跑 N 个套件」，N 得对
   const suiteFiles = readdirSync(at("scripts")).filter((f) => f.endsWith("_test.mjs"));
-  const claimed = Number(/跑 \*\*(\d+) 个套件\*\*/.exec(perms)?.[1] ?? -1);
+  const claimed = Number(/(?:跑|共有) \*\*(\d+) 个套件\*\*/.exec(perms)?.[1] ?? -1);
   ok(claimed > 0, "文档里写了套件数");
   eq(claimed, suiteFiles.length, "**文档里的套件数跟实际一致**");
   // ④ 文档表格里点名的套件，必须真的存在；而且必须**覆盖全部**

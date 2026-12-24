@@ -29,6 +29,7 @@ window.__ModuleLoader__.load({
       var ActionButton = api.ui.ActionButton;
       var PresetSelector = api.ui.PresetSelector;
       var Menu = api.ui.Menu;
+      var Modal = api.ui.Modal;
       var IconChevronDownOutlineRegular = api.ui.IconChevronDownOutlineRegular;
       var IconEditOutlineRegular = api.ui.IconEditOutlineRegular;
       var IconEllipsisOutlineRegular = api.ui.IconEllipsisOutlineRegular;
@@ -69,10 +70,11 @@ window.__ModuleLoader__.load({
        */
       function globalPresetOf(props) {
         var d = props.presetsData;
-        if (!d || !d.global || typeof d.global.presetId !== "string") return null;
+        if (!d) return null;
+        var id = Object.prototype.hasOwnProperty.call(props, "editingPresetId") ? props.editingPresetId : d.global && d.global.presetId;
         var list = Array.isArray(d.presets) ? d.presets : [];
         for (var i = 0; i < list.length; i++) {
-          if (list[i] && list[i].id === d.global.presetId) return list[i];
+          if (list[i] && list[i].id === id) return list[i];
         }
         return null;
       }
@@ -161,9 +163,12 @@ window.__ModuleLoader__.load({
     ? props.presetDraft.slice()
     : (globalPreset && Array.isArray(globalPreset.prompts) ? globalPreset.prompts : []).slice();
 
+        var controls = globalPreset && globalPreset.controls;
+        var managedIds = controls && controls.version === 1 && controls.generatorVersion === 1
+          ? Object.values(controls.bindings || {}).filter(function (ref) { return ref && typeof ref.id === "string"; }).map(function (ref) { return ref.id; }) : [];
         var usable = [];
         for (var pi = 0; pi < props.prompts.length; pi++) {
-          if (props.prompts[pi] && props.prompts[pi].mode !== "none") usable.push(props.prompts[pi]);
+          if (props.prompts[pi] && props.prompts[pi].mode !== "none" && managedIds.indexOf(props.prompts[pi].id) < 0) usable.push(props.prompts[pi]);
         }
         var byId = {};
         for (var bi = 0; bi < usable.length; bi++) byId[usable[bi].id] = usable[bi];
@@ -194,7 +199,7 @@ window.__ModuleLoader__.load({
             react.createElement(
               "div",
               { key: "no-prompts", style: STATUS_LINE },
-              "暂无可用提示词，请点击“新建”添加。",
+              "暂无可用提示词，请到「提示词库 → 个人提示词」新建。",
             ),
           );
         }
@@ -212,7 +217,7 @@ window.__ModuleLoader__.load({
               key: p.id,
               checked: on,
               disabled: props.presetsBusy,
-              label: p.name || p.id,
+              label: (p.name || p.id) + (p.position === "head" ? "（头部）" : p.position === "tail" ? "（尾部）" : ""),
               title: p.description || p.id,
               onChange: toggle,
             }));
@@ -265,8 +270,8 @@ window.__ModuleLoader__.load({
               key: keyPrefix + "-" + name,
               checked: on,
               disabled: props.presetsBusy,
-              title: title,
-              label: name,
+              title: name + " · " + title,
+              label: (api.label(name) || name) + (keyPrefix === "edited" ? "（改写）" : "（原生）"),
               "data-section-tag": name,
               onChange: function () {
                 (onToggle || function () { toggleSection(props, name); })();
@@ -281,13 +286,7 @@ window.__ModuleLoader__.load({
           //
           // ⚠️ 优先看**草稿**（用户正在勾的那份）；没有草稿才回落到
           //    全局那条预设存的条数。看错的话数字会跟下面清单对不上。
-          var personalOn = 0;
-          if (Array.isArray(props.presetDraft)) {
-            personalOn = props.presetDraft.length;
-          } else {
-            var gp = globalPresetOf(props.presetsData);
-            personalOn = gp && Array.isArray(gp.prompts) ? gp.prompts.length : 0;
-          }
+          var personalOn = activeIds.filter(function (id) { return !!byId[id]; }).length;
 
           // ② 改动提示词 —— `tagRows` 里勾着的那些
           var editedEls = [];
@@ -297,7 +296,7 @@ window.__ModuleLoader__.load({
                 tagRows[ei].name,
                 tagRows[ei].on,
                 "edited",
-                tagRows[ei].on ? "改写正文独立保存；此预设勾选后使用改写" : "改写正文独立保存；勾选此 tag 后才注入改写",
+                "改写正文独立保存；在预设中选用后生效",
               ),
             );
           }
@@ -314,7 +313,7 @@ window.__ModuleLoader__.load({
                 nativeName,
                 !excluded[nativeName],
                 "native",
-                "这段用 dsh 原生的（取消勾 = 不要它）",
+                "保留原生段落；选用同名改写时优先使用改写",
                 function () { toggleNativeSection(props, nativeName); },
               );
             })(nm),
@@ -331,9 +330,10 @@ window.__ModuleLoader__.load({
               react.createElement(
                 "div",
                 { key: "h", style: Object.assign({}, STATUS_LINE, { marginBottom: "8px" }) },
-                personalOn > 0 ? "要注入的提示词在下面的清单里打勾。" : "下面清单里打勾就会加进来。",
+                "选择后保存预设，应用时使用所选正文。",
               ),
               grid,
+              renderFramingInfo(props),
             ]),
           ];
 
@@ -342,24 +342,25 @@ window.__ModuleLoader__.load({
               react.createElement(
                 "div",
                 { key: "l", style: headStyle },
-                "改动提示词" + (editedEls.length > 0 ? "（" + editedEls.length + " 段）" : "（暂无改动）"),
+                "系统改写" + (editedEls.length > 0 ? "（" + editedEls.length + " 段）" : "（暂无改写）"),
               ),
+              editedEls.length > 0 ? react.createElement("div", { key: "priority", style: Object.assign({}, STATUS_LINE, { marginBottom: 8 }) }, "选用改写后替换同名原生段落，不会重复注入。") : null,
               editedEls.length > 0
                 ? react.createElement("div", { key: "t", style: rowStyle }, editedEls)
                 : react.createElement(
                     "div",
                     { key: "h", style: Object.assign({}, STATUS_LINE, { marginBottom: "12px" }) },
-                    "在下面「系统提示词」那一栏改一段，它就会挪到这儿。",
+                    "请到「提示词库 → 系统改写」保存改写，再在这里选择。",
                   ),
             ]),
           );
 
           groups.push(
-            react.createElement("div", { key: "g3" }, [
+            react.createElement(props.collapsedNative ? "details" : "div", { key: "g3", style: props.collapsedNative ? { marginTop: 20 } : undefined }, [
               react.createElement(
-                "div",
-                { key: "l", style: headStyle },
-                "系统提示词（原生 " + nativeEls.length + " 段）",
+                props.collapsedNative ? "summary" : "div",
+                { key: "l", style: Object.assign({}, headStyle, props.collapsedNative ? { cursor: "pointer", marginBottom: 12 } : {}) },
+                (props.collapsedNative ? "高级编辑：原生段落（" : "系统提示词（原生 ") + nativeEls.length + " 段）",
               ),
               nativeEls.length > 0
                 ? react.createElement("div", { key: "t", style: rowStyle }, nativeEls)
@@ -371,11 +372,7 @@ window.__ModuleLoader__.load({
               react.createElement(
                 "div",
                 { key: "sum", style: Object.assign({}, STATUS_LINE, { marginBottom: "12px" }) },
-                "预设 = 上面三块里勾出来的一份清单。" +
-                  // ⚠️ **纯文本 UI，不能写 markdown 星号** —— 会原样显示出来。
-                  //    这里原来写的是「取消勾的**不进提示词**」，
-                  //    真机截图里那两个星号明晃晃地显示着。
-                  "勾着的段用 dsh 原版，改过的用你改的那份，取消勾的不进提示词。",
+                "同名段落优先使用已选的改写，不会重复注入。未选改写时，勾选原生则保留原文；两项均未选则不注入该段。",
               ),
             ]),
           );
@@ -386,11 +383,32 @@ window.__ModuleLoader__.load({
         return react.createElement("div", null, [sectionsArea()]);
       }
 
+      function renderFramingInfo(props) {
+        var info = props.layout === "selection" ? null : props.sectionsData && props.sectionsData.framing;
+        var lines = ["常用设置由「使用常用设置」控制；其他提示词在清单中选择。保存预设后生效。"];
+        if (props.layout === "selection") lines.push("实际使用情况请在「使用范围与装配核对」中选择会话查看。");
+        else if (!info || info.status === "unknown") lines.push(info && info.reason || "尚未读取当前会话的模式与头尾顺序，保存正文不受影响。");
+        else if (info.status === "unsupported") lines.push(info.reason);
+        else if (info.status === "not-applied") lines.push("当前会话未保留已选择的头尾，请检查模式和其他插件的影响。");
+        else if (info.status === "inactive") lines.push("当前读取的会话尚未注入头尾；这里展示实际会话结果，不代表未保存的草稿。");
+        else {
+          var before = info.beforeHead || [], after = info.afterTail || [];
+          lines.push("当前会话：" + (info.headIndex >= 0 ? "头部位于第 " + (info.headIndex + 1) + " 段" : "未启用头部") + "；" + (info.tailIndex >= 0 ? "尾部位于第 " + (info.tailIndex + 1) + " 段" : "未启用尾部") + "。");
+          if ((info.purgeBeforeHead || []).length) lines.push("purge 的段落被宿主排在头部前面，EM 无法保证占据第一段。");
+          else if (before.length) lines.push("头部前还有其他段落：" + before.join("、"));
+          if (after.length) lines.push("尾部后还有其他段落：" + after.join("、"));
+        }
+        return react.createElement("div", { key: "framing", style: STATUS_LINE }, lines.map(function (line, index) { return react.createElement("div", { key: index }, line); }));
+      }
+
       /** Prompt selection and preset actions, grouped by their scope. */
       function renderCombo(props) {
         var menuState = react.useState(false);
         var menuTarget = menuState[0];
         var setMenuTarget = menuState[1];
+        var deleteState = react.useState(null);
+        var deleteTarget = deleteState[0];
+        var setDeleteTarget = deleteState[1];
         var matched = globalPresetOf(props);
         var allPresets = (props.presetsData && props.presetsData.presets) || [];
         // 原生入口是选择器的固定项，不属于用户预设列表。
@@ -401,7 +419,7 @@ window.__ModuleLoader__.load({
         );
         var newPresetMode = props.presetName === NEW_PRESET_SENTINEL;
         var currentId = newPresetMode ? "" : (matched && !nativeMatched ? matched.id : "__native");
-        var globalPresetId = props.presetsData && props.presetsData.global
+        var globalPresetId = props.onSelectPreset ? props.editingPresetId : props.presetsData && props.presetsData.global
           ? props.presetsData.global.presetId
           : null;
         var currentName = newPresetMode
@@ -413,7 +431,7 @@ window.__ModuleLoader__.load({
             : (matched && nativeMatched) || globalPresetId == null
               ? "系统提示词（原生）"
               : "未保存的配置";
-        var bus = props.presetsBusy || !props.presetsData;
+        var bus = props.presetsBusy || props.transferBusy || !props.presetsData;
 
         // ⚠️ 这里原来先算了一遍「已选 N 条 · 共 X tokens」给卡片头用。
         //    用户说那些数字不需要，头里就不显示了 —— 计算也跟着删掉，
@@ -427,7 +445,7 @@ window.__ModuleLoader__.load({
         //
         //    另外它自带 CARD + 内边距（单独占一张卡时是对的），塞进来会
         //    把旁边的标题挤到只剩一个字宽 → 竖排。所以传 `bare` 摘掉卡片感。
-        var swRow = props.MasterSwitch
+        var swRow = props.MasterSwitch && !props.layout
           ? react.createElement(
               "div",
               {
@@ -450,7 +468,8 @@ window.__ModuleLoader__.load({
           : null;
 
         // ── 第 2 段：当前预设 + 常用动作 ────────────────────────────────────
-        var presetControl = props.renaming
+        var simple = props.layout === "manager";
+        var presetControl = props.renaming && !simple
           ? react.createElement(
               "div",
               { key: "rename-wrap", style: { flex: "1 1 180px", minWidth: "0" } },
@@ -493,7 +512,8 @@ window.__ModuleLoader__.load({
                 selectedId: currentId || (newPresetMode ? "__unsaved" : "__native"),
                 onSelect: function (id) {
                   if (id === "__native") {
-                    if (props.onToggleGlobal) props.onToggleGlobal(false, null);
+                    if (props.onSelectPreset) props.onSelectPreset(null);
+                    else if (props.onToggleGlobal) props.onToggleGlobal(false, null);
                   } else if (id) applyPreset(id, props);
                 },
                 align: "start",
@@ -503,7 +523,12 @@ window.__ModuleLoader__.load({
             );
 
         var moreItems = [
+          { id: "__copy", label: "复制当前预设", disabled: bus || !matched || !props.onCopyPreset },
+          { id: "__template", label: "从交付模板创建预设", disabled: bus },
+          { id: "__template-identity", label: "从角色与表达模板创建预设", disabled: bus },
+          { id: "__template-environment", label: "从环境核对模板创建预设", disabled: bus },
           { id: "__import", label: "导入预设（Markdown）", disabled: bus },
+          { id: "__export-compat", label: "导出正文与组合（不含常用设置）", disabled: bus || !matched || !matched.controls },
           { id: "__export", label: "导出当前预设（Markdown）", disabled: bus || !currentId || currentId === "__native" },
           { type: "separator", id: "__transfer-separator" },
           { id: "__reload", label: "重新读取", disabled: bus },
@@ -531,7 +556,7 @@ window.__ModuleLoader__.load({
           [
             presetControl,
             // 改名：只有当前选择了用户预设时才显示。
-            currentId && currentId !== "__native" && !props.renaming
+            !simple && currentId && currentId !== "__native" && !props.renaming
               ? react.createElement(
                   ActionButton,
                   {
@@ -550,7 +575,7 @@ window.__ModuleLoader__.load({
                 )
               : null,
             // 新建时预设名已进入编辑状态，不再重复展示新建按钮。
-            !props.renaming
+            simple || !props.renaming
               ? react.createElement(
                   ActionButton,
                   {
@@ -558,8 +583,11 @@ window.__ModuleLoader__.load({
                     type: "button",
                     variant: "outline",
                     disabled: bus,
-                    title: "以当前勾选内容新建一套预设",
+                    title: "创建空白预设",
                     onClick: function () {
+                      if (simple && props.onNewPreset) { props.onNewPreset(); return; }
+                      if (props.onSelectPreset) props.onSelectPreset(null);
+                      else { props.setPresetDraft([]); if (props.setPresetSelection) props.setPresetSelection({ listed: [], excluded: [], sections: {}, known: [] }); }
                       props.setPresetName(NEW_PRESET_SENTINEL);
                       props.setRenameDraft("");
                       props.setRenaming(true);
@@ -575,7 +603,7 @@ window.__ModuleLoader__.load({
                 style: { display: "flex", alignItems: "center", gap: "6px", flex: "none", marginLeft: "auto" },
               },
               [
-                react.createElement(
+                !simple ? react.createElement(
                   ActionButton,
                   {
                     key: "sav",
@@ -602,8 +630,8 @@ window.__ModuleLoader__.load({
                       : props.presetsBusy
                         ? "保存中…"
                         : "保存",
-                ),
-                props.renaming
+                ) : null,
+                !simple && (props.renaming || props.onCancelDraft)
                   ? react.createElement(
                       ActionButton,
                       {
@@ -612,6 +640,7 @@ window.__ModuleLoader__.load({
                         variant: "outline",
                         disabled: bus,
                         onClick: function () {
+                          if (props.onCancelDraft) { props.onCancelDraft(); return; }
                           if (newPresetMode) props.setPresetName("");
                           props.setRenaming(false);
                         },
@@ -619,7 +648,7 @@ window.__ModuleLoader__.load({
                       "取消",
                     )
                   : null,
-                !props.renaming
+                simple || !props.renaming
                   ? react.createElement(
                       Menu,
                       {
@@ -644,35 +673,8 @@ window.__ModuleLoader__.load({
                         items: moreItems,
                         onSelect: function (id) {
                           setMenuTarget(null);
-                          if (id === "__import") {
-                            var input = document.createElement("input");
-                            input.type = "file";
-                            input.accept = ".md,text/markdown";
-                            input.onchange = function () {
-                              var file = input.files && input.files[0];
-                              if (!file) return;
-                              var reader = new FileReader();
-                              reader.onload = function () { props.previewImport(String(reader.result || "")); };
-                              reader.readAsText(file);
-                            };
-                            input.click();
-                          }
-                          if (id === "__export" && currentId && currentId !== "__native") {
-                            fetch(ROUTE_PRESET_EXPORT + "?export=1&id=" + encodeURIComponent(currentId)).then(function (res) {
-                              if (!res.ok) throw new Error("导出失败");
-                              return res.blob();
-                            }).then(function (blob) {
-                              var a = document.createElement("a");
-                              a.href = URL.createObjectURL(blob);
-                              a.download = (currentName || "preset") + ".md";
-                              a.click();
-                              setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-                            }).catch(function (e) { props.flash("导出失败：" + e.message); });
-                          }
-                          if (id === "__reload") props.loadPresets();
-                          if (id === "__delete" && currentId && currentId !== "__native") {
-                            props.doPreset({ action: "delete", id: currentId });
-                          }
+                          if (props.onBeforeTransfer && ["__template", "__template-identity", "__template-environment", "__import"].indexOf(id) >= 0 && props.onBeforeTransfer(function () { handleTransfer(id); })) return;
+                          handleTransfer(id);
                         },
                         onClose: function () { setMenuTarget(null); },
                         align: "end",
@@ -685,6 +687,67 @@ window.__ModuleLoader__.load({
             ),
           ],
         );
+        function handleTransfer(id) {
+          if (id === "__copy" && props.onCopyPreset) props.onCopyPreset();
+          if (id === "__template" && props.previewTemplate) props.previewTemplate();
+          if (id === "__template-identity" && props.previewTemplate) props.previewTemplate("identity");
+          if (id === "__template-environment" && props.previewTemplate) props.previewTemplate("environment");
+          if (id === "__import") {
+            var input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".md,text/markdown";
+            input.onchange = function () {
+              var file = input.files && input.files[0];
+              if (!file) return;
+              if (!/\.md$/i.test(file.name) || file.size > 1024 * 1024) {
+                props.reportImportError("请选择不超过 1 MB 的 Markdown（.md）文件。"); return;
+              }
+              var reader = new FileReader();
+              reader.onload = function () { props.previewImport(String(reader.result || "")); };
+              reader.onerror = function () { props.reportImportError("文件读取失败，请重新选择文件。"); };
+              reader.readAsText(file);
+            };
+            input.click();
+          }
+          if ((id === "__export" || id === "__export-compat") && currentId && currentId !== "__native") {
+            fetch(ROUTE_PRESET_EXPORT + "?export=1&id=" + encodeURIComponent(currentId) + (id === "__export-compat" ? "&compat=1" : "")).then(function (res) {
+              if (!res.ok) return res.json().then(function (data) { throw new Error(data.error || "导出失败"); });
+              return res.blob();
+            }).then(function (blob) {
+              var a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = (currentName || "preset") + ".md";
+              a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            }).catch(function (e) { props.reportTransferError("导出失败：" + e.message); });
+          }
+          if (id === "__reload") props.loadPresets();
+          if (id === "__delete" && currentId && currentId !== "__native") {
+            setDeleteTarget({ id: currentId, name: currentName });
+          }
+        }
+
+        var deleteModal = null;
+        if (deleteTarget) {
+          var usage = props.presetsData || {};
+          var globalUse = usage.global && usage.global.presetId === deleteTarget.id;
+          var sessionUses = Object.keys(usage.assignments || {}).filter(function (sid) { return usage.assignments[sid] === deleteTarget.id; }).length;
+          var impact = [];
+          if (globalUse) impact.push(usage.global.enabled ? "全局及跟随全局的会话将恢复原生提示词。" : "将清除全局选择（全局注入当前关闭）。");
+          if (sessionUses) impact.push(sessionUses + " 个单独指定该预设的会话将恢复跟随全局。");
+          if (!impact.length) impact.push("当前未用于全局或单独指定的会话。");
+          deleteModal = react.createElement(Modal, { key: "delete-preset", open: true, title: "删除预设", closeLabel: "关闭", onClose: function () { if (!props.presetsBusy) setDeleteTarget(null); } }, [
+            react.createElement("p", { key: "name", style: { margin: "0 0 12px" } }, "删除预设「" + deleteTarget.name + "」？"),
+            react.createElement("p", { key: "impact", style: { margin: "0 0 12px", lineHeight: 1.6 } }, impact.join("")),
+            react.createElement("p", { key: "keep", style: STATUS_LINE }, "只删除预设组合，个人提示词和系统改写正文均保留。"),
+            react.createElement("div", { key: "actions", style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 } }, [
+              react.createElement(ActionButton, { key: "delete", variant: "primary", disabled: props.presetsBusy, onClick: function () {
+                return Promise.resolve(props.doPreset({ action: "delete", id: deleteTarget.id })).then(function (result) { if (result && result.ok !== false) setDeleteTarget(null); });
+              } }, "删除"),
+              react.createElement(ActionButton, { key: "cancel", variant: "outline", disabled: props.presetsBusy, onClick: function () { setDeleteTarget(null); } }, "取消"),
+            ]),
+          ]);
+        }
 
         // ⚠️ 两段**竖排**：开关一行，标题+动作一行。
         //    之前 7 样全塞一行、靠 wrap 兜底 → 换行位置随机（用户说「按钮位置问题」）。
@@ -707,24 +770,18 @@ window.__ModuleLoader__.load({
             [swRow, actRow],
         );
 
-        var importPanel = props.importPreview
-          ? react.createElement("div", { style: Object.assign({}, CARD_DETAILS, { marginBottom: "10px", border: "1px solid var(--dsw-alias-border-l2)" }) }, [
-              react.createElement("strong", { key: "title" }, "导入预览：" + props.importPreview.data.name),
-              react.createElement("div", { key: "summary", style: STATUS_LINE }, "包含 " + props.importPreview.data.prompts + " 条个人提示词、" + props.importPreview.data.rewrites + " 段系统改写。"),
-              props.importPreview.data.conflicts.name || props.importPreview.data.conflicts.prompts.length || props.importPreview.data.conflicts.sections.length
-                ? react.createElement("div", { key: "conflict", style: STATUS_LINE }, "发现冲突：" + (props.importPreview.data.conflicts.name ? "预设重名；" : "") + props.importPreview.data.conflicts.prompts.length + " 条提示词正文不同；" + props.importPreview.data.conflicts.sections.length + " 段改写正文不同。导入会保留现有冲突内容。")
-                : react.createElement("div", { key: "ok", style: STATUS_LINE }, "没有发现冲突。导入后不会自动启用。"),
-              react.createElement("div", { key: "actions", style: { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "8px" } }, [
-                react.createElement(ActionButton, { key: "save", variant: "primary", onClick: function () { props.commitImport(props.importPreview.markdown, props.importPreview.data.name, false); } }, "导入"),
-                react.createElement(ActionButton, { key: "cancel", variant: "outline", onClick: function () { props.setImportPreview(null); } }, "取消"),
-              ]),
-            ])
+        var importPanel = props.importPreview && props.ImportPanel
+          ? react.createElement(props.ImportPanel, { key: props.importPreview.data.planToken, preview: props.importPreview, busy: props.transferBusy, previewImport: props.previewImport, commitImport: props.commitImport, setPreview: props.setImportPreview, cancelImport: props.cancelImport })
           : null;
+        var transferStatus = props.TransferStatus ? react.createElement(props.TransferStatus, { error: props.transferError, result: props.importResult, clearStatus: props.clearTransferStatus }) : null;
         var bodyNode = react.createElement(
           "div",
           { key: "body" },
-          [importPanel, react.createElement("div", { key: "picker", style: CARD_DETAILS }, props.presetsData ? renderPickerBody(props) : react.createElement("div", { style: STATUS_LINE }, "读取中…"))],
+          [transferStatus, importPanel, react.createElement("div", { key: "picker", style: CARD_DETAILS }, props.presetsData ? renderPickerBody(props) : react.createElement("div", { style: STATUS_LINE }, "读取中…"))],
         );
+        if (simple) return react.createElement("div", { className: "dpe-preset-toolbar" }, [actRow, transferStatus, importPanel, deleteModal]);
+        if (props.layout === "toolbar") return react.createElement("div", { className: "dpe-preset-toolbar" }, [head, transferStatus, importPanel, deleteModal]);
+        if (props.layout === "selection") return react.createElement("div", { className: "dpe-selection" }, renderPickerBody(props));
 
         // ⚠️ 区块标题在**卡片外面**，跟「个人提示词」「系统提示词」同一套样式
         //    （CARD_HEADING + 同一组间距）。
@@ -742,6 +799,7 @@ window.__ModuleLoader__.load({
         // ⚠️ 卡片是独立一层，**不带 marginTop**（标题那行已经给了间距）。
         return react.createElement("div", null, [
           headLine,
+          deleteModal,
           react.createElement(
             "div",
             { key: "card", style: CARD },
@@ -758,7 +816,8 @@ window.__ModuleLoader__.load({
        *    只能存全局预设，所以永远写全局层。
        */
       function applyPreset(id, props) {
-        props.doPreset({ action: "apply", id: id });
+        if (props.onSelectPreset) props.onSelectPreset(id);
+        else props.doPreset({ action: "apply", id: id });
       }
 
       /**
@@ -789,22 +848,25 @@ window.__ModuleLoader__.load({
           return;
         }
         props.doPreset(Object.assign({ action: "save", name: name }, draft ? { prompts: draft } : {}, selection ? { selection: selection } : {})).then(function (saved) {
+          if (!saved) return;
           props.setPresetName("");
           props.setRenaming(false);
           // 新建完成后立即把新预设设为当前项，用户能马上看到名字和生效状态。
           // 已有预设的“保存”仍然只覆盖当前项，不改变选择。
-          if (saved && saved.id) props.doPreset({ action: "apply", id: saved.id });
+          if (saved && saved.id && !props.onSelectPreset) props.doPreset({ action: "apply", id: saved.id });
         });
       }
 
       /** 改名：把当前这条预设换个名字（id 跟着变，所以要跟着更新选中）。 */
       function commitRename(props) {
         var next = props.renameDraft.trim();
-        props.setRenaming(false);
         if (!next) return;
         var matched = globalPresetOf(props);
-        if (!matched || matched.name === next) return;
-        props.doPreset({ action: "update", id: matched.id, name: next });
+        if (!matched || matched.name === next) { props.setRenaming(false); return; }
+        props.doPreset({ action: "update", id: matched.id, name: next,
+          prompts: props.presetDraft, selection: props.presetSelection }).then(function (saved) {
+          if (saved) props.setRenaming(false);
+        });
       }
 
       /** 这一块没有 CSS module，只有内联样式；保留成接口形状，宿主会调。 */

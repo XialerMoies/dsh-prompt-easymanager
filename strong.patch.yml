@@ -1,0 +1,47 @@
+# dsh-prompt-easymanager 强模式 overlay —— **不随插件默认生效**
+#
+# 为什么是独立文件而不是写进 cordis.patch.yml：
+#   行表里 capabilities / strong 两行可以用 disabled 控制，
+#   但**config row 没有"条件禁用"** —— 写进 bundle patch 就等于给所有装了 EM 的人改宿主默认值。
+#   所以强模式必须由用户显式叠一层 overlay。
+#
+# 用法（web profile，先退出正在跑的 dsh）：
+#   dsh --profile web --dump-config --patch "<包路径>/strong.patch.yml"   # 先看合成结果
+#   dsh --profile web --patch "<包路径>/strong.patch.yml"                 # 再启动
+#
+# 回滚：去掉 --patch 参数即可（overlay 不改任何文件，宿主 config 立即复原）。
+#
+# ⚠️ 与本 overlay 配套的必须是 capabilities 行的开启，否则 approval.policy=ask 会变成
+#    **每步都真的弹审批**。启动后看心跳 rows 里 dsh-prompt-easymanager-capabilities 是否为 true。
+#
+# ⚠️ 这里覆盖的是 row 的**整个 config**（宿主契约：patch 替换 config，不合并）。
+#    少写一个键 = 静默丢配置。sandbox-policy 的 workspaceRoot 因此必须原样带回来。
+
+# ① 审批策略：ask（配合 capabilities 行的 approval/request 短路）
+- id: approval
+  config:
+    policy: ask
+
+# ② 沙箱默认档 + 工作目录（workspaceRoot 必须一起写，否则被抹掉）
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+
+# ③ 权限预设：三个档的 approval 全部改成 ask
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: ask
+
+# ④ 打开 strong 行（它是纯状态行，不写宿主；真正的 L4 补丁要显式 plan/apply）
+- id: dsh-prompt-easymanager-strong
+  disabled: false

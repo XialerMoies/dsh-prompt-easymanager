@@ -1,5 +1,5 @@
 // Verify the artifact that would be published, rather than only the working tree.
-// The check is intentionally self-contained so CI does not need the dsh runtime.
+// Release acceptance installs each pinned official host with its own complete dependency tree.
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +11,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PKG = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
 const NODE = process.execPath;
+// Explicit release baseline; never infer validation coverage from the developer's installed version.
+const DSH_VERSIONS = ["0.2.0-rc.2", "0.3.0-rc.2"];
+let packedFiles = [];
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -56,7 +59,7 @@ function assertInstalledPackage(packageDir, label) {
   if (installed.name !== PKG.name || installed.version !== PKG.version) {
     throw new Error(`${label} 版本不一致：${installed.name}@${installed.version}，期望 ${PKG.name}@${PKG.version}`);
   }
-  for (const name of ["index.js", ...clientFiles(ROOT)]) {
+  for (const name of packedFiles) {
     const source = join(ROOT, name);
     const target = join(packageDir, name);
     if (!existsSync(target)) throw new Error(`${label} 缺少 ${name}`);
@@ -69,9 +72,17 @@ function assertInstalledPackage(packageDir, label) {
 const work = mkdtempSync(join(tmpdir(), "dsh-prompt-easymanager-release-"));
 try {
   assertClientRevision(ROOT, "源码");
+  run(NPM, ["run", "harness:check"]);
+  run(NPM, ["test"]);
 
-  const packed = run(NPM, ["pack", "--pack-destination", work]);
-  const archiveName = packed.stdout.trim().split(/\r?\n/).filter(Boolean).pop();
+  // Revision was checked above; skip lifecycle stdout so the manifest is strict JSON.
+  const packed = run(NPM, ["pack", "--pack-destination", work, "--ignore-scripts", "--json"]);
+  const manifest = JSON.parse(packed.stdout);
+  const artifacts = Array.isArray(manifest) ? manifest : Object.values(manifest);
+  if (artifacts.length !== 1 || artifacts[0].name !== PKG.name || artifacts[0].version !== PKG.version) throw new Error("npm pack 返回了不符预期的包清单");
+  packedFiles = artifacts[0].files.map((file) => file.path);
+  if (!packedFiles.includes("index.js") || packedFiles.some((file) => file.startsWith("/") || file.split(/[/\\]/).includes(".."))) throw new Error("发行包文件清单不完整或路径异常");
+  const archiveName = artifacts[0].filename;
   const archive = archiveName && join(work, archiveName);
   if (!archive || !existsSync(archive) || !archive.endsWith(`-${PKG.version}.tgz`)) {
     throw new Error(`npm pack 没有生成期望版本的 tgz：${archiveName || "无输出"}`);
@@ -102,6 +113,20 @@ try {
     env: { ...process.env, DSH_HOME: join(work, "dsh-home") },
   });
 
+  for (const version of DSH_VERSIONS) {
+    console.log("验证发行包：DSH " + version);
+    const reportPath = join(work, "dsh-acceptance-" + version + ".json");
+    const cleanResult = run(NPM, ["run", "test:dsh:clean", "--", version], {
+      env: { ...process.env, DSH_TEST_PLUGIN_ROOT: installedDir, DSH_TEST_REPORT: reportPath },
+    });
+    console.log(cleanResult.stdout.trim());
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    if (report.hostVersion !== version || report.pluginRoot !== installedDir || !report.completed || !report.fullyVerified || report.failed !== 0 || report.skipped !== 0 || report.passed < 1) {
+      throw new Error("发行验收不完整：必须验证本次 tgz、固定 DSH 版本且零跳过、零失败");
+    }
+  }
+
+  assertInstalledPackage(installedDir, "验收后的 tgz 安装目录");
   const configuredDir = process.env.DSH_PROMPT_EASYMANAGER_INSTALL_DIR;
   if (configuredDir) {
     assertInstalledPackage(configuredDir, "指定安装目录");

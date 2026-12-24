@@ -5,24 +5,13 @@
 //    加一个 chunk 就会漏检，而漏检的表现是「检查通过但那个文件根本没看」。
 //    这里按 dsh 的规则自动发现包根下所有 client*.js。
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { syntaxFiles } from "./lib/source-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const files = [
-  "index.js",
-  ...readdirSync(ROOT)
-    .filter((f) => /^client.*\.js$/.test(f))
-    .sort(),
-  // 其余参与运行的脚本（测试与工具）
-  ...readdirSync(join(ROOT, "scripts"))
-    .filter((f) => f.endsWith(".mjs"))
-    .map((f) => join("scripts", f)),
-  ...readdirSync(join(ROOT, "scripts", "lib"))
-    .filter((f) => f.endsWith(".mjs"))
-    .map((f) => join("scripts", "lib", f)),
-];
+const files = syntaxFiles(ROOT);
 
 let bad = 0;
 for (const f of files) {

@@ -44,7 +44,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // 抄自 dsh-system-prompt/lib/index.js。
 // 实时读取成功且与快照不符时会红 —— 那时候**先去看 dsh 到底改了什么**，
 // 再决定是更新快照还是调整建议 order。
-const SNAPSHOT_VERSION = "0.1.7-rc.2";
+const SNAPSHOT_VERSION = "0.3.0-rc.2";
 const SNAPSHOT = {
   HARNESS_IDENTITY: -1000,
   DEPLOYMENT_PERSONA_PREFIX: 0,
@@ -57,15 +57,18 @@ const SNAPSHOT = {
   TOOL_READ: 1100,
   TOOL_WRITE: 1200,
   TOOL_EDIT: 1300,
+  TOOL_APPLY_PATCH: 1350,
   TOOL_GLOB: 1400,
   TOOL_GREP: 1500,
   TOOL_JOBS: 1600,
   TOOL_PTY: 1700,
+  TOOL_PTY_PANEL: 1710,
   TOOL_WEB_SEARCH: 2000,
   TOOL_WEB_FETCH: 2100,
   TOOL_LSP: 2200,
   TOOL_SESSION_QUERY: 2300,
   TOOL_GOAL: 2400,
+  TOOL_SCHEDULE: 2500,
   TOOL_WORKFLOW: 2600,
   TOOL_RALPH: 2700,
   TOOL_SUBAGENT: 2800,

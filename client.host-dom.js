@@ -11,6 +11,8 @@ window.__ModuleLoader__.load({
     var module = { exports: {} };
     var react = require("react");
     var reactDom = require("react-dom");
+    var reactDomClient;
+    try { reactDomClient = require("react-dom/client"); } catch { /* 旧宿主仅提供 react-dom。 */ }
 
     function create(api) {
       var document = api.document;
@@ -20,22 +22,40 @@ window.__ModuleLoader__.load({
       var loadPickerShared = api.loadPickerShared;
       var loadPickerSession = api.loadPickerSession;
       var loadPickerHero = api.loadPickerHero;
+      var heroMounts = [];
+
+      function releaseDetachedPickers() {
+        heroMounts = heroMounts.filter(function (entry) {
+          if (entry.box.isConnected !== false) return true;
+          entry.unmount();
+          return false;
+        });
+      }
 
       function mountHeroPicker(box) {
         Promise.all([loadPicker(), loadPickerShared(), loadPickerSession(), loadPickerHero()]).then(function (mods) {
           try {
+            if (box.isConnected === false) return;
             var picker = mods[0].create(CHUNK_API, {
               shared: mods[1],
               session: mods[2],
               hero: mods[3],
             });
             if (typeof picker.installStyles === "function") picker.installStyles();
-            reactDom.render(react.createElement(picker.HeroPresetChip, { container: box }), box);
+            var element = react.createElement(picker.HeroPresetChip, { container: box });
+            if (reactDomClient && typeof reactDomClient.createRoot === "function") {
+              var root = reactDomClient.createRoot(box);
+              root.render(element);
+              heroMounts.push({ box: box, unmount: function () { root.unmount(); } });
+            } else if (typeof reactDom.render === "function") {
+              reactDom.render(element, box);
+              heroMounts.push({ box: box, unmount: function () { if (typeof reactDom.unmountComponentAtNode === "function") reactDom.unmountComponentAtNode(box); } });
+            } else throw new Error("宿主未提供可用的 React 挂载接口");
           } catch (err) {
             console.error("[" + PLUGIN_ID + "] hero 下拉框挂载失败：" + (err && err.message));
           }
           return null;
-        });
+        }).catch(function (err) { console.error("[" + PLUGIN_ID + "] hero 组件加载失败：" + (err && err.message)); });
       }
 
       function patchHeroPreset() {
@@ -98,6 +118,13 @@ window.__ModuleLoader__.load({
         function apply() {
           tries++;
           try {
+            releaseDetachedPickers();
+            if (document.querySelector('[data-slot="conversation.hero.options"]')) {
+              var fallback = document.querySelector("[" + HOST_ATTR + "]");
+              if (fallback) fallback.remove();
+              releaseDetachedPickers();
+              return true;
+            }
             if (document.querySelector("[" + HOST_ATTR + "]")) return true;
             var row = rowOf();
             if (!row) {

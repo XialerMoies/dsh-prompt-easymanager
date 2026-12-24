@@ -1,5 +1,6 @@
 import { estimateTokens } from "./prompt-library.mjs";
 import { normalizeOverrides, planOverrides } from "./section-overrides.mjs";
+import { promptHostFeatures } from "./host-api.mjs";
 
 function messageTextOf(message) {
   try {
@@ -22,7 +23,7 @@ function messageTextOf(message) {
  * 读取会话日志里模型最近一次实际收到的 system/message。
  * dsh 只在提示词变化时写入正文，因此要跳过尾部的空清理事件。
  */
-function loggedSystemPrompt(agent) {
+function loggedSystemPrompt(agent, incremental = false) {
   let session;
   try {
     session = agent?.session;
@@ -56,6 +57,15 @@ function loggedSystemPrompt(agent) {
     return { ok: false, reason: `调用 snapshotEvents() 抛错：${err?.message ?? String(err)}` };
   }
   if (!Array.isArray(events)) return { ok: false, reason: "snapshotEvents() 没有返回数组" };
+  if (incremental) {
+    try {
+      const messages = session.deriveMessages().filter(message => message.role === "system");
+      const text = messages.map(messageTextOf).filter(Boolean).join("\n\n");
+      return { ok: Boolean(text), text, chars: text.length, tokens: estimateTokens(text),
+        incremental: true, messageCount: messages.length, eventCount: events.length,
+        reason: text ? null : "该会话尚未提交系统提示词", source: "session.deriveMessages" };
+    } catch { return { ok: false, incremental: true, reason: "无法读取该会话的增量系统消息" }; }
+  }
   if (events.length === 0) {
     return { ok: false, reason: "会话日志是空的（事件数为 0）", eventCount: 0 };
   }
@@ -127,6 +137,7 @@ export async function previewSession({
   if (!sp || typeof sp.assemble !== "function") {
     return { error: "该 agent 上取不到 systemPrompt.assemble", outcome: "no-assemble-api" };
   }
+  const incremental = promptHostFeatures(sp).incremental;
 
   let assembly;
   try {
@@ -160,7 +171,13 @@ export async function previewSession({
     name: context.name,
     ...cut(context.text),
   }));
-  const tools = (assembly?.tools ?? []).map((tool) => {
+  let toolDefinitions = assembly?.tools ?? [];
+  let toolsSource = "assembly";
+  if (incremental) {
+    try { toolDefinitions = agent.session.requestHeader()?.tools ?? []; toolsSource = "last-request-header"; }
+    catch { toolDefinitions = []; toolsSource = "unavailable"; }
+  }
+  const tools = toolDefinitions.map((tool) => {
     let schemaText = "";
     try {
       schemaText = JSON.stringify(tool?.parameters ?? {});
@@ -181,7 +198,7 @@ export async function previewSession({
   const sectionTokens = sections.reduce((sum, section) => sum + section.tokens, 0);
   const contextTokens = contexts.reduce((sum, context) => sum + context.tokens, 0);
   const toolTokens = tools.reduce((sum, tool) => sum + tool.tokens, 0);
-  const logged = loggedSystemPrompt(agent);
+  const logged = loggedSystemPrompt(agent, incremental);
 
   const myIds = typeof resolvedIds === "function" ? resolvedIds(sessionId) : [];
   const myPrompts = myIds
@@ -236,6 +253,9 @@ export async function previewSession({
 
   return {
     outcome: "ok",
+    incremental,
+    toolsSource,
+    previewNote: incremental ? "当前装配是下一次请求的候选内容；会话系统消息包含此前正文及替换、撤回通知。工具声明取自最近请求头，按需加载声明以实际请求为准。这里的 token 为估算，不代表模型账单。" : null,
     sessionId,
     promptIds: myIds,
     source: typeof sourceOf === "function" ? sourceOf(sessionId) : undefined,

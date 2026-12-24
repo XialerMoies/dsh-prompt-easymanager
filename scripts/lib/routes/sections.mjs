@@ -1,3 +1,6 @@
+import { withStatePersistence } from "./persistence.mjs";
+import { editorRevision, editConflict } from "../editor-revision.mjs";
+
 // Read and mutate native system-prompt sections in the effective preset.
 function storedRewriteRows(overrides) {
   return Object.entries(overrides ?? {}).map(([name, override]) => ({
@@ -16,7 +19,7 @@ function storedRewriteRows(overrides) {
   }));
 }
 
-export async function handleSections(request, url, deps) {
+async function handleSectionsRequest(request, url, deps) {
   const {
     SECTIONS_PATH,
     injector,
@@ -28,7 +31,6 @@ export async function handleSections(request, url, deps) {
     OVERRIDE_ACTIONS,
     presetSignature,
     diag,
-    jsonOf,
     writeState,
     editActivePresetSelection,
     normalizeSelection,
@@ -36,10 +38,18 @@ export async function handleSections(request, url, deps) {
     makeOverride,
     syncInjector,
   } = deps;
+  const jsonOf = (data, status) => deps.jsonOf({ ...data, rewriteRevisions: Object.fromEntries(
+    Object.entries(readState().sectionOverrides ?? {}).map(([name, value]) => [name, editorRevision(value)]),
+  ) }, status);
   if (url.pathname !== SECTIONS_PATH) return null;  // Native sections are projected into the current preset selection.
   const sessionId = url.searchParams.get("session") ?? undefined;
+  let personaShadow = null;
+  let framing = null;
+  const inspectPersona = (found) => typeof deps.personaShadowFor === "function" ? deps.personaShadowFor(sessionId, found) : null;
   if (request.method === "GET") {
     const found = await injector.listSections(sessionId);
+    personaShadow = inspectPersona(found);
+    framing = found.framing ?? null;
     const state = readState();
 
     const foundPreset = presetForSession({
@@ -73,6 +83,8 @@ export async function handleSections(request, url, deps) {
         effectivePresetSignature: foundPreset?.preset ? presetSignature(foundPreset.preset) : null,
         counts: { applied: 0, drifted: 0, stale: 0, untouched: 0, total: pendingRows.length },
         actions: OVERRIDE_ACTIONS,
+        personaShadow,
+        framing,
       });
     }
     const selNow = {
@@ -83,6 +95,7 @@ export async function handleSections(request, url, deps) {
       native: found.sections.map((s) => ({ name: s.name, text: s.text ?? "" })),
       selection: selNow,
     });
+    const rewriteSupported = framing?.supported !== false;
 
     const liveOf = (nm) => found.sections.find((s) => s.name === nm)?.text ?? "";
     const asRow = (row, status) => {
@@ -91,6 +104,7 @@ export async function handleSections(request, url, deps) {
         name: row.name,
         index: found.sections.findIndex((s) => s.name === row.name),
         status,
+        blockedByMode: !rewriteSupported && status === "pending",
         drifted: row.drifted === true,
         driftAcknowledged: ov?.acceptedDrift === true,
         original: liveOf(row.name),
@@ -103,10 +117,10 @@ export async function handleSections(request, url, deps) {
       };
     };
     const appliedRows = projected.plan
-      .filter((r) => r.mode === "edited" || r.mode === "dropped")
+      .filter((r) => rewriteSupported && (r.mode === "edited" || r.mode === "dropped"))
       .map((r) => asRow(r, "apply"));
     const pendingRows = projected.plan
-      .filter((r) => r.mode === "pending")
+      .filter((r) => r.mode === "pending" || !rewriteSupported && (r.mode === "edited" || r.mode === "dropped"))
       .map((r) => asRow(r, "pending"));
     const untouchedRows = projected.plan
       .filter((r) => r.mode === "native")
@@ -118,7 +132,8 @@ export async function handleSections(request, url, deps) {
         outcome: found.outcome,
         error: found.error ?? null,
         agentId: found.agentId ?? null,
-        summary:
+        supportNote: rewriteSupported ? null : "当前会话使用完整系统提示词；已保存的段落改写和头尾不会应用。切回普通模式后可使用。",
+        summary: !rewriteSupported ? "完整提示词模式（改写未应用）" :
           appliedRows.length > 0 ? `改 ${appliedRows.length} 段` : "全部原生",
         applied: appliedRows,
         pending: pendingRows,
@@ -142,6 +157,8 @@ export async function handleSections(request, url, deps) {
           total: found.sections.length,
         },
         actions: OVERRIDE_ACTIONS,
+        personaShadow,
+        framing,
       });
   }
 
@@ -181,6 +198,8 @@ export async function handleSections(request, url, deps) {
       const foundLive = await injector.listSections(sessionId);
       const live = foundLive.sections.find((s) => s.name === name);
       const before = readState();
+      const conflict = editConflict(body, editorRevision(before.sectionOverrides?.[name]));
+      if (conflict) return jsonOf(conflict, 409);
       const previousOverride = before.sectionOverrides?.[name];
       const liveText = typeof live?.text === "string" ? live.text : previousOverride?.original ?? "";
       if (
@@ -262,6 +281,8 @@ export async function handleSections(request, url, deps) {
     }
 
     const found2 = await injector.listSections(sessionId);
+    personaShadow = inspectPersona(found2);
+    framing = found2.framing ?? null;
     const stateAfter2 = readState();
     const foundAfter = presetForSession({
       sessionId,
@@ -290,6 +311,8 @@ export async function handleSections(request, url, deps) {
         emptySlots: [],
         globalOverrides: stateAfter2.sectionOverrides ?? {},
         counts: { applied: 0, drifted: 0, stale: 0, untouched: 0, total: pendingRows.length },
+        personaShadow,
+        framing,
       });
     }
     const selAfter = {
@@ -306,6 +329,7 @@ export async function handleSections(request, url, deps) {
         name: row.name,
         index: found2.sections.findIndex((s) => s.name === row.name),
         status,
+        blockedByMode: framing?.supported === false && status === "pending",
         drifted: row.drifted === true,
         driftAcknowledged: ov?.acceptedDrift === true,
         original: found2.sections.find((s) => s.name === row.name)?.text ?? "",
@@ -318,13 +342,13 @@ export async function handleSections(request, url, deps) {
       };
     };
     const appliedRows = projected.plan
-      .filter((r) => r.mode === "edited")
+      .filter((r) => framing?.supported !== false && r.mode === "edited")
       .map((r) => asRow(r, "apply"));
     const pendingRows = projected.plan
-      .filter((r) => r.mode === "pending")
+      .filter((r) => r.mode === "pending" || framing?.supported === false && (r.mode === "edited" || r.mode === "dropped"))
       .map((r) => asRow(r, "pending"));
     const droppedRows = projected.plan
-      .filter((r) => r.mode === "dropped")
+      .filter((r) => framing?.supported !== false && r.mode === "dropped")
       .map((r) => asRow(r, "apply"));
     const untouchedRows = projected.plan
       .filter((r) => r.mode === "native")
@@ -340,7 +364,8 @@ export async function handleSections(request, url, deps) {
         ...(wroteTo ? {
           wroteTo: { presetId: wroteTo.presetId, via: wroteTo.via, fellBack: wroteTo.fellBack === true },
         } : {}),
-        summary:
+        supportNote: framing?.supported === false ? "当前会话使用完整系统提示词；已保存的段落改写和头尾不会应用。切回普通模式后可使用。" : null,
+        summary: framing?.supported === false ? "完整提示词模式（改写未应用）" :
           allApplied.length > 0
             ? `改 ${allApplied.length} 段`
             : untouchedRows.length > 0
@@ -354,6 +379,8 @@ export async function handleSections(request, url, deps) {
         availableNative: found2.sections.map((s) => s.name),
         excludedSections: Array.isArray(selAfter?.excluded) ? selAfter.excluded : [],
         emptySlots: findEmptySlots(found2.sections),
+        personaShadow,
+        framing,
         counts: {
           applied: allApplied.length,
           drifted: allApplied.filter((r) => r.drifted).length,
@@ -365,3 +392,5 @@ export async function handleSections(request, url, deps) {
   }
   return null;
 }
+
+export const handleSections = withStatePersistence(handleSectionsRequest);

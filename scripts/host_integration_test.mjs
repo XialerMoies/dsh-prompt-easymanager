@@ -134,6 +134,8 @@ const {
   EDIT_PATH,
   SECTIONS_PATH,
   PRESETS_PATH,
+  CAPABILITIES_PATH,
+  PATCH_PATH,
 } = await import("../index.js");
 
 
@@ -281,11 +283,25 @@ const live = makeAgent(S);
 const ctx = makeCtx([live.agent]);
 apply(ctx);
 
+// Core exposes read-only diagnostics, but cannot write without the live strong entry.
+{
+  const caps = await call(ctx, CAPABILITIES_PATH);
+  eq(caps.json.strong.status, "inactive", "核心启动不要求启用强模式");
+  eq(caps.json.strong.checks, [], "未启用强模式不报配置错误");
+  const plan = await call(ctx, PATCH_PATH);
+  eq(plan.json.writable, false, "核心只读补丁规划");
+  for (const action of ["apply", "revert"]) {
+    const out = await call(ctx, PATCH_PATH, { method: "POST", body: { action, id: 1 } });
+    eq(out.status, 403, `未加载强模式拒绝 ${action}`);
+    eq(out.json.outcome, "strong-disabled", `未加载强模式说明 ${action} 被拒原因`);
+  }
+}
+
 // ⚠️ **全部已注册的路由** —— 从 index.js 的导出取，不手写。
 //
 //    手写那份曾经漏过东西，而且 `/defaults` 删掉之后就对不上了。
 //    从导出取还顺带把「导出了但没注册」和「注册了但没导出」都变成红的。
-const ALL = [...new Set([STATE_PATH, ASSIGN_PATH, PREVIEW_PATH, RELOAD_PATH, EDIT_PATH, SECTIONS_PATH, PRESETS_PATH, GLOBAL_PATH])];
+const ALL = [...new Set([STATE_PATH, ASSIGN_PATH, PREVIEW_PATH, RELOAD_PATH, EDIT_PATH, SECTIONS_PATH, PRESETS_PATH, GLOBAL_PATH, CAPABILITIES_PATH, PATCH_PATH])];
 
 // ⚠️ 防回归：path 必须是**单个字符串**。曾经传数组 [A,B,C,D]，结果所有路由全部
 //    失效 —— 因为 dsh-client-connection 按 url.pathname 在 Map 里精确匹配。
@@ -1608,6 +1624,8 @@ const TMP_ID = "zz-test-only";
     eq(g.json.global.presetId, "代码", "**挂会话不影响全局**");
     const st = await call(ctx8, STATE_PATH);
     eq(st.json.assignments["session-P"], "只改段落", "会话记着它");
+    const usage = await call(ctx8, PRESETS_PATH);
+    eq(usage.json.assignments["session-P"], "只改段落", "预设页读取明确分配，以显示真实使用范围");
 
     // GET 带 session 时回报「实际生效的是哪条」
     const one = await call(ctx8, PRESETS_PATH, { search: "session=session-P" });
@@ -2401,4 +2419,33 @@ rmSync(DSH_HOME, { recursive: true, force: true });
   eq(deleted.status, 200, "没有存活会话时也可删除已保存改写");
 }
 
+// Real core route wiring, including strict state persistence and raw-text export.
+{
+  mkdirSync(FIXTURE_DIR, { recursive: true });
+  writeFileSync(join(FIXTURE_DIR, "catalog.json"), JSON.stringify({ version: 1, prompts: [] }));
+  const transferCtx = makeCtx([]);
+  apply(transferCtx);
+  const promptSaved = await call(transferCtx, EDIT_PATH, { method: "POST", body: { action: "upsert", prompt: {
+    id: "transfer-roundtrip", name: "导入导出集成", mode: "append", category: "domain", order: 950, text: "{{literal}}\n原样正文\n",
+  } } });
+  eq(promptSaved.status, 200, "建立导入导出集成样本");
+  const source = await call(transferCtx, PRESETS_PATH, { method: "POST", body: { action: "save", name: "集成预设", prompts: ["transfer-roundtrip"], selection: { listed: [], excluded: [], known: [], sections: {} } } });
+  eq(source.status, 200, "建立待导出的样本预设");
+  const exported = await call(transferCtx, PRESETS_PATH, { search: "export=1&id=" + encodeURIComponent(source.json.id) });
+  eq(exported.status, 200, "真实路由导出 Markdown");
+  const preview = await call(transferCtx, PRESETS_PATH, { method: "POST", body: { action: "import-preview", markdown: exported.text } });
+  eq(preview.status, 200, "真实路由读取新格式预览");
+  eq(preview.json.preview.promptRows[0].incoming.text, "{{literal}}\n原样正文\n", "完整路径保留转义前正文");
+  const previous = JSON.parse(readFileSync(join(DSH_HOME, "dsh-prompt-easymanager-state.json"), "utf8"));
+  const committed = await call(transferCtx, PRESETS_PATH, { method: "POST", body: {
+    action: "import-commit", markdown: exported.text, revision: preview.json.preview.revision, planToken: preview.json.preview.planToken,
+  } });
+  eq(committed.status, 200, "真实核心严格写入导入成功");
+  eq(committed.json.result.prompts[0].action, "reuse", "相同正文元数据复用不重复建文件");
+  const current = JSON.parse(readFileSync(join(DSH_HOME, "dsh-prompt-easymanager-state.json"), "utf8"));
+  eq(current.global, previous.global, "真实导入不切全局预设");
+  eq(current.assignments, previous.assignments, "真实导入不改会话分配");
+}
+
+rmSync(DSH_HOME, { recursive: true, force: true });
 done();

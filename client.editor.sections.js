@@ -25,6 +25,7 @@ window.__ModuleLoader__.load({
     function create(api) {
       var ActionButton = api.ui.ActionButton;
       var Button = api.ui.Button;
+      var Input = api.ui.Input;
       var Tag = api.ui.Tag;
       var Modal = api.ui.Modal;
       // 段落名 → 中文标签（宿主给的那一份，别在这儿再写一个）
@@ -106,6 +107,7 @@ window.__ModuleLoader__.load({
 
       function sectionBadge(row) {
         if (row.status === "stale") return { text: "已失效", tone: "danger" };
+        if (row.blockedByMode) return { text: "已保存，当前模式未应用", tone: "outline" };
         if (row.status === "pending") return { text: "已改写，未勾选", tone: "outline" };
         if (row.status === "untouched") return { text: "官方原文", tone: "quiet" };
         if (row.action === "disable") return { text: "未勾选", tone: "outline" };
@@ -506,6 +508,8 @@ window.__ModuleLoader__.load({
         var deleteState = react.useState(null);
         var deleteTarget = deleteState[0];
         var setDeleteTarget = deleteState[1];
+        var searchState = react.useState("");
+        var query = searchState[0], setQuery = searchState[1];
         var head = react.createElement(
           "div",
           // ⚠️ 间距给足。这一块跟上面「提示词组合」是两个不相干的功能，
@@ -517,7 +521,7 @@ window.__ModuleLoader__.load({
             // 两段说明并成一个「?」—— 详见 client.editor.switch.js
             props.helpIcon(
               "管理 dsh 原生系统提示词段落，可改写或还原。\n" +
-              "这里是全局默认；单会话请用会话头部的「提示词」按钮。",
+              "保存系统改写后，在预设中选用。",
             ),
             react.createElement(
               "span",
@@ -600,6 +604,26 @@ window.__ModuleLoader__.load({
           );
         }
 
+        if (props.sections && props.sections.supportNote) items.push(
+          react.createElement("div", { key: "mode-support", style: HINT_TEXT }, props.sections.supportNote),
+        );
+        var shadow = props.sections && props.sections.personaShadow;
+        if (shadow && shadow.shadowed) {
+          var personaUnreadable = shadow.emptyKnown === false;
+          var personaAbsent = !personaUnreadable && shadow.visibleSections && shadow.visibleSections.length === 0;
+          var personaSource = personaUnreadable ? "来源：会话人设 · 正文暂不可读"
+            : personaAbsent ? "来源：会话人设 · 未参与合成"
+            : shadow.empty ? "来源：会话人设 · 正文为空" : "来源：会话人设";
+          var personaHelp = personaUnreadable ? "此会话设置了独立人设，暂时无法读取最终正文。"
+            : personaAbsent ? "此会话设置了独立人设，但最终合成没有包含对应段落。请核对会话的完整提示词设置。"
+            : "此会话的人设替代了部署默认人设。下方显示会话实际合成的正文，编辑以这份正文为准。";
+          items.push(react.createElement("div", {
+            key: "persona-shadow", role: "note",
+            style: Object.assign({}, STATUS_LINE, { display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", lineHeight: "18px", margin: "4px 0 10px" }),
+          }, [react.createElement("span", { key: "source", title: props.helpIcon ? undefined : personaHelp }, personaSource),
+            props.helpIcon ? props.helpIcon(personaHelp) : null]));
+        }
+
         // 改动过的排前面，方便一眼看到自己动过什么
         var ordered = []
           .concat(props.sections.applied || [])
@@ -613,14 +637,52 @@ window.__ModuleLoader__.load({
             setTextViews(function (prev) { return Object.assign({}, prev, { [name]: value }); });
           },
         });
-        for (var si = 0; si < ordered.length; si++) items.push(renderSectionCard(ordered[si], cardProps));
+        var search = query.trim().toLowerCase();
+        var groups = [
+          { label: "已改写", rows: [] }, { label: "身份与人设", rows: [] },
+          { label: "工作策略", rows: [] }, { label: "工具说明", rows: [] },
+          { label: "界面与引用", rows: [] }, { label: "其他段落", rows: [] },
+        ];
+        var visible = ordered.filter(function (row) {
+          // Keep an active draft reachable even if it does not match the filter.
+          return Object.prototype.hasOwnProperty.call(props.sectionDrafts || {}, row.name) ||
+            [sectionLabel(row.name), row.name, row.original, row.text].join("\n").toLowerCase().indexOf(search) >= 0;
+        });
+        visible.forEach(function (row) {
+          var name = row.name || "", group = 5;
+          if (row.status !== "untouched" && row.action === "replace") group = 0;
+          else if (name === "harness:identity" || /persona/.test(name)) group = 1;
+          else if (/^(plan|team):/.test(name)) group = 2;
+          else if (/^(tool:|tools:|mcp:)/.test(name) || name === "mcp-resource-servers") group = 3;
+          else if (/^(ui|app|context):/.test(name) || name === "harness:source") group = 4;
+          groups[group].rows.push(row);
+        });
+        items.push(react.createElement("div", { key: "search", style: { display: "flex", gap: "8px", alignItems: "center", margin: "10px 0", minWidth: 0 } }, [
+          react.createElement("div", { key: "input", style: { flex: "1 1 auto", minWidth: 0 } }, react.createElement(Input, {
+            type: "search", value: query, "aria-label": "搜索系统段落", placeholder: "搜索名称、标识或正文",
+            onChange: function (event) { setQuery(event.target.value); },
+          })),
+          query ? react.createElement(ActionButton, { key: "clear", variant: "ghost", onClick: function () { setQuery(""); } }, "清除") : null,
+        ]));
+        groups.forEach(function (group) {
+          if (!group.rows.length) return;
+          items.push(react.createElement("div", { key: "group:" + group.label }, [
+            react.createElement("div", { key: "heading", style: Object.assign({}, CARD_HEADING, { margin: "14px 0 8px" }) }, [
+              react.createElement("h4", { key: "label", style: Object.assign({}, HEADING_TITLE, { margin: 0, fontSize: "13px" }) }, group.label),
+              react.createElement("span", { key: "count", style: HEADING_COUNT }, group.rows.length + " 段"),
+            ]),
+          ].concat(group.rows.map(function (row) { return renderSectionCard(row, cardProps); }))));
+        });
 
         // ── 没被注册的槽位（灰卡片，不可操作）──────────────────────────
         //
         // 「为什么 bash 不在」——因为 dsh 这次没往那个位置放东西，不是列表出错。
         // 只列判断确定的（静态段名 / 没有包注册它），模板名不列（详见
         // scripts/lib/section-slots.mjs）。
-        var slots = props.sections.emptySlots || [];
+        var slots = (props.sections.emptySlots || []).filter(function (slot) {
+          return !search || [sectionLabel(slot.name), slot.name, slot.key, slot.reason].join("\n").toLowerCase().indexOf(search) >= 0;
+        });
+        if (search && !visible.length && !slots.length) items.push(react.createElement("div", { key: "no-results", style: STATUS_LINE }, "没有匹配的系统段落。"));
         if (slots.length > 0) {
           items.push(
             react.createElement(
@@ -646,13 +708,13 @@ window.__ModuleLoader__.load({
               {
                 key: "delete-rewrite-modal",
                 open: true,
-                title: "删除改写提示词",
+                title: "删除系统改写",
                 closeLabel: "关闭",
                 onClose: function () { setDeleteTarget(null); },
               },
               [
                 react.createElement("p", { key: "message", style: { margin: "0 0 14px", lineHeight: "1.6" } },
-                  "删除「" + (sectionLabel(deleteTarget) || deleteTarget) + "」的改写正文？相关预设中的改写 tag 会一并清理，预设和原生段落不会删除。"),
+                  "删除「" + (sectionLabel(deleteTarget) || deleteTarget) + "」的系统改写？相关预设中的引用会一并清理，预设和原生段落保留。"),
                 react.createElement("div", { key: "actions", style: ACTIONS }, [
                   react.createElement(ActionButton, {
                     key: "delete",

@@ -1,325 +1,137 @@
 # 权限、依赖与失败边界
 
-这份文件回答三个问题：**它碰了什么**、**它连了什么**、**坏了会怎样**。
-
-给两拨人看：装之前想确认安全的用户，和做上架审核的工具。
-机器可读的那份摘要在 `package.json` 的 `dsh.capabilities` 里，两边内容一致。
-
----
+本文说明当前实现的访问范围和验证依据。机器可读声明在 `package.json` 的 `dsh.capabilities` 与 `dsh.compatibility`；附加说明字段不会代替运行时检查，也不会缩小商城按整个包审核的权限范围。
 
 ## 兼容范围
 
 ```json
 "engines": {
   "node": "^22.19.0 || >=24.0.0",
-  "dsh":  ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.3.0-0"
+  "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.3.0-0 || 0.3.0-rc.2"
 }
 ```
 
-⚠️ 上面这份是**手抄**的。真相在 `package.json` —— 有两处守卫盯着它别抄错
-（`npm test` 里的文档测试会核对这里跟 `package.json` 一致）。
+上面的范围是手抄摘录，以 `package.json` 为准。`engines` 表示允许安装的范围，不表示其中每个版本、每项可选增强都经过相同程度的实测。
 
-**实测环境**：DSH `0.1.7-rc.2`、Node `22.23.2`、Windows x64。
+| DSH 版本 | 核心提示词管理的依据 | 新增行为增强与宿主补丁 |
+|---|---|---|
+| `0.1.7-rc.2` | 既有真实 Profile 安装、启动和使用记录 | 未完成当前增强流程的独立实测 |
+| `0.2.0-rc.1` | 两个提示词核心包与已验证版本相同 | 未完成当前增强流程的独立实测 |
+| `0.2.0-rc.2` | 既有 Profile 使用记录；当前官方核心包的真实服务测试 | 已验证续跑、动态开关、能力生命周期、自检、补丁应用与恢复 |
+| `0.2.1-alpha.1` | 两个提示词核心包一致，且有隔离安装和启动记录 | 未完成当前增强流程的独立实测 |
+| `0.3.0-rc.2` | 官方完整依赖下验证普通提示词、改写、头尾排序与撤回、组合导入及删除 | 验证续跑、审批开关和原生入口管理；工具描述和审批 context 调整暂不支持，新版源码补丁未验收 |
 
-### 为什么写成这种一串
+`dshReleases` 使用商城支持的 `compatible`、`incompatible`、`unknown`，这里的兼容依据针对核心提示词管理；`featureCompatibility` 单独列出可选能力的证据。未验证的能力不据此承诺兼容其他版本。
 
-因为**预发布版本需要单独列**。semver 的规则是：
+此前从 npm 包复核了上表前四个版本：`dsh-system-prompt/lib/index.js` 均为 17,395 字节、SHA-256 前 16 位 `FF422AFAC6BA85F8`；`dsh-agent-instructions/lib/index.js` 均为 53,316 字节、`E15B1A6340EA1CB7`。这只能证明这两个文件相同，不能推导审批、AgentLoop、Loader 或沙箱实现也相同。
 
-> 范围里不含预发布标识时，**预发布版本永远匹配不上**。
+人设诊断依据宿主已加载的作用域和实际合成结果，不扫描预设 YAML，也不使用可能过时的创建 header。禁用行、禁用分组和未加载插件不算生效人设；宿主缺少检查接口时报告未知。
 
-而我们跑的 dsh 全是 `-rc.N`。所以 `dsh: ">=0.1.7"` 这种写法看着没问题，
-实际上**匹配不上 `0.1.7-rc.2`** —— 包管理器会认为「不兼容当前环境」。
-（这是真踩过的 bug，不是假设。）
+## 运行时依赖
 
-而且 `>=X` 这种形式**永远够不到下一个预发布版**（`0.2.0-rc.1`），
-所以只能一个次版本一个次版本地列：
+包没有额外的 `dependencies` 或 `peerDependencies`。后端使用 Node 内置模块和 DSH 的服务；前端使用 DSH 提供的 React、组件与样式。测试和开发工具不进入发行包。
 
-```
->=0.1.7-rc.2 <0.2.0-0    ← 0.1.7 那一线（含 rc）
-||
->=0.2.0-rc.1 <0.3.0-0    ← 0.2.0 那一线（含 rc）
-```
+## 入口与能力
 
-**不声明上限**（不写 `|| >=0.3.0`）：我们没在 0.3.x 上跑过，
-凭什么说它行。dsh 出了 0.3 之后我们会实测再往上加。
+| 入口 | 默认状态 | 行为 |
+|---|---|---|
+| `dsh-prompt-easymanager` | 开启 | 提示词库、预设、导入导出、按会话注入和段落改写；读取增强及补丁状态 |
+| `dsh-prompt-easymanager-capabilities` | 关闭 | 拒答续跑与审批处理；按会话豁免，运行时读取相关数据开关 |
+| `dsh-prompt-easymanager-strong` | 关闭 | 强模式自检，以及显式请求的宿主补丁应用和回滚 |
 
-### 声明里那个 `compatibility` 字段
+数据开关、续跑上限和会话豁免在保存后的下一次装配或判断时生效。页面入口启停委托 DSH 的 pluginManager 保存 Profile patch 并尝试热加载；宿主返回需要重启时不会声称已经生效。仅允许本包的行为增强和强模式两个入口，不能操作其他插件或关闭核心入口。强模式未加载时，补丁写入和回滚路由返回 403，磁盘上的历史加载记录不能授权操作。
 
-`package.json` 的 `dsh.compatibility.dshReleases` 使用 DSH Store 认可的兼容性枚举，
-详细证据放在同级的 `evidence` 字段：
+页面分别显示宿主已读取配置中的开关、当前进程的加载情况和具体功能检查。配置已开但未加载、配置已关但进程仍在运行时，显示“等待加载或重启”；接口不可用或入口重复时，配置显示“未知”。对于 Loader 暴露了已读取原文的配置文件，只读比较它与磁盘内容，发现变更时提示重新加载或重启。入口写入则由宿主原生服务负责，和此只读检查分开。没有暴露原文的其他叠加配置不在这个磁盘比对范围内；页面不会把当前配置树冒充磁盘最新值，不猜测新文件里的开关值。原生启停服务会按宿主自身规则重新装配配置，本插件不自行执行导入内容或用户提供的配置字符串。
 
-| 标记 | 含义 |
+purge 影响按功能显示：审批决策冲突不代表个人提示词编辑或续跑全部失效；提示词源码被修改时只能提示合成效果待核对。源码没有已知标记也不证明一定是官方原始文件。
+
+头尾正文来自个人提示词库，由预设勾选控制；模板确认创建前只做预览，创建后不自动启用。普通模式每次装配时增加头尾，完整提示词模式或模式未知时不额外注入，不修改宿主以抢占位置。带常用设置的 Markdown 使用格式 4；没有常用设置时含头尾使用格式 3，旧格式 1、2 仍可读取；用法与边界见 [头尾提示词与模板](prompt-framing.md)。头尾完整流程实测 DSH 0.2.0-rc.2、0.3.0-rc.2，其他列出版本不从核心兼容性直接推断。新版使用有归属的固定段落，关闭后发出空正文撤回，卸载后由宿主提交来源退役通知；已进入会话历史的正文不会被物理删除。
+
+独立的 `strong.patch.yml` 是宿主配置 overlay。关闭强模式入口不会自动移除 overlay，也不会撤销已经写入的源码补丁。只加载强模式入口不会自动写宿主文件。
+
+## 文件访问
+
+`$DSH_HOME` 默认为 `~/.dsh`。表中的“读写”包括保存时生成、替换和清理自己的临时文件。
+
+| 路径或来源 | 访问方式与用途 |
 |---|---|
-| `compatible` | 有足够证据支持该版本可用，商城可以识别 |
-| `incompatible` | 已确认不兼容 |
-| `unknown` | 没有足够证据，不做兼容承诺 |
+| `$DSH_HOME/dsh-prompt-easymanager-state.json` | 读写预设、会话选择、共享改写和能力数据 |
+| `$DSH_HOME/prompts/*.dpe-recovery-*.bak`、`catalog.json.*.tmp` | 常规保存、删除的恢复备份与目录替换临时文件 |
+| `$DSH_HOME/prompts/catalog.json`、`prompts/*.md` | 读写个人提示词元数据和正文 |
+| `$DSH_HOME/dsh-prompt-easymanager-heartbeat.json` | 写加载诊断，清理自己的残留临时文件；不保存提示词正文 |
+| `$DSH_HOME/dsh-prompt-easymanager-rows.json` | 读写加载历史；当前是否已加载由进程内状态决定 |
+| `$DSH_HOME/dsh-prompt-manager-state.json` | 只读旧版本状态；下一次保存写入现行文件名，旧文件保留 |
+| 插件旧安装目录中的 `prompts/` | 升级时只读并迁移到外部提示词库，原目录保留 |
+| 进程入口、插件目录及其父级候选 `package.json` | 只读，用于定位 DSH 和核对版本；不扫描项目源码 |
+| 宿主 Loader 已加载配置树对应的配置文件 | 只读比较磁盘与已加载内容，不解析、不执行、不修改配置 |
+| `$DSH_PROFILE/cordis.patch.yml`、其临时文件和 `package.json.lock` | 仅显式入口操作时，由 DSH 原生服务加锁、写入与重载；不改安装包配置 |
+| `$DSH_PROFILE/package.json`、`pnpm-workspace.yaml`、`compatibility.json` | 宿主管理服务核对配置时只读；本页面不安装、卸载或改动依赖 |
+| `$DSH_PLUGINS_ROOT/dsh-user-approval/lib/index.js` | 只读，检查其他插件留下的审批接管标记 |
+| `$DSH_PLUGINS_ROOT/dsh-sandbox/lib/index.js` | 只读规划；强模式加载且收到显式操作时才允许修改或回滚 |
+| `$DSH_HOME/dsh-prompt-easymanager/backups/**`、`audit.jsonl` | 保存宿主原文件、校验清单和操作记录 |
+| `$DSH_HOME/dsh-prompt-easymanager/import-recovery/**` | 导入事务的临时恢复资料；恢复失败时保留并显示路径 |
+| 用户在浏览器中选中的 `.md` | 浏览器读取后交给本插件的 DSH 路由校验；不会按文件名去读取服务器上的任意路径 |
+| 导出的 `.md` | 交给浏览器下载，保存位置由浏览器和用户决定 |
 
-`evidence` 中的 `api-identical` 不是拍脑袋：比的是 `dsh-system-prompt` 和
-`dsh-agent-instructions` 两个包的 `lib/index.js` 的 SHA-256 前 16 位。
-复现方法写在那个字段的 `method` 里。
+环境变量 `DSH_PROMPT_EASYMANAGER_CATALOG` 可显式指定提示词目录；`DSH_EM_PLUGINS_ROOT` 可显式指定用于诊断及补丁的宿主包目录。包级文件权限按最广能力声明为 `host-install-write`；`defaultScope`、只读路径和条件写入字段用于说明边界，实际写入仍受入口、目标和备份校验限制。
 
-> `0.2.0-rc.1`、`0.2.0-rc.2` 和 `0.2.1-alpha.1` 的两个包都跟
-> `0.1.7-rc.2` **完全相同**（`FF422AFAC6BA85F8` / `E15B1A6340EA1CB7`）。
+`$DSH_PROFILE` 指当前 DSH Profile 目录。入口写入和宿主源码写入是两种权限：前者只调用原生启停接口，后者仍要求 strong 入口和显式补丁操作。审批 context 只在后续装配中处理，不回写历史或工具结果；工具说明条件不满足时保持原样。用法见 [页面能力管理](capability-controls.md)。
 
----
+这些数据、备份和导出文件可能含项目规则或提示词原文，分享前应自行检查。
 
-## 依赖
+个人提示词常规保存和删除前会在原文件旁生成 `*.dpe-recovery-*.bak`，目录通过 `catalog.json.*.tmp` 替换。正文、目录或引用清理失败时尝试恢复；恢复失败返回原文件与备份路径，需保留备份并核对，不能视为已撤销。成功时清理备份；进程中断后不承诺自动恢复。状态文件损坏时拒绝覆盖。以上文件均位于自己的数据目录，不扩大宿主修改权限。
 
-**运行时依赖：零。** 只用 Node 内置模块（`node:fs`、`node:path`、`node:os`、
-`node:url`）和 dsh 自己提供的接入点。
+## 网络、命令与凭据
 
-```
-dependencies     无
-peerDependencies 无
-```
+- 运行时仅请求当前 DSH 服务的 `/api/prompt-easymanager/*` 路由，不连接其他外部服务。路由使用相对地址；远程打开 DSH 时，目标是该 DSH 服务，并不固定为浏览器本机的回环地址。
+- 不启动子进程，不执行 shell 命令，不执行导入 Markdown、HTML 或代码块中的内容。
+- 不读取、存储或传输模型密钥、账号凭据。token 计数指提示词规模估算。
+- `test:dsh:clean` 是不随发行包提供的开发测试：它会下载官方 npm 包并启动验证子进程。这不属于插件运行时能力。
 
-界面那一半用的是 dsh 注入的 `react` / `react-dom`，不自己带一份。
+## 保存、补丁与恢复
 
----
+个人提示词和系统改写正文独立保存。预设保存组合、tag 和可选的常用设置元数据，实际正文仍在提示词库：删除预设不删除正文；删除正文时清理对应引用。常用设置与变化正文通过可恢复事务一起保存；变化正文另存，不覆盖其他预设共用的原文。关闭选项不删除库中正文。未保存的勾选或编辑草稿不影响实际注入。导入不会自动选择预设或打开全局注入，完整说明见 [预设导入导出](preset-transfer.md)。
 
-## 它碰什么
+导入写入前保存相关正文、catalog 和状态文件的原始字节。失败时恢复旧文件并移除本次新增文件；若恢复也失败，保留 `import-recovery/<编号>/manifest.json` 和备份，明确报告“恢复未完成”。进程意外退出后可能仍需手动核对，不能把保留了恢复目录当成已经恢复成功。
 
-### 文件
+宿主补丁在写入前记录原文件与补丁后文件的完整 SHA-256、宿主版本、安装目录和补丁定义。回滚前先核对全部目标；备份损坏或缺失、宿主升级、目标被其他插件修改、路径指向允许目录之外，都会拒绝覆盖。没有校验清单的旧备份也不会自动还原。
 
-| 路径 | 做什么 |
-|---|---|
-| `$DSH_HOME/dsh-prompt-easymanager-state.json` | 读写。预设、会话选了什么、段落改写记录 |
-| `$DSH_HOME/dsh-prompt-easymanager-heartbeat.json` | **只写**。加载心跳（见下） |
-| `$DSH_HOME/prompts/catalog.json` | 读写。提示词库的条目元数据 |
-| `$DSH_HOME/prompts/<id>.md` | 读写。每条提示词的正文 |
+多文件操作中途失败会报告“部分完成”，保留备份供核对后重试。进程在审计写入前中断时，可以依据预写入清单发现未完成操作。磁盘变化与当前进程加载的代码是两回事：应用和回滚后都需重启 DSH，再结合磁盘规划和服务自检确认结果。
 
-`$DSH_HOME` 缺省是 `~/.dsh`，可以用环境变量改。
-
-**不碰的东西**：插件自己的包目录（只在升级时**读**一次旧位置做迁移）、
-dsh 的安装目录、你的项目文件、任何别的地方。
-
-#### 加载心跳是什么
-
-一份**诊断信息**，每次启动重写，随时可以删。排查「插件到底加载了没、
-读到哪个文件、为什么没生效」的时候，`cat` 一下就行，不用开 F12 翻控制台。
-
-```jsonc
-{
-  "ok": true,
-  "phase": "ready",          // starting / ready / failed
-  "at": "2026-10-02T05:46:01.418Z",
-  "version": "0.3.5",
-  "dsh": "0.1.7-rc.2",
-  "node": "v22.23.2",
-  "paths": { "state": "…", "prompts": "…", "catalog": "…" },
-  "registered": { "routes": 8, "sectionSlots": 32 },
-  "libraryMigration": { "moved": false, "reason": "新位置已有库" },
-  "counts": { "prompts": 3, "errors": 0 }
-}
-```
-
-- **`ok: false` + `phase: "starting"`** = 插件被加载了，但 `apply()` **没跑完** —— 功能是死的
-- **`ok: true` + `phase: "ready"`** = 真的起来了
-- **`phase: "failed"`** = `apply()` 抛错了，`error` 字段里有原因和堆栈
-
-> ⚠️ **心跳里没有任何用户数据**（没有预设名、没有提示词正文），
-> 所以你可以放心把它贴出来求助。
->
-> ⚠️ **它跟状态文件是两个文件**，故意的 —— 删心跳永远不会误伤配置。
-
-> ⚠️ v0.3.2 之前库在**包内**（`<包>/prompts/`）。那一版会在首次启动时
-> 把库**复制**到 `$DSH_HOME/prompts/`，**原文件保留**。
-
-### 网络
-
-**只连自己**。插件在 dsh 里注册了一组本地路由，界面那半通过它们读写数据：
-
-```
-/api/prompt-easymanager/state
-/api/prompt-easymanager/presets
-/api/prompt-easymanager/assign
-/api/prompt-easymanager/global
-/api/prompt-easymanager/preview
-/api/prompt-easymanager/sections
-/api/prompt-easymanager/edit
-/api/prompt-easymanager/reload
-```
-
-**外部服务：无。** 不上传任何数据，不调任何第三方 API，
-没有遥测、没有"检查更新"。
-
-> 路由默认只接受来自本机的请求（dsh 的 `webServer` 管这件事）。
-> 想远程访问得你自己在 dsh 那边配。
-
-### 命令
-
-**不执行任何子进程、shell 命令或外部程序。** 源码里没有 `child_process`。
-
-### 凭据
-
-**不读、不存、不传任何凭据。** 不碰 `.npmrc`、环境变量里的密钥、
-dsh 的 `.credentials.yaml`。
-
-> ⚠️ **这一条被自动扫描误报过。** 运行时代码里出现的 `token` 一词
-> 指的是 **LLM 的 token 计数**（估算一条提示词占多少上下文），
-> 跟身份凭据无关。全仓搜 `token` 得到的都是这一种。
-
-### 系统提示词
-
-这是插件的**核心能力**，所以单独列出来：
-
-通过 dsh 的 `systemPrompt` 服务注册和改写**本会话装配时**的系统提示词段落。
-
-- 改的是**内存里那一份**，不改 dsh 自己的任何文件
-- 作用域是**当前会话**，不跨会话
-- 可以通过关闭总开关回到 dsh 原生提示词；单个段落取消勾选也会回到原生
-- 「还原」能把它退回原样
-
----
-
-## 失败边界
-
-原则：**插件坏了不能把 dsh 弄坏。**
-
-| 哪里坏了 | 会怎样 |
-|---|---|
-| 状态文件坏了 / 不是 JSON | 当成「没有状态」，用默认值跑；**不覆盖**原文件 |
-| 提示词库读不出来 | 界面上明确报「读不出来」，不静默假装空库 |
-| 迁移出错 | **不挡启动**，控制台说一句原因，库保持原样 |
-| 路由出错 | 前端显示错误信息，不假装成功 |
-| 客户端 chunk 加载失败 | 界面那半不出现；**宿主那半照常工作** |
-| dsh 改版导致 DOM 补丁失效 | 新会话页那个下拉框**不出现**，**页面不会坏** |
-
-没做的：**没有崩溃上报、没有遥测** —— 出问题只能靠你看控制台或提 issue。
-
----
-
-## 数据与卸载
-
-**卸载不会删你的数据。** 这三个路径留着：
-
-```
-$DSH_HOME/dsh-prompt-easymanager-state.json
-$DSH_HOME/prompts/catalog.json
-$DSH_HOME/prompts/
-```
-
-想清干净就手工删掉它们。想备份就整个拷走。
-
-```powershell
-dsh plugin --profile <profile> remove dsh-prompt-easymanager
-```
-
-⚠️ 卸载后**设置页那一项和会话头部的选择器都不见了** ——
-因为它们是插件注册的。dsh 本身不受影响。
-
----
-
-## 一次性 Profile 的验证记录
-
-在一份**隔离的** `DSH_HOME` 里从 tarball 装、加载、核对、卸载，全程不碰真实配置。
-
-**实测环境**：DSH `0.1.7-rc.2` / Node `22.23.2` / Windows x64。
-**包**：`dsh-prompt-easymanager-0.3.5.tgz`。
-
-```
-① 隔离的 DSH_HOME（临时目录）
-② dsh plugin --profile evidence add <tgz>          exit 0
-③ dsh --profile evidence --dump-config             exit 0   dump 里有本插件
-④ 真启动一次，看心跳落不落盘
-     → 落盘了：version = 0.3.5（跟 package.json 一致）
-     → 且**不含任何用户数据**（逐项核过：没有 text / prompt /
-       content / sessionId / cwd / username / apiKey）
-     → phase 停在 "starting"（见下面的说明 —— **这是预期**）
-⑤ dsh plugin --profile evidence remove …           exit 0
-⑥ 卸载后：插件目录没了，心跳文件**还在**（数据不被卸载删掉）
-⑦ 心跳里同时报 stateFile 和 stateWriteFile 两个路径
-     （老用户升级后是「读老的、写新的」，只报一个分不清）
-```
-
-> ⚠️ **④ 里 `phase` 停在 `starting` 是预期的，不是失败。**
->
-> 空白 profile 里 dsh 会打印：
->
-> ```
-> dsh: warning: 1 entry did not activate
-> dsh-prompt-easymanager: pending (waiting for service: connection)
-> ```
->
-> 那是 **dsh 自己的插件激活状态** —— 它在等它的连接层，而**连接层要等有会话**。
-> 空白 profile 一个会话都没有，所以 `apply()` 一直没被调用
-> （心跳的 `starting` 是**模块加载时**写的，`ready` 才是 `apply` 里写的）。
->
-> ⚠️ **这一条**（`phase: ready`）**在隔离环境里验不了**，别在这儿写 ✔。
-> 本插件**没有声明任何服务依赖**（`cordis.patch.yml` 里没有 `inject`，
-> `apply` 里也没有 `ctx.inject`），所以那个 `pending` 不是本插件要求的。
->
-> 真实 profile（有会话）里的心跳是 `phase: ready / ok: true` ——
-> 那是本插件 `ready` 路径的**实测证据**。
->
-> ⚠️ **中途踩过**：一开始给真启动那步设了 25 秒固定超时，拿到 `starting`
-> 就以为「插件挂了」。**那是脚本没等对。** 现在轮询到 ready/failed 才停。
->
-> ⚠️ **杀进程必须 `taskkill /T /F`**：Windows 上 `child.kill("SIGTERM")`
-> 对 `shell: true` 起的进程树**不生效** —— 子进程活着、管道不关，
-> 父进程退不出去（脚本挂死过一次）。
-
-> ⚠️ **③ 为什么用 `--dump-config` 而不是真启动**：真启动要占
-> `127.0.0.1:3080`，端口被别处占用就是 `EADDRINUSE`（退出码 1），
-> **那跟插件无关**，混在一起会让这条记录说不清话。
->
-> ⚠️ **别自己造 profile 目录**：`dsh plugin --profile <名>` 会在
-> `$DSH_HOME/profiles/<名>` 下**自己初始化**一份，跟你手写的那个没关系。
-> 第一次就是这么错的：包装到了 dsh 建的那份，却去自己造的目录里找 ——
-> 于是每一项都报「正确地没有」，**那几个 ✔ 全是假阳性**。
-
-**装进去的东西**（发布包白名单逐项核对过，缺 0 项、多 0 项）：
-
-```
-✔ 在        package.json  index.js  client.js  client.editor.js
-            cordis.patch.yml  README.md  CHANGELOG.md  LICENSE
-            scripts/lib/session-injection.mjs  scripts/lib/heartbeat.mjs
-            docs/permissions.md  docs/install.md
-✔ 正确地没有  scripts/lib/test-harness.mjs       （测试脚手架）
-✔ 正确地没有  scripts/client_render_test.mjs     （测试）
-✔ 正确地没有  scripts/heartbeat_test.mjs         （测试）
-✔ 正确地没有  scripts/bump-client-rev.mjs        （开发工具）
-✔ 正确地没有  prompts                            （运行时数据）
-✔ 正确地没有  assets                             （仓库门面图）
-```
-
----
+升级或卸载插件不会删除上述用户数据，也不会自动撤销宿主修改。需要恢复宿主时，应先显式回滚补丁并移除独立叠加的 overlay，再卸载。
 
 ## 测试能保证什么、不能保证什么
 
-`npm test` 跑 **16 个套件**（跑一下会打印实际条数 —— 这里不写死数字，
-写死了每次改动都要来改文档，然后就没人改了）。
+项目共有 **42 个套件**。`npm test` 跑常规测试，真实 DSH 套件单独运行。
 
-**套件分三类，保证的东西不一样：**
+| 类别 | 套件 | 验证范围 |
+|---|---|---|
+| 纯逻辑 | `host_api` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` | 数据模型、校验、迁移及错误边界 |
+| 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
+| 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
+| 扫描覆盖 | `syntax_scan` | 新增入口、嵌套目录及 JS/MJS/CJS 文件发现 |
+| 验证与状态 | `verification_status` | 按依赖跳过、真实失败保留，以及配置、加载、冲突与待重启的区分 |
+| 真实宿主 | `dsh_runtime` | 按宿主代际选择独立运行脚本；新版验证增量提示词、撤回与入口管理；旧版还验证沙箱源码在新进程应用和恢复 |
+| 文档 | `docs` | 版本、声明、路由、包白名单及文档链接一致性 |
 
-| 类别 | 套件（各对应 `scripts/<名字>_test.mjs`） | 在什么上跑 | 能保证 |
-|---|---|---|---|
-| **纯逻辑** | `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` | 无 —— 纯函数，进出都是值 | 算法、边界、坏数据处理 |
-| **宿主集成** | `session_injection` · `host_integration` | 一份**进程内的桩**，不是真 dsh | 路由契约、装配顺序、状态读写、错误路径 |
-| **界面** | `client_render` | **最小的 react / react-dom 影子层**，不是浏览器 | 组件逻辑、文案、各类畸形数据不炸 |
-| **文档** | `docs` | 读文件 | README 长度/内容边界、包白名单、路由常量一致、版本声明不自相矛盾 |
+### ⚠️ 它们不保证这些
 
-### ⚠️ 它们**不**保证这些
+- 常规界面测试使用 React 替身，不证明实际浏览器的布局和样式正确。
+- 真实宿主测试使用固定模型响应和不执行命令的 shell 接口，不评价真实模型的输出质量。原生插件管理验证使用真实 Profile 写入与 Loader 重载，仅将 HMR 串行队列替换为直接执行接口，不覆盖真实文件监听器行为。
+- 两个 Agent 的独立计数和新进程补丁行为有测试；多个 DSH 进程共享状态文件时，没有跨进程写入锁。
+- 两个提示词包的哈希一致，不等于全部宿主服务或社区插件都兼容。旧版完整增强流程的既有实测环境为 Windows x64、Node 22.23.2、DSH 0.2.0-rc.2；本次用 Node 24.24.0 重新验证旧版，并独立验证 DSH 0.3.0-rc.2。新版不延用旧版源码补丁验收结论。
 
-说清楚，免得你按错误的前提信任它：
+### 运行验证
 
-- **不驱动真浏览器。** 界面测试用的是自己写的 react 影子层 ——
-  真 DOM 的布局、样式、事件冒泡、主题变量（`--dsw-*`）**都没测**。
-  界面长什么样、点起来顺不顺，靠**人工核对**。
-- **不连真 dsh。** 宿主那份 API（`ctx.systemPrompt.assemble`、
-  `agent.session` 的事件流）在测试里是**桩**。dsh 改了这些接口的话，
-  测试可能照样全绿，而真机上已经坏了 —— 所以 `engines.dsh`
-  和 `dsh.compatibility` 那两处声明才是配套的保险。
-- **不发真请求给模型。** 提示词到底怎么影响模型输出，测不了也不该测。
-- **不测并发/多进程。** 状态文件是「读-改-写」，没有锁；
-  同时跑两个 dsh 实例写同一份状态，不保证谁赢。
-
-### 跑测试
-
-```bash
-npm test              # 全部
-npm run test:docs     # 只跑文档与包边界那套（改 README / package.json 后先跑这个）
-npm run test:client   # 只跑界面那套
-npm run test:semver   # 用真的 semver 交叉验证版本范围声明
+```powershell
+npm test
+npm run harness:check
+npm run test:dsh -- "D:\Node\node_global\node_modules\@deepseek-ai\dsh"
+npm run test:dsh:clean -- "D:\Node\node_global\node_modules\@deepseek-ai\dsh"
 ```
 
+将安装目录换成实际路径。`test:dsh` 检查验证所用宿主包的 `[dsh-purge]`、`[dsh-em]` 标记，仅跳过依赖被修改文件的验证项；不可读依赖和断言失败仍报失败。结果分别统计通过、跳过、失败，并列出完成的断言数；跳过不计通过，也不能当完整验收。
+
+`test:dsh:clean` 从官方 registry 安装精确 DSH 版本及其全部依赖，不再借用本机依赖；使用临时目录，验证后清理。可直接传版本（如 `npm run test:dsh:clean -- 0.3.0-rc.2`），也可传安装目录及可选的精确版本。它要求零跳过、零失败。测试不修改真实安装目录或用户配置。
+
+`npm run release:check` 固定以 DSH **0.2.0-rc.2、0.3.0-rc.2** 为发行验收基准，先跑常规检查，再构建并安装 tgz，对发行包每个文件核对内容，并强制运行 `test:dsh:clean` 验证该安装包。不依赖本机 DSH 安装，本机版本不会改变基准。运行完整发行检查需使用满足新版 DSH 要求的 Node（当前为 `^24.22.3 || >=26.13.1`）；CI 在 Node 24 执行发行检查，Node 22 保留常规回归。核心版本、包路径、零跳过、零失败或完整执行任一条件不满足，都拒绝通过发行检查。

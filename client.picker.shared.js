@@ -32,6 +32,7 @@ window.__ModuleLoader__.load({
               id: pid,
               name: one.name,
               prompts: one.prompts,
+              controls: one.controls,
               selection: one.selection,
               signature: one.signature,
               isNative: one.isNative,

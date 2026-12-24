@@ -11,7 +11,7 @@
 | 换提示词对新会话有效吗？ | **有效** |
 | 对**已经开着**的会话呢？ | **同样有效 —— 下一步就生效** |
 | 为什么？ | `assemble()` 在**每个模型步骤前**重新执行，且**不缓存结果**。见 `dsh-agent-loop/lib/index.js` 的 `preStep()`，以及 `dsh-system-prompt` 自述 "assembled before each model step" |
-| 有什么前提？ | 那个会话的 **agent 必须活着**。没加载的会话（比如没打开）会在被打开时自动补挂，状态点显示**黄色** |
+| 有什么前提？ | 会话需要已在宿主加载。尚未加载的会话在打开后补挂；具体状态以页面诊断为准 |
 | 代价？ | 改了系统提示词会**让模型侧的 prompt cache 失效**，下一轮更贵。别在一轮对话里反复切 |
 
 ---
@@ -23,16 +23,15 @@
 | 路径 | 方法 | 用途 |
 |---|---|---|
 | `/api/prompt-easymanager/state` | GET | 分配表 + 默认 + 提示词清单 + 诊断 |
-| `/api/prompt-easymanager/assign` | POST | `{ sessionId, promptIds: [...] }`；`null`=跟随默认，`[]`=不注入 |
-| `/api/prompt-easymanager/defaults` | GET/POST | 读/写全局默认 `{ promptIds: [...] }` |
-| `/api/prompt-easymanager/preview` | GET | `?session=<id>` 取该会话最终系统提示词 |
+| `/api/prompt-easymanager/assign` | POST | `{ sessionId, presetId }`；`presetId: null`=不注入，`follow: true`=跟随全局 |
+| `/api/prompt-easymanager/global` | GET/POST | 读/写全局开关与预设 `{ enabled, presetId }` |
+| `/api/prompt-easymanager/preview` | GET | 内部诊断接口；新版按来源显示增量，不能把最后一次更新当作完整正文 |
 | `/api/prompt-easymanager/reload` | POST | 重读 `catalog.json` |
 | `/api/prompt-easymanager/edit` | GET | **带正文**的完整清单（设置页编辑器用） |
 | `/api/prompt-easymanager/edit` | POST | `{ action: "upsert", prompt: {...} }` 或 `{ action: "delete", id }` |
 | `/api/prompt-easymanager/sections` | GET | 段落改写现状（原生段落列表 + 覆盖状态） |
 
-> 兼容 v0.1.0 的旧写法：`{ sessionId, promptId: "a" }` 仍可用，会被当成单条；
-> `promptId: "none"` 当成空数组。
+旧客户端直接提交 `promptIds` / `promptId` 的分配写法已拒绝。先保存预设，再按 `presetId` 分配。保存正文不需要有效预设，也不会自动应用；预设删除保留正文，提示词删除清理引用。
 
 ---
 
@@ -40,7 +39,7 @@
 
 只有一个：`prompt_manager`（无参数）。
 
-返回全局默认、提示词清单、逐会话的生效列表与挂载状态、存活 agent 明细、诊断信息。
+返回全局默认、提示词清单、逐会话的生效列表与挂载状态、已加载会话明细、诊断信息。
 **用于排查「选了提示词但没生效」** —— 它会告诉你某个会话是挂上了、在等 agent 加载、
 还是根本没匹配上。
 
@@ -109,10 +108,9 @@ dsh 按 `order` 升序排 section（`dsh-system-prompt/lib/index.js` 的
 
 想让某条紧跟在某段之后，就把它的 `order` 设成那一段的值 +1。
 
-⚠️ **不要照抄原生段落的 order 当分界线。** `2900` 就是 `tools:ptc-only` **自己的**
-order，填 2900 会正好和它撞在同一格，谁在前谁在后取决于稳定排序的实现。
+不要与原生段落使用相同的 order；同值时还会按段名排序。上表是对应宿主的参考，其他版本应以实际合成为准。需要头尾位置时使用注入位置选项，见[头尾提示词](prompt-framing.md)。
 
-**改完不用重启** —— 点会话头部那个 `↻` 按钮重载即可（编辑路由保存后是自动重载）。
+保存提示词后会自动重新读取；已引用预设的会话在后续装配中使用新正文。未保存的草稿不参与注入。
 
 ---
 
@@ -142,12 +140,7 @@ return {
 **本插件自己不会再造成这种情况**（从不设 `complete`）。
 但 **dsh 自带的 persona 插件也能做覆盖** —— 那时所有其他 section（包括本插件的）都会消失。
 
-预览功能会检测到并报出来（红框），并提示往 persona 的覆盖开关上查：
-
-```
-⚠ 有别的插件在这个会话上开启了「独占系统提示词」覆盖（section：deployment:persona-prefix），
-  本插件挂的 section 不在最终结果里。
-```
+页面会按当前会话的实际合成结果说明模式边界。完整系统提示词模式下，已保存改写和头尾不会应用；普通模式可以使用。装配核对用于检查保存内容是否出现在所选会话，不能证明模型输出效果。预览入口目前暂停使用，不承诺显示完整最终正文。
 
 ---
 

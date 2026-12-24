@@ -1,5 +1,6 @@
+import { withStatePersistence } from "./persistence.mjs";
 // Global switch and state projections used by the settings UI.
-export async function handleState(request, url, deps) {
+async function handleStateRequest(request, url, deps) {
   const {
     STATE_PATH,
     GLOBAL_PATH,
@@ -29,7 +30,12 @@ if (path === STATE_PATH && request.method === "POST") {
     return jsonOf({ error: "缺少 enabled 字段" }, 400);
   }
   const next = body.enabled !== false;
-  writeState({ enabled: next });
+  const state = readState();
+  if (next && !state.presets[state.global.presetId]) {
+    return jsonOf({ ok: false, outcome: "preset-required", error: "请先选择预设" }, 400);
+  }
+  writeState({ global: { ...state.global, enabled: next } });
+  syncInjector(ctx);
   diag.lastToggle = next ? "enabled" : "disabled";
   return jsonOf({ ok: true, enabled: next, note: next ? "已启用你的提示词配置" : "已切回 dsh 原始提示词" });
 }
@@ -53,7 +59,7 @@ if (path === STATE_PATH && request.method === "GET") {
           sections: p.selection?.sections ?? {},
           signature: presetSignature(p),
           label: presetLabel(p),
-          isNative: p.prompts.length === 0 &&
+          isNative: !p.controls && p.prompts.length === 0 &&
             Object.keys(p.selection?.sections ?? {}).length === 0 &&
             (p.selection?.listed ?? []).length === 0 &&
             (p.selection?.excluded ?? []).length === 0,
@@ -118,3 +124,5 @@ if (path === STATE_PATH && request.method === "GET") {
 }
 
 
+
+export const handleState = withStatePersistence(handleStateRequest);

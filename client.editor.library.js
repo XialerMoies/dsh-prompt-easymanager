@@ -130,7 +130,8 @@ window.__ModuleLoader__.load({
     var base = "my-prompt";
     var n = 1;
     var ids = {};
-    for (var i = 0; i < props.prompts.length; i++) ids[props.prompts[i].id] = true;
+    var all = props.allPrompts || props.prompts;
+    for (var i = 0; i < all.length; i++) ids[all[i].id] = true;
     while (ids[base + "-" + n]) n += 1;
     // 新条目默认落在「身份」类 —— 这是最常见的自定义提示词
     var cat = "identity";
@@ -142,6 +143,7 @@ window.__ModuleLoader__.load({
       description: "",
       category: cat,
       mode: "append",
+      position: "ordered",
       order: sug === null ? 100 : sug,
       text: "",
       source: "none",
@@ -168,6 +170,7 @@ window.__ModuleLoader__.load({
         type: "button",
         disabled: props.disabled,
         title: props.title,
+        "aria-label": props["aria-label"],
         "data-pm-category": props["data-pm-category"],
         "aria-haspopup": "menu",
         "aria-expanded": open ? "true" : "false",
@@ -201,7 +204,63 @@ window.__ModuleLoader__.load({
   function renderForm(props) {
     if (!props.edit) return null;
     var idOk = /^[a-z0-9][a-z0-9._-]*$/i.test(props.edit.id || "");
+    var references = (props.presets || []).filter(function (preset) {
+      return (preset.prompts || []).indexOf(props.edit.id) >= 0 || Object.keys(preset.controls && preset.controls.bindings || {}).some(function (position) { var ref = preset.controls.bindings[position]; return ref && ref.id === props.edit.id; });
+    });
     return react.createElement("div", { style: FORM }, [
+        !props.edit.isNew ? react.createElement("div", { key: "references", style: STATUS_LINE }, [
+          react.createElement("div", { key: "text" }, references.length ? "引用预设：" + references.map(function (preset) { return preset.name || preset.id; }).join("、") + "。保存会更新这些预设共用的正文。" : "当前没有预设引用此提示词。"),
+          react.createElement(ActionButton, { key: "copy", variant: "outline", disabled: props.busy, onClick: function () {
+            var base = (props.edit.id || "prompt").slice(0, 70) + "-copy";
+            var reserved = {};
+            (props.allPrompts || props.prompts || []).forEach(function (p) { reserved[p.id.toLowerCase()] = true; });
+            (props.presets || []).forEach(function (p) {
+              (p.prompts || []).forEach(function (id) { reserved[id.toLowerCase()] = true; });
+              Object.keys(p.controls && p.controls.bindings || {}).forEach(function (position) { var ref = p.controls.bindings[position]; if (ref && typeof ref.id === "string") reserved[ref.id.toLowerCase()] = true; });
+            });
+            var id = base;
+            for (var n = 2; reserved[id.toLowerCase()]; n++) id = base + "-" + n;
+            props.setEdit(Object.assign({}, props.edit, { id: id, name: (props.edit.name || props.edit.id) + "（副本）", isNew: true, revision: null, copiedFrom: props.edit.id }));
+          } }, "另存副本"),
+        ]) : props.edit.copiedFrom ? react.createElement("div", { key: "copy-note", style: STATUS_LINE }, "正在编辑副本。保存后可在预设中选择，原提示词及现有预设的勾选保持不变。") : null,
+        react.createElement("div", { key: "name", style: FORM_FIELD }, [
+          react.createElement("span", { key: "l", style: FORM_LABEL }, "名称"),
+          react.createElement(Input, {
+            key: "i",
+            "aria-label": "提示词名称",
+            value: props.edit.name,
+            onChange: field("name", props),
+            placeholder: "显示名",
+          }),
+        ]),
+      props.edit.mode === "none"
+        ? react.createElement(
+            "div",
+            { key: "none-note", style: MUTED },
+            "不注入模式不需要正文 —— 已有的正文文件在保存时会被删除。",
+          )
+        : react.createElement("div", { key: "body", style: FORM_FIELD }, [
+            react.createElement("span", { key: "l", style: FORM_LABEL }, "正文"),
+            react.createElement("textarea", {
+              key: "t",
+              "aria-label": "提示词正文",
+              style: FORM_TEXTAREA,
+              value: props.edit.text,
+              onChange: field("text", props),
+              placeholder: "输入提示词正文",
+            }),
+          ]),
+      react.createElement("div", { key: "r3", style: FORM_FIELD }, [
+        react.createElement("span", { key: "l", style: FORM_LABEL }, "说明（可选）"),
+        react.createElement(Input, {
+          key: "i",
+          value: props.edit.description,
+          onChange: field("description", props),
+          placeholder: "一句话说明，会显示在选择器里",
+        }),
+      ]),
+      react.createElement("details", { key: "advanced", open: !idOk || props.edit.mode === "none" || undefined, style: { minWidth: 0 } }, [
+        react.createElement("summary", { key: "summary", style: { cursor: "pointer", fontSize: 13 } }, "高级设置"),
       react.createElement("div", { key: "r1", style: FORM_FIELD }, [
         react.createElement("span", { key: "l", style: FORM_LABEL }, "id"),
         react.createElement(Input, {
@@ -215,15 +274,6 @@ window.__ModuleLoader__.load({
         !idOk ? react.createElement(Tag, { key: "w", tone: "warning" }, "id 非法") : null,
       ]),
       react.createElement("div", { key: "r2", style: FORM_ROW }, [
-        react.createElement("div", { key: "name", style: FORM_FIELD }, [
-          react.createElement("span", { key: "l", style: FORM_LABEL }, "名称"),
-          react.createElement(Input, {
-            key: "i",
-            value: props.edit.name,
-            onChange: field("name", props),
-            placeholder: "显示名",
-          }),
-        ]),
         react.createElement("div", { key: "mode", style: FORM_FIELD }, [
           react.createElement("span", { key: "l", style: FORM_LABEL }, "模式"),
           react.createElement(MenuSelect, {
@@ -304,12 +354,21 @@ window.__ModuleLoader__.load({
             );
           })(),
         ]),
+        react.createElement("div", { key: "position", style: FORM_FIELD }, [
+          react.createElement("span", { key: "l", style: FORM_LABEL }, "注入位置"),
+          react.createElement(MenuSelect, {
+            key: "position", value: props.edit.position || "ordered", "aria-label": "提示词注入位置",
+            options: [{ id: "ordered", label: "按 order 排序" }, { id: "head", label: "系统提示词头部" }, { id: "tail", label: "系统提示词尾部" }],
+            onChange: function (value) { props.setEdit(function (prev) { return Object.assign({}, prev, { position: value }); }); },
+          }),
+        ]),
         react.createElement("div", { key: "order", style: FORM_FIELD }, [
           react.createElement("span", { key: "l", style: FORM_LABEL }, "order"),
           react.createElement(Input, {
             key: "o",
             type: "number",
             value: props.edit.order,
+            disabled: props.edit.position === "head" || props.edit.position === "tail",
             onChange: field("order", props),
             title: "插入位置。100 = persona 之后、工具说明之前；2900 = 工具说明之后",
           }),
@@ -319,6 +378,7 @@ window.__ModuleLoader__.load({
         "div",
         { key: "r2c", style: STATUS_LINE },
         (function () {
+          if (props.edit.position === "head" || props.edit.position === "tail") return "头尾不使用 order，多条按预设顺序合并；勾选并保存预设后生效，完整提示词模式不支持额外头尾。";
           var hint = null;
           for (var i = 0; i < props.builtinCategories.length; i++) {
             if (props.builtinCategories[i].id === props.edit.category) hint = props.builtinCategories[i].hint;
@@ -331,36 +391,12 @@ window.__ModuleLoader__.load({
           return (hint ? hint + "　" : "") + pos;
         })(),
       ),
-      react.createElement("div", { key: "r3", style: FORM_FIELD }, [
-        react.createElement("span", { key: "l", style: FORM_LABEL }, "说明"),
-        react.createElement(Input, {
-          key: "i",
-          value: props.edit.description,
-          onChange: field("description", props),
-          placeholder: "一句话说明，会显示在选择器里",
-        }),
       ]),
-      props.edit.mode === "none"
-        ? react.createElement(
-            "div",
-            { key: "none-note", style: MUTED },
-            "不注入模式不需要正文 —— 已有的正文文件在保存时会被删除。",
-          )
-        : react.createElement("div", { key: "body", style: FORM_FIELD }, [
-            react.createElement("span", { key: "l", style: FORM_LABEL }, "正文"),
-            react.createElement("textarea", {
-              key: "t",
-              style: FORM_TEXTAREA,
-              value: props.edit.text,
-              onChange: field("text", props),
-              placeholder: "提示词正文（保存后写到 prompts/" + props.edit.id + ".md）",
-            }),
-          ]),
       react.createElement("div", { key: "foot", style: CARD_ACTIONS }, [
         react.createElement(
           "span",
           { key: "n", style: STATUS_LINE },
-          props.edit.mode === "none" ? "" : "约 " + props.edit.text.length + " 字符 · 保存到 prompts/" + props.edit.id + ".md",
+          props.edit.mode === "none" ? "" : "约 " + props.edit.text.length + " 字符",
         ),
         react.createElement("span", { key: "sp", style: { flex: "1 1 auto" } }),
         react.createElement(
@@ -380,6 +416,7 @@ window.__ModuleLoader__.load({
                     description: props.edit.description,
                     category: props.edit.category || "other",
                     mode: props.edit.mode,
+                    position: props.edit.position || "ordered",
                     order: Number(props.edit.order),
                     text: props.edit.text,
                   },
@@ -462,7 +499,9 @@ window.__ModuleLoader__.load({
     //    —— 而「库里有几条提示词」正是进这个页面最先要知道的事。
     //    所以折叠要做成**显式动作**：用户自己点了才折，没点过就一直是开的。
     //    （不是「默认 null = 全折」那种，那样每次进来都得手点一遍。）
-    var isOpen = props.closedCats.indexOf(openKey) < 0;
+    var isOpen = g.managed
+      ? props.managedOpen || !!(props.edit && !props.edit.isNew && g.items.some(function (p) { return p.id === props.edit.id; }))
+      : props.closedCats.indexOf(openKey) < 0;
     var cards = [];
     for (var i = 0; i < g.items.length; i++) cards.push(renderRow(g.items[i], props));
     return react.createElement(
@@ -488,6 +527,7 @@ window.__ModuleLoader__.load({
             }),
             "aria-expanded": isOpen,
             onClick: function () {
+              if (g.managed) { props.setManagedOpen(!isOpen); return; }
               var next = props.closedCats.slice();
               var at = next.indexOf(openKey);
               if (at >= 0) next.splice(at, 1);
@@ -496,7 +536,7 @@ window.__ModuleLoader__.load({
             },
           },
           [
-            react.createElement("span", { key: "n", style: Object.assign({}, CARD_TITLE, { flex: "0 1 auto" }) }, categoryName(g.id, props)),
+            react.createElement("span", { key: "n", style: Object.assign({}, CARD_TITLE, { flex: "0 1 auto" }) }, g.label || categoryName(g.id, props)),
             isCustom
               ? react.createElement(Tag, { key: "t", tone: "quiet" }, "自定义分类")
               : null,
@@ -523,6 +563,10 @@ window.__ModuleLoader__.load({
 
   function renderRow(p, props) {
     if (!p || !p.id) return null;
+    var owners = (props.presets || []).filter(function (preset) {
+      var bindings = preset.controls && preset.controls.bindings || {};
+      return Object.keys(bindings).some(function (position) { return bindings[position] && bindings[position].id === p.id; });
+    }).map(function (preset) { return preset.name || preset.id; });
     var isEditing = props.edit && props.edit.id === p.id && !props.edit.isNew;
     var isOpen = props.openId === p.id || isEditing;
     return react.createElement(
@@ -551,11 +595,12 @@ window.__ModuleLoader__.load({
           react.createElement(
             "span",
             { key: "t", style: Object.assign({}, CARD_TITLE, { flex: "0 1 auto" }) },
-            p.name || p.id,
+            (p.name || p.id) + (p.position === "head" ? "（头部）" : p.position === "tail" ? "（尾部）" : ""),
           ),
           // 原始 id 小字跟在后面 —— 名字给人看，这个给排查用。同一行，不占高度。
           react.createElement("span", { key: "raw", style: RAW_NAME, title: p.id }, p.id),
           react.createElement("span", { key: "sp", style: { flex: "1 1 auto" } }),
+          owners.length ? react.createElement(Tag, { key: "origin", tone: "neutral", title: "关联预设：" + owners.join("、") }, "常用设置") : null,
           pillFor(p.mode),
           react.createElement("span", { key: "c", style: HEADING_COUNT }, fmtTokens(p.tokens)),
           react.createElement(
@@ -570,6 +615,7 @@ window.__ModuleLoader__.load({
       p.description && !isOpen
         ? react.createElement("div", { key: "d", style: CARD_DESC_ROW }, p.description)
         : null,
+      isOpen && owners.length ? react.createElement("div", { key: "origin", style: CARD_DESC_ROW }, "常用设置正文 · 关联预设：" + owners.join("、") + "。在库中编辑后按自定义正文处理。") : null,
       isOpen
         ? react.createElement(
             "div",
@@ -589,7 +635,7 @@ window.__ModuleLoader__.load({
                     react.createElement(
                       "dd",
                       { key: "v2", style: DD },
-                      String(p.order) + "　（100 = persona 之后；2900 = 工具说明之后）",
+                      p.position === "head" ? "系统提示词头部（不使用 order）" : p.position === "tail" ? "系统提示词尾部（不使用 order）" : String(p.order) + "　（100 = persona 之后；2900 = 工具说明之后）",
                     ),
                     react.createElement("dt", { key: "l3", style: DT }, "规模"),
                     react.createElement(
@@ -621,11 +667,13 @@ window.__ModuleLoader__.load({
                         onClick: function () {
                           props.setEdit({
                             isNew: false,
+                            revision: p.revision,
                             id: p.id,
                             name: p.name || p.id,
                             description: p.description || "",
                             category: p.category || "other",
                             mode: p.mode || "append",
+                            position: p.position || "ordered",
                             order: p.order == null ? 100 : p.order,
                             text: p.text || "",
                             source: p.source,
@@ -666,10 +714,25 @@ window.__ModuleLoader__.load({
         var deleteState = react.useState(null);
         var deleteTarget = deleteState[0];
         var setDeleteTarget = deleteState[1];
+        var managedState = react.useState(false);
+        var managed = [], personal = [];
+        // Only explicit bindings establish ownership. Names and filename prefixes do not.
+        var bound = new Set();
+        (props.presets || []).forEach(function (preset) {
+          var bindings = preset.controls && preset.controls.bindings || {};
+          ["head", "tail"].forEach(function (position) { if (bindings[position]) bound.add(bindings[position].id); });
+        });
+        (props.prompts || []).forEach(function (p) { if (p && p.id) (bound.has(p.id) ? managed : personal).push(p); });
         var viewProps = Object.assign({}, props, {
           requestDelete: function (prompt) { setDeleteTarget(prompt); },
+          prompts: personal,
+          managedOpen: managedState[0], setManagedOpen: managedState[1],
+          // The form still needs the whole library to reserve IDs when saving a copy.
+          allPrompts: props.prompts,
+          hasManaged: managed.length > 0,
         });
-        var body = [renderHeader(props)].concat(renderCards(viewProps));
+        var body = [renderHeader(viewProps)].concat(renderCards(viewProps));
+        if (managed.length) body.push(renderGroupCard({ id: "managed-bodies", label: "常用设置正文", managed: true, items: managed }, false, viewProps));
         if (deleteTarget) {
           body.push(
             react.createElement(
@@ -700,7 +763,7 @@ window.__ModuleLoader__.load({
                         onClick: function () {
                           var target = deleteTarget;
                           setDeleteTarget(null);
-                          props.send({ action: "delete", id: target.id }, "已删除「" + (target.name || target.id) + "」");
+                          props.send({ action: "delete", id: target.id, expectedRevision: target.revision }, "已删除「" + (target.name || target.id) + "」");
                         },
                       },
                       "删除",
@@ -789,7 +852,7 @@ window.__ModuleLoader__.load({
       react.createElement(
         "div",
         { key: "empty", style: STATUS_LINE },
-        "提示词库是空的，点「新建」加一条。",
+        props.hasManaged ? "暂无个人提示词，可点击「新建」添加。" : "提示词库是空的，点「新建」加一条。",
       ),
     );
   } else {

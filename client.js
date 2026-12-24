@@ -21,6 +21,11 @@
     //    `fmtTokens(p.tokens)` 是当函数调的，拿不到就是 undefined is not a function。
     //    这里曾经是一个独立的 client.helpers.js —— 别改回去。
     const ROUTE_STATE = "/api/prompt-easymanager/state";
+    // 能力行的数据接口：会话豁免 / retryMax / approval 总开关。
+    // 面板（P4）会用它；先声明路径，避免宿主导出与前端常量漂移。
+    const ROUTE_CAPABILITIES = "/api/prompt-easymanager/capabilities";
+    // L4 宿主补丁：GET 规划，POST apply/revert。写盘后必须整进程重开。
+    const ROUTE_PATCH = "/api/prompt-easymanager/patch";
     const ROUTE_ASSIGN = "/api/prompt-easymanager/assign";
     const ROUTE_PREVIEW = "/api/prompt-easymanager/preview";
     const ROUTE_RELOAD = "/api/prompt-easymanager/reload";
@@ -118,6 +123,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     }
 
     function isNativePreset(p) {
+      if (p && p.controls) return false;
       if (p && typeof p.isNative === "boolean") return p.isNative;
       if (!p || (p.name !== "系统提示词（原生）" && p.name !== "系统提示词")) return false;
       if (Array.isArray(p.prompts) && p.prompts.length > 0) return false;
@@ -129,6 +135,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     }
 
     function presetKey(p) {
+      if (p && p.controls) return "managed:" + p.id;
       if (p && typeof p.signature === "string") return p.signature;
       var s = p && p.selection && typeof p.selection === "object" ? p.selection : {};
       var sec = s.sections && typeof s.sections === "object" ? s.sections : (p && p.sections) || {};
@@ -184,6 +191,11 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     var loadHostDom = function () { return req.async("./client.host-dom.js"); };
     var loadPreview = function () { return req.async("./client.preview.js"); };
     var loadEditor = function () { return req.async("./client.editor.js"); };
+    var loadManagementPage = function () { return req.async("./client.page.js"); };
+    var loadPageControls = function () { return req.async("./client.page.controls.js"); };
+    var loadPageReview = function () { return req.async("./client.page.review.js"); };
+    var loadEditorActions = function () { return req.async("./client.editor.actions.js"); };
+    var loadEditorModel = function () { return req.async("./client.editor.model.js"); };
     /** 设置页里的「总开关」那一块 + 共用的「?」图标。 */
     var loadEditorSwitch = function () { return req.async("./client.editor.switch.js"); };
     /** 设置页里的「系统提示词段落改写」那一块。 */
@@ -192,6 +204,9 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     var loadEditorCombo = function () { return req.async("./client.editor.combo.js"); };
     /** 设置页里的「个人提示词库」那一块。 */
     var loadEditorLibrary = function () { return req.async("./client.editor.library.js"); };
+    /** 设置页里的「能力与强模式」只读状态块。 */
+    var loadEditorCapabilities = function () { return req.async("./client.editor.capabilities.js"); };
+    var loadEditorTransfer = function () { return req.async("./client.editor.transfer.js"); };
 
     var req = null; // factory 的材料化参数，见下面 factory 开头
     var react = null; // 同上 —— useChunk 在模块级，读不到 factory 里的局部变量
@@ -408,58 +423,6 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
           });
         }
 
-        /** DSH 0.17-rc2 没有 settings.section 图标字段，保留插件原有铅笔图标。 */
-        function patchNavIcon() {
-          if (typeof document === "undefined" || !document.body) return;
-          var KEY = "pmNavIconDone";
-          var SVG_NS = "http://www.w3.org/2000/svg";
-
-          function makeIcon() {
-            var svg = document.createElementNS(SVG_NS, "svg");
-            svg.setAttribute("viewBox", "0 0 16 16");
-            svg.setAttribute("width", "16");
-            svg.setAttribute("height", "16");
-            svg.setAttribute("fill", "none");
-            svg.setAttribute("aria-hidden", "true");
-            svg.style.flex = "none";
-            var path = document.createElementNS(SVG_NS, "path");
-            path.setAttribute("d", "M11.2 2.3l2.5 2.5-8 8L3 13.4l.6-2.7 7.6-8.4z");
-            path.setAttribute("stroke", "currentColor");
-            path.setAttribute("stroke-width", "1.3");
-            path.setAttribute("stroke-linejoin", "round");
-            path.setAttribute("stroke-linecap", "round");
-            svg.appendChild(path);
-            return svg;
-          }
-
-          function apply() {
-            try {
-              var buttons = document.querySelectorAll("button");
-              for (var i = 0; i < buttons.length; i++) {
-                var button = buttons[i];
-                if (button.textContent !== NAV_TITLE || button.getAttribute(KEY) === "1") continue;
-                var nativeIcon = button.querySelector("svg");
-                if (!nativeIcon) continue;
-                nativeIcon.replaceWith(makeIcon());
-                button.setAttribute(KEY, "1");
-                return true;
-              }
-            } catch {
-              /* 图标补丁失败不影响插件主体功能。 */
-            }
-            return false;
-          }
-
-          apply();
-          try {
-            var observer = new MutationObserver(function () {
-              apply();
-            });
-            observer.observe(document.body, { childList: true, subtree: true });
-          } catch {
-            /* 没有 MutationObserver 时只尝试当前 DOM。 */
-          }
-        }
         var inject = ["slots"];
 
         // ── 会话头部那一个按钮 + 它要用的样式 ────────────────────────────────
@@ -850,6 +813,8 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
             DisclosureRow: hostUi.DisclosureRow,
             Tooltip: hostUi.Tooltip,
           },
+          // 路由常量从这一份走，chunk 不自己抄一遍（抄了迟早漂移）。
+          routes: { capabilities: ROUTE_CAPABILITIES, patch: ROUTE_PATCH },
           style: {
             ROW: ROW,
             ROW_ACTIVE: ROW_ACTIVE,
@@ -947,15 +912,22 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
           );
         }
 
-        /** 设置页那一栏。 */
+        /** 主导航中的独立管理页。 */
         function EditorSlot() {
           var m = useChunk(loadEditor);
+          var actionMod = useChunk(loadEditorActions);
+          var modelMod = useChunk(loadEditorModel);
           // 兄弟 chunk —— editor 自己要渲染这几块，所以都得等到。
           var sw = useChunk(loadEditorSwitch);
           var sec = useChunk(loadEditorSections);
           var combo = useChunk(loadEditorCombo);
           var lib = useChunk(loadEditorLibrary);
-          if (!m || !sw || !sec || !combo || !lib) return null;
+          var cap = useChunk(loadEditorCapabilities);
+          var transfer = useChunk(loadEditorTransfer);
+          var page = useChunk(loadManagementPage);
+          var review = useChunk(loadPageReview);
+          var controls = useChunk(loadPageControls);
+          if (!m || !actionMod || !modelMod || !sw || !sec || !combo || !lib || !cap || !transfer || !page || !review || !controls) return null;
           // ⚠️ `installStyles` 在 **create() 的返回值**里，不在模块上 ——
           //    chunk 的 module.exports 只有 `{ create }`。
           //
@@ -967,11 +939,16 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
             if (typeof mod.box.installStyles === "function") mod.box.installStyles();
             return mod.box;
           }
+          var actionsBox = boxOf(actionMod);
+          if (!modelMod.box) modelMod.box = modelMod.create(CHUNK_API, actionsBox);
+          if (!m.box) m.box = m.create(CHUNK_API, modelMod.box);
           var eb = boxOf(m);
           var sb = boxOf(sw);
           var cb = boxOf(sec);
           var combob = boxOf(combo);
           var lb = boxOf(lib);
+          var capb = boxOf(cap);
+          var transferb = boxOf(transfer);
           // ⚠️ 拆出去的那几块由宿主**当 props 递进去**，而不是让编辑器自己去拉 ——
           //    自己拉会让两边各有一份缓存、还要各自处理加载态。
           return react.createElement(eb.PromptEditor, {
@@ -980,6 +957,12 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
             SectionsBlock: cb.SectionsBlock,
             ComboBlock: combob.ComboBlock,
             LibraryBlock: lb.LibraryBlock,
+            CapabilitiesBlock: capb.CapabilitiesBlock,
+            ImportPanel: transferb.ImportPanel,
+            TransferStatus: transferb.TransferStatus,
+            ManagementPage: boxOf(page).ManagementPage,
+            ReviewBlock: boxOf(review).ReviewBlock,
+            ControlsBlock: boxOf(controls).ControlsBlock,
           });
         }
 
@@ -1010,6 +993,13 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
         }
 
         function apply(ctx) {
+          var panelId = "dsh-prompt-easymanager";
+          function PencilIcon() {
+            return react.createElement("svg", { viewBox: "0 0 16 16", width: 20, height: 20, fill: "none", "aria-hidden": true },
+              react.createElement("path", { d: "M11.2 2.3l2.5 2.5-8 8L3 13.4l.6-2.7 7.6-8.4z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round", strokeLinecap: "round" }));
+          }
+          ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: panelId, order: 31, label: () => NAV_TITLE }, PencilIcon));
+          ctx.slots.inject("main", () => ctx.slots.register({ name: "main", key: panelId }, EditorSlot));
           // 会话头部：每个会话的多选器
           ctx.slots.inject("conversation.session.header.actions", () =>
             ctx.slots.register(
@@ -1017,27 +1007,14 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
               HeaderSlot,
             ),
           );
-          // ⚠️ 注册到 `settings.section`（**设置面板侧边栏的独立一项**），
-          //    不是 `settings.plugins.tab`（那会塞进「插件」标签页里面当个子 Tab）。
-          //
-          //    dsh 的设置面板是按 `settings.section` 注册表渲染导航的
-          //    （`rows.map(row => <button>{navIcon(row.id)}{row.label}</button>)`），
-          //    所以 `id` + `order` + `label` 给全就是一个独立入口。
-          //    内置几项的 order：general 0 / models 10 / plugins 15 / agent-presets 20。
-          //    这里放 50，排在它们后面。
-          ctx.slots.inject("settings.section", () =>
-            ctx.slots.register(
-              {
-                name: "settings.section",
-                id: "prompt-manager",
-                order: 50,
-                label: () => NAV_TITLE,
-              },
-              EditorSlot,
-            ),
-          );
-          patchNavIcon();
-          // 新会话页那一行：在工作区 / agent 预设之后插我们的下拉框
+          // Newer hosts expose a session-scoped hero list, including blank sessions.
+          try {
+            ctx.slots.inject("conversation.hero.options", () => {
+              try { return ctx.slots.register({ name: "conversation.hero.options", id: "prompt-picker", order: 40 }, HeaderSlot); }
+              catch { /* Older hosts use the DOM fallback below. */ }
+            });
+          } catch { /* The session hero slot is absent on older hosts. */ }
+          // Standalone home and older hosts still use the global-default fallback.
           patchHeroPreset();
         }
 

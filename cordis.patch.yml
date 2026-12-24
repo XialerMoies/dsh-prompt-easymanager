@@ -1,3 +1,20 @@
+# dsh-prompt-easymanager bundle patch
+#
+# 行表是唯一事实：本文件由 scripts/lib/capabilities/rows.mjs 的 renderRows() 生成。
+# 手改之前先改行表 —— scripts/rows_test.mjs 会逐行比对，改一边忘了另一边就红。
+#
+#   dsh-prompt-easymanager               核心行：提示词库 / 预设 / 路由 / 逐会话注入
+#   dsh-prompt-easymanager-capabilities  L2 钩子：拒答续跑 + 审批自动放行（默认关）
+#   dsh-prompt-easymanager-strong        L3/L4 强模式：宿主 config 覆盖与补丁（默认关）
+#
+# client 半不在这里 —— 它由 package.json 的 dsh.client 挂载。
+
 - insert:
     - id: dsh-prompt-easymanager
-      name: dsh-prompt-easymanager
+      name: 'dsh-prompt-easymanager'
+    - id: dsh-prompt-easymanager-capabilities
+      name: 'dsh-prompt-easymanager/capabilities'
+      disabled: true
+    - id: dsh-prompt-easymanager-strong
+      name: 'dsh-prompt-easymanager/strong'
+      disabled: true

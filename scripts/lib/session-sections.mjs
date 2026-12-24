@@ -4,6 +4,7 @@
  * 这部分只负责组装和过滤 section；会话查找、覆盖注入和状态管理留在
  * session-injection.mjs，避免注入器文件同时承载展示查询逻辑。
  */
+import { FRAMING_NAMES } from "./prompt-framing.mjs";
 export async function listSectionsForAgent({ agent, readOriginal, selfPrefix, sessionIdOf }) {
   if (!agent) {
     return { outcome: "awaiting-agent", error: "当前没有打开的会话，暂时无法读取原生系统提示词。", sections: [] };
@@ -23,6 +24,7 @@ export async function listSectionsForAgent({ agent, readOriginal, selfPrefix, se
   const sections = (assembly?.sections ?? [])
     .filter((s) => s && typeof s.name === "string")
     .filter((s) => !s.name.startsWith(selfPrefix))
+    .filter((s) => !FRAMING_NAMES.includes(s.name))
     .map((s, index) => ({
       name: s.name,
       index,

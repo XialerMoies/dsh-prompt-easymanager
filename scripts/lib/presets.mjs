@@ -48,6 +48,7 @@
 //    用户才能先存后切。
 
 import { normalizeSelection } from "./prompt-selection.mjs";
+import { validateControls } from "./preset-controls.mjs";
 
 /** 预设 id 的最大长度（存进 JSON 的键，别太长）。 */
 const MAX_ID = 60;
@@ -94,6 +95,7 @@ export function normalizePreset(raw) {
     /** 用户自己写的说明，可选 */
     note: typeof raw.note === "string" ? raw.note : "",
   };
+  if (raw.controls && typeof raw.controls === "object" && !Array.isArray(raw.controls)) out.controls = structuredClone(raw.controls);
   // 旧插件代码可能直接读取 preset.sections。保留一个不可枚举的只读视图，
   // 这样旧状态/API 调用可以平滑升级，但 JSON 持久化不会再写第二份正文。
   Object.defineProperty(out, "sections", {
@@ -169,13 +171,15 @@ function legacySectionsView(selection) {
  * @param {string} [args.note]
  * @param {string} [args.now]       注入时间戳（测试用，默认取当前时间）
  */
-export function capturePreset({ name, prompts, sections, selection, note = "", now }) {
+export function capturePreset({ name, prompts, sections, selection, note = "", now, controls }) {
+  if (controls) validateControls(controls);
   return normalizePreset({
     name: String(name ?? "").trim(),
     prompts: [...new Set((Array.isArray(prompts) ? prompts : []).filter((x) => typeof x === "string" && x))],
     selection: normalizeSelection(selection ?? selectionFromLegacySections(sections)),
     createdAt: now ?? new Date().toISOString(),
     note: String(note ?? ""),
+    ...(controls ? { controls } : {}),
   });
 }
 

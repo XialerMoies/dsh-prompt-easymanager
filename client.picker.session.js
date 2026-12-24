@@ -498,21 +498,10 @@ function PromptPicker(props) {
       {
         variant: "ghost",
         size: "sm",
-        disabled: true,
-        title: "预览功能正在回炉重造，敬请期待",
-        "data-prompt-preview": "1",
-        "data-prompt-preview-status": "rebuilding",
-      },
-      "预览（正在回炉重造，敬请期待）",
-    ),
-    react.createElement(
-      ActionButton,
-      {
-        variant: "ghost",
-        size: "sm",
         disabled: busy,
         onClick: doReload,
-        title: "重新读取 prompts/catalog.json",
+        title: "刷新提示词和预设状态",
+        "aria-label": "刷新提示词和预设状态",
         "data-prompt-reload": "1",
       },
       busy ? "…" : "↻",

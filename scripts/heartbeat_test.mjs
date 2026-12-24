@@ -15,6 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 import { createSuite } from "./lib/test-harness.mjs";
 import {
@@ -195,6 +196,31 @@ function args(over) {
   const text = JSON.stringify(hb);
   ok(!/presetId|assignments|content|text|promptIds/.test(text), "**心跳里没有用户数据字段**");
   ok(text.length < 2000, "心跳很小（" + text.length + " 字符）—— 能整个贴出来");
+}
+
+// A globally installed DSH need not be inside the profile's node_modules.
+{
+  const source = fs.readFileSync(path.join(HERE, "..", "index.js"), "utf8");
+  const detector = source.slice(source.indexOf("function dshVersion()"), source.indexOf("function heartbeatBase("));
+  const { dir } = fresh();
+  try {
+    const host = path.join(dir, "global", "dsh");
+    const profile = path.join(dir, "profile");
+    fs.mkdirSync(path.join(host, "lib"), { recursive: true });
+    fs.mkdirSync(profile);
+    fs.writeFileSync(path.join(host, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.2.0-rc.2" }));
+    const detect = (entry) => runInNewContext(detector + "dshVersion()", {
+      HERE: profile, process: { argv: [process.execPath, entry] },
+      dirname: path.dirname, join: path.join, readFileSync: fs.readFileSync,
+    });
+    eq(detect(path.join(host, "lib", "bin.js")), "0.2.0-rc.2", "从正在运行的全局 DSH 读取版本，无需 profile 安装副本");
+    fs.writeFileSync(path.join(host, "package.json"), JSON.stringify({ name: "unrelated-package", version: "99.0.0" }));
+    eq(detect(path.join(host, "lib", "bin.js")), null, "不把无关包的版本当作 DSH 版本");
+    const local = path.join(profile, "node_modules", "@deepseek-ai", "dsh");
+    fs.mkdirSync(local, { recursive: true });
+    fs.writeFileSync(path.join(local, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.2.1-alpha.1" }));
+    eq(detect(path.join(host, "lib", "bin.js")), "0.2.1-alpha.1", "无法从进程入口找到时保留 profile 包查找");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
 done();

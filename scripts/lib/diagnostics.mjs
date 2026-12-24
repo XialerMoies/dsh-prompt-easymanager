@@ -2,6 +2,7 @@
  * 运行时诊断查询。
  * 通过依赖注入读取宿主状态，避免诊断逻辑和插件生命周期、路由闭包混在一起。
  */
+import { liveRootAgents } from "./host-api.mjs";
 export function createDiagnostics({
   diag,
   pluginVersion,
@@ -44,7 +45,7 @@ export function createDiagnostics({
       const context = typeof getHostContext === "function" ? getHostContext() : null;
       if (!context || !context.agents) return { error: "ctx.agents 不可用" };
       const all = typeof context.agents.list === "function" ? context.agents.list() : [];
-      const roots = typeof context.agents.roots === "function" ? context.agents.roots() : [];
+      const roots = liveRootAgents(context.agents);
       const shape = (agent) => ({
         id: agent?.id ?? null,
         sessionId: agent?.session?.id ?? null,
