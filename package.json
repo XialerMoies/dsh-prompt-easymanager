@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-easymanager",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "给 DeepSeek Harness 管理个人提示词和系统提示词改写，按全局或会话组合预设，并通过 Markdown 导入导出。",
   "type": "module",
   "main": "./index.js",
@@ -134,7 +134,7 @@
   "dsh": {
     "id": "dsh-prompt-easymanager",
     "name": "个人提示词",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "repo": "XialerMoies/dsh-prompt-easymanager",
     "bundle": {
       "patch": "./cordis.patch.yml"
