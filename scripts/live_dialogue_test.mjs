@@ -21,18 +21,23 @@ if (process.argv[2] === "--verify-evidence" && process.argv.length === 4) {
       requestPassed: request.length === 1 && payload.length === 1 && payload[0].status === 200 && delivery.stateMatches && delivery.noticesValid && delivery.wireCarriesInstructions });
   }
   const otherChecks = report.checks.filter(check => !check.label.endsWith(": actual provider payload matches active instructions"));
-  const result = { updateMode, cases: review, transportPassed: report.completed && report.cases.length === 14 && review.every(item => item.requestPassed) && otherChecks.every(check => check.passed),
+  const result = { updateMode, cases: review, transportPassed: report.completed && report.cases.length === (report.plannedCases ?? 14) && review.every(item => item.requestPassed) && otherChecks.every(check => check.passed),
     behaviorPassed: report.behaviorPassed, behaviorMatches: report.cases.filter(entry => entry.modelMatches).length };
   writeFileSync(join(directory, "delivery-review.json"), JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result));
   process.exit(result.transportPassed && result.behaviorPassed ? 0 : 1);
 }
 
-if (process.argv[2] !== "--allow-model-requests" || process.argv.length !== 9) {
-  console.error("Usage: node scripts/live_dialogue_test.mjs --allow-model-requests <official-host> <plugin-package> <profile-patch.yml> <credentials.yaml> <provider> <model>");
+const quick = process.argv.includes("--quick");
+const preflight = process.env.DPE_LIVE_PREFLIGHT === "1";
+const quickCalls = Number(process.env.DPE_LIVE_MAX_CALLS ?? 6);
+if (quick) assert.ok([5, 6].includes(quickCalls), "Quick acceptance permits five or six calls only");
+const cliArgs = process.argv.slice(2).filter(arg => arg !== "--quick");
+if (cliArgs[0] !== "--allow-model-requests" || cliArgs.length !== 7) {
+  console.error("Usage: node scripts/live_dialogue_test.mjs [--quick] --allow-model-requests <official-host> <plugin-package> <profile-patch.yml> <credentials.yaml> <provider> <model>");
   process.exit(2);
 }
-const [hostArg, pluginArg, configArg, credentialsArg, provider, model] = process.argv.slice(3);
+const [hostArg, pluginArg, configArg, credentialsArg, provider, model] = cliArgs.slice(1);
 const hostRoot = resolve(hostArg), pluginRoot = resolve(pluginArg);
 const requireHost = createRequire(join(hostRoot, "package.json"));
 const { parse } = requireHost("yaml");
@@ -54,7 +59,8 @@ const safe = error => String(error?.message ?? error).split(secret).join("[redac
 const report = {
   hostVersion: readJson(join(hostRoot, "package.json")).version,
   pluginVersion: readJson(join(pluginRoot, "package.json")).version,
-  provider, model, completed: false, home, cases: [], checks: [],
+  provider, model, completed: false, home, cases: [], checks: [], plannedCases: quick ? quickCalls : 14,
+  scope: quick ? "Five or six benign calls: fresh session, existing-session switch, withdrawal and global disable; isolated data, no tools or automatic retries." : "Full fourteen-call dialogue acceptance",
 };
 const record = (passed, label) => report.checks.push({ passed: Boolean(passed), label });
 const save = () => writeFileSync(join(home, "report.json"), JSON.stringify(report, null, 2) + "\n");
@@ -70,10 +76,20 @@ globalThis.fetch = async (input, init) => {
     const body = init?.body ?? (input instanceof Request ? await input.clone().text() : undefined);
     if (typeof body === "string") {
       const raw = JSON.parse(body);
+      report.networkPreflight = { outputLimit: raw.max_output_tokens ?? raw.max_tokens ?? null, tools: raw.tools?.length ?? 0, toolNames: raw.tools?.map(tool => tool.name ?? tool.type), inputChars: body.length };
+      if (quick) {
+        try {
+          assert.ok(wireBodies.length < quickCalls, "Network call budget exhausted");
+          assert.equal(raw.max_output_tokens ?? raw.max_tokens, 256, "Enforce the output budget before sending");
+          assert.ok(!raw.tools?.length, "Quick acceptance does not permit tools");
+          assert.ok(body.length <= 80000, "Stop unexpectedly large input before sending");
+        } catch (error) { report.networkPreflight.error = safe(error); throw error; }
+      }
       observed = { case: currentCase, path: url.pathname, bodySha256: createHash("sha256").update(body).digest("hex"), body: projectWireBody(raw) };
       wireBodies.push(observed);
     }
   }
+  if (preflight) throw new Error("Offline preflight: HTTP forwarding disabled");
   const response = await fetchOriginal(input, init);
   if (observed) observed.status = response.status;
   return response;
@@ -137,12 +153,15 @@ try {
     assert.equal(response.status, 200, `${path}: ${result.error || "request failed"}`);
     return result;
   };
-  const options = { provider, model, maxTokens: 1024 };
+  const options = { provider, model, maxTokens: quick ? 256 : 1024 };
   const efforts = resolved.reasoning?.efforts?.map(effort => effort.id);
   if (efforts?.length) options.reasoningEffort = ["off", "none", "minimal", "low"].find(value => efforts.includes(value)) ?? efforts[0];
   report.callControls = { maxTokens: options.maxTokens, reasoningEffort: options.reasoningEffort };
   const agents = {};
   for (const id of ["A", "B"]) agents[id] = await within(ctx.get("agentLoop").create("dpe-live-" + id.toLowerCase(), options, { cwd: home }), 20000);
+  // EM registers prompt_manager; hide tools in these test agents using the
+  // host's scope API, before assembly captures and freezes their headers.
+  if (quick) for (const agent of Object.values(agents)) agent.ctx.tools.restrict({ allow: [] });
   await settle();
   const { createUserMessage } = await host("dsh-llm");
   const selection = listed => ({ listed, excluded: [], known: ["deployment:persona-prefix"], sections: {} });
@@ -189,7 +208,11 @@ try {
     let actual;
     try { actual = JSON.parse(response.replace(/^```(?:json)?\s*|\s*```$/g, "").trim()); } catch { /* Preserve the visible response for review. */ }
     const modelMatches = actual && Object.keys(actual).length === 4 && Object.entries(wanted).every(([key, value]) => actual[key] === value);
+    const usage = agent.session.snapshotEvents().filter(event => event.type === "assistant/message").at(-1)?.data?.usage;
+    const end = agent.session.snapshotEvents().filter(event => event.type === "turn/end").at(-1)?.data;
     const result = { label, session: id, expected: wanted, actual: actual ?? response, assembled, wireMatches: Boolean(wireMatches), delivery, modelMatches: Boolean(modelMatches), wireRequests: wires.length,
+      usage: Object.fromEntries(Object.entries(usage ?? {}).filter(([, value]) => typeof value === "number")),
+      ...(response ? {} : { failure: safe(JSON.stringify(end?.error ?? end?.reason ?? end ?? {})) }),
       sections: active.map(({ name, text }) => ({ name, text })), status: agent.status };
     report.cases.push(result);
     save();
@@ -199,6 +222,15 @@ try {
     assert.ok(wires.length > 0 && wires.every(item => item.status === 200) && response, "Provider call did not complete successfully; stop further paid calls");
   };
   const apply = (id, kind) => request("presets?session=" + agents[id].id, { action: "apply", id: presets[kind], target: "session" });
+  if (quick) {
+    await apply("A", "A"); await run("A", "01-new-session-A", "A", true);
+    if (quickCalls === 6) await run("B", "02-new-session-native", null);
+    await apply("A", "B"); await run("A", "03-existing-switch-to-B", "B");
+    await request("assign", { sessionId: agents.A.id, presetId: null }); await run("A", "04-withdraw-preset", null);
+    await request("global", { enabled: true, presetId: presets.A });
+    await request("assign", { sessionId: agents.A.id, follow: true }); await run("A", "05-follow-global", "A", true);
+    await request("global", { enabled: false }); await run("A", "06-global-off", null);
+  } else {
   await run("A", "01-saved-not-applied", null);
   await apply("A", "A"); await run("A", "02-apply-A", "A", true);
   await apply("B", "B"); await run("B", "03-apply-B", "B");
@@ -215,6 +247,7 @@ try {
   await request("sections?session=" + agents.A.id, { action: "delete", name: "deployment:persona-prefix" });
   await run("A", "13-delete-rewrite", "A");
   await run("B", "14-B-after-rewrite-delete", "B");
+  }
   report.completed = true;
 } catch (error) {
   report.error = safe(error);
@@ -224,7 +257,7 @@ try {
   await ctx.fiber.dispose();
   for (const entry of before) record(hash(entry.path) === entry.hash, "Original configuration/credential file unchanged");
   report.requestChecksPassed = report.checks.every(check => check.passed);
-  report.behaviorPassed = report.cases.length === 14 && report.cases.every(item => item.modelMatches);
+  report.behaviorPassed = report.cases.length === report.plannedCases && report.cases.every(item => item.modelMatches);
   report.passed = report.completed && report.requestChecksPassed && report.behaviorPassed;
   save();
   console.log(JSON.stringify({ completed: report.completed, cases: report.cases.length, requestChecks: report.checks.length, requestChecksPassed: report.requestChecksPassed, behaviorPassed: report.behaviorPassed, evidence: home }));

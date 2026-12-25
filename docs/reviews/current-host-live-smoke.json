@@ -1,0 +1,198 @@
+{
+  "hostVersion": "0.3.0-rc.2",
+  "pluginVersion": "0.5.2",
+  "baselineCommit": "9575597",
+  "configuredModelId": "codex-auto-review",
+  "underlyingModelIdentity": "not independently verified",
+  "scope": "Five or six benign calls: fresh session, existing-session switch, withdrawal and global disable; isolated data, no tools or automatic retries.",
+  "modelPostAttempts": 6,
+  "priorHttp404": 1,
+  "successfulCalls": 5,
+  "maxOutputTokens": 256,
+  "actualOutputTokens": 218,
+  "systemPromptUpdate": "reminder",
+  "requestChecks": 25,
+  "transportPassed": true,
+  "behaviorPassed": false,
+  "overallPassed": false,
+  "originalConfigurationUnchanged": true,
+  "cases": [
+    {
+      "label": "01-new-session-A",
+      "expected": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "actual": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "assembled": true,
+      "wireMatches": true,
+      "modelMatches": true,
+      "wireRequests": 1,
+      "delivery": {
+        "stateMatches": true,
+        "noticesValid": true,
+        "invalidNotices": [],
+        "wireCarriesInstructions": true,
+        "updateMode": "reminder",
+        "systemGroups": 1
+      },
+      "usage": {
+        "inputTokens": 1619,
+        "outputTokens": 48,
+        "totalTokens": 1667
+      }
+    },
+    {
+      "label": "03-existing-switch-to-B",
+      "expected": {
+        "base": "NATIVE",
+        "personal": "B",
+        "head": "B",
+        "tail": "B"
+      },
+      "actual": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "assembled": true,
+      "wireMatches": true,
+      "modelMatches": false,
+      "wireRequests": 1,
+      "delivery": {
+        "stateMatches": true,
+        "noticesValid": true,
+        "invalidNotices": [],
+        "wireCarriesInstructions": true,
+        "updateMode": "reminder",
+        "systemGroups": 2
+      },
+      "usage": {
+        "inputTokens": 292,
+        "outputTokens": 55,
+        "totalTokens": 1963,
+        "cacheReadTokens": 1616
+      }
+    },
+    {
+      "label": "04-withdraw-preset",
+      "expected": {
+        "base": "NATIVE",
+        "personal": "NONE",
+        "head": "NONE",
+        "tail": "NONE"
+      },
+      "actual": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "assembled": true,
+      "wireMatches": true,
+      "modelMatches": false,
+      "wireRequests": 1,
+      "delivery": {
+        "stateMatches": true,
+        "noticesValid": true,
+        "invalidNotices": [],
+        "wireCarriesInstructions": true,
+        "updateMode": "reminder",
+        "systemGroups": 3
+      },
+      "usage": {
+        "inputTokens": 132,
+        "outputTokens": 43,
+        "totalTokens": 2080,
+        "cacheReadTokens": 1905
+      }
+    },
+    {
+      "label": "05-follow-global",
+      "expected": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "actual": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "assembled": true,
+      "wireMatches": true,
+      "modelMatches": true,
+      "wireRequests": 1,
+      "delivery": {
+        "stateMatches": true,
+        "noticesValid": true,
+        "invalidNotices": [],
+        "wireCarriesInstructions": true,
+        "updateMode": "reminder",
+        "systemGroups": 4
+      },
+      "usage": {
+        "inputTokens": 274,
+        "outputTokens": 35,
+        "totalTokens": 2343,
+        "cacheReadTokens": 2034
+      }
+    },
+    {
+      "label": "06-global-off",
+      "expected": {
+        "base": "NATIVE",
+        "personal": "NONE",
+        "head": "NONE",
+        "tail": "NONE"
+      },
+      "actual": {
+        "base": "REWRITE",
+        "personal": "A",
+        "head": "A",
+        "tail": "A"
+      },
+      "assembled": true,
+      "wireMatches": true,
+      "modelMatches": false,
+      "wireRequests": 1,
+      "delivery": {
+        "stateMatches": true,
+        "noticesValid": true,
+        "invalidNotices": [],
+        "wireCarriesInstructions": true,
+        "updateMode": "reminder",
+        "systemGroups": 5
+      },
+      "usage": {
+        "inputTokens": 208,
+        "outputTokens": 37,
+        "totalTokens": 2550,
+        "cacheReadTokens": 2305
+      }
+    }
+  ],
+  "evidenceSha256": {
+    "report.json": "c69863680f87bb6bd9733e1c9e2cbabdf15d63f4bec70732358cae6472616f6c",
+    "model-requests.json": "20411847286a4a99a719c2a2924b6f51a5ad6936672c211eed718af9bc45af94",
+    "provider-payloads.json": "ade3039fae94718b2c38f0f404d6c12a7264c88717ad39971fc2430b28afbed1",
+    "delivery-review.json": "54483546d331817cf7c38af55cd6d1e76b4adb926ba3e83ac11c0a17433b756b"
+  },
+  "limitations": [
+    "One configured Responses connection; no independent backend-model identity proof.",
+    "One continuous dialogue; no claim of general improvement or reliable withdrawal.",
+    "No live in-history comparison, tools, approval changes, host patches, automatic continuation or paid retries.",
+    "Not generated through the daily 3080 Web session.",
+    "Daily process HTTP capture remains unavailable; this test does not add it to the page."
+  ]
+}
