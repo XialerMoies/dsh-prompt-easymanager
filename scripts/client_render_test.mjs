@@ -1269,6 +1269,27 @@ const renderEditor = (props = {}) =>
       over,
     );
 
+  // Importing an identical preset must not hide either independently named record.
+  {
+    let selected;
+    shims.setStates(["preset", null]);
+    const tree = shims.render(comboBox.ComboBlock, comboProps({
+      layout: "manager", editingPresetId: "original", onSelectPreset: id => { selected = id; },
+      presetsData: { presets: [
+        { id: "original", name: "原组合", prompts: ["P1"], signature: "same", isNative: false },
+        { id: "imported", name: "导入副本", prompts: ["P1"], signature: "same", isNative: false },
+        { id: "native", name: "系统提示词（原生）", prompts: [], isNative: true },
+      ], global: { enabled: false, presetId: null } },
+    }));
+    const option = name => findEl(tree, node => node.type === "button" && flattenText(node).join("") === name);
+    ok(!!option("原组合"), "管理页保留原预设入口");
+    const imported = option("导入副本");
+    ok(!!imported, "同内容的导入副本可以独立选择管理");
+    if (imported) imported.props.onClick();
+    eq(selected, "imported", "选择导入副本时按独立 ID 编辑");
+    shims.setStates([]);
+  }
+
   // ══ 菜单项使用 dsh primitives ═══════════════════════════════════════
   {
     const picker = ["client.picker.js", "client.picker.shared.js", "client.picker.session.js", "client.picker.hero.js"]

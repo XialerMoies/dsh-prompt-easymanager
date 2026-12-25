@@ -413,8 +413,10 @@ window.__ModuleLoader__.load({
         var allPresets = (props.presetsData && props.presetsData.presets) || [];
         // 原生入口是选择器的固定项，不属于用户预设列表。
         var nativeMatched = isNativePreset(matched);
-        var list = mergeEquivalentPresets(
-          allPresets.filter(function (p) { return !isNativePreset(p); }),
+        // Editing must retain separately saved copies, even with identical content.
+        var userPresets = allPresets.filter(function (p) { return !isNativePreset(p); });
+        var list = props.onSelectPreset ? userPresets : mergeEquivalentPresets(
+          userPresets,
           nativeMatched ? null : matched && matched.id,
         );
         var newPresetMode = props.presetName === NEW_PRESET_SENTINEL;
