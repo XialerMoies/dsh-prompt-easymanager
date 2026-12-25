@@ -13,11 +13,38 @@ if (!url) {
 }
 
 async function target() {
-  const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-  if (!res.ok) throw new Error(`CDP /json/list HTTP ${res.status}`);
-  const pages = await res.json();
+  const endpoint = `http://127.0.0.1:${port}/json/list`;
+  let res;
+  try {
+    res = await fetch(endpoint, { signal: AbortSignal.timeout(1500) });
+  } catch (error) {
+    throw new Error(
+      `无法连接浏览器 CDP 调试端点（${endpoint}）。` +
+      "请启动暴露 CDP 的浏览器，或设置正确的 BROWSER_CDP_PORT。" +
+      ` 原因：${error?.message || String(error)}`,
+    );
+  }
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).trim();
+    if (res.status === 404) {
+      throw new Error(
+        `浏览器已响应，但没有提供 CDP /json/list（HTTP 404，${endpoint}）。` +
+        "当前内置浏览器未暴露标准 CDP target 列表；请改用支持 CDP 的浏览器，" +
+        "或先完成内置浏览器的手动验收。",
+      );
+    }
+    throw new Error(`CDP /json/list HTTP ${res.status}${detail ? `：${detail.slice(0, 160)}` : ""}`);
+  }
+  let pages;
+  try {
+    pages = await res.json();
+  } catch (error) {
+    throw new Error(`CDP /json/list 返回的不是有效 JSON：${error?.message || String(error)}`);
+  }
   const page = pages.find((x) => x.type === "page");
-  if (!page?.webSocketDebuggerUrl) throw new Error("CDP 没有可用 page target");
+  if (!page?.webSocketDebuggerUrl) {
+    throw new Error("CDP 已连接，但没有可用的 page target；请先打开一个 DSH 页面。");
+  }
   return page.webSocketDebuggerUrl;
 }
 
