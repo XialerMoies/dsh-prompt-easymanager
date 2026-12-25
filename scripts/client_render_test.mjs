@@ -1473,7 +1473,9 @@ const renderEditor = (props = {}) =>
     /onClose: function/.test(seg || "") || /onClose\b/.test(seg || ""),
     "面板仍然收着 onClose（他手动关的时候要用）",
   );
-  ok(/\[sessionId, msg, tick\]/.test(picker), "effect 依赖里有 tick（不然计数器白加）");
+  const pickerRefreshDependencies = picker.match(/\[sessionId,\s*msg,[^\]]*\]/)?.[0] || "";
+  ok(/\btick\b/.test(pickerRefreshDependencies), "选择后刷新菜单数据");
+  ok(/\bprops\.data\b/.test(pickerRefreshDependencies), "外层状态刷新后重读菜单预设");
 
   // ⚠️ **两个面板都不许自动关** —— 用户明确要求「自由切换自主关闭」。
   //

@@ -60,7 +60,7 @@ window.__ModuleLoader__.load({
     return function () {
       alive = false;
     };
-  }, [sessionId, msg, tick]);
+  }, [sessionId, msg, tick, props.data]);
 
   var presets = metaOf(Object.assign({}, props, { extras: extras }));
 
