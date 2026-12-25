@@ -25,6 +25,8 @@ window.__ModuleLoader__.load({
           h("h4", { key: "request" }, "2. 实际调用输入"),
           h("p", { key: "note", style: api.style.STATUS_LINE }, call.note),
           h("p", { key: "projection", style: api.style.STATUS_LINE }, call.projection ? call.projection.note : "适配器转换后的请求报文：未观测。"),
+          call.updateBoundary && call.updateBoundary.reminderCount > 0 ? h("p", { key: "boundary", role: "status", style: api.style.STATUS_LINE },
+            "本次调用输入含提醒标记" + (call.updateBoundary.systemPresent ? "和 system 消息" : "") + "；仅凭标记无法判断提醒来源或是否经过适配器转换，也不能保证模型改用新规则。要从首轮使用当前配置，请新建会话。") : null,
           call.at ? h("p", { key: "historical", style: api.style.STATUS_LINE }, "这是上一次调用的记录；保存后的修改需在下一次调用后核对。") : null,
           call.at ? h("p", { key: "at", style: api.style.STATUS_LINE }, "最近调用 #" + call.id + " · " + new Date(call.at).toLocaleString() + " · " + call.provider + "/" + call.model + " · " + call.status) : null,
           (call.systems || []).map(function (message, index) { return h("details", { key: "system:" + index }, [

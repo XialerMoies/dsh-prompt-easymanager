@@ -61,3 +61,4 @@ _*.mjs
 _*.js
 _*.txt
 browser-regression-snapshot.json
+browser-data-regression-snapshot.json

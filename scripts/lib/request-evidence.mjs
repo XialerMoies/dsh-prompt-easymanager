@@ -31,6 +31,13 @@ export function createRequestEvidence({ maxSessions = 32 } = {}) {
     const entry = { id: ++serial, at: new Date().toISOString(), provider: request.provider, model: request.model,
       boundary: "llm/stream", systems, systemDigest: hash(systems.map(message => message.sha256).join(":")),
       messageRoles: (request.messages ?? []).slice(-200).map(message => message?.role),
+      updateBoundary: {
+        reminderCount: (request.messages ?? []).filter(message => message?.role === "user" &&
+          /<system-reminder>\s*[\s\S]*?<\/system-reminder>/i.test(textOf(message.content))).length,
+        systemPresent: systems.length > 0,
+        source: "unknown",
+        note: "仅识别调用输入中的提醒标记和 system 消息；不判断提醒来源、历史保留或适配器转换。",
+      },
       tools: (request.tools ?? []).slice(0, 200).map(tool => ({ name: tool.name, sha256: hash(JSON.stringify(tool)) })),
       status: "started", reply: { status: "pending", text: "", chars: 0, truncated: false } };
     latest.delete(key); latest.set(key, entry);

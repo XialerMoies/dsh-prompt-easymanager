@@ -126,7 +126,7 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 
 ## 测试能保证什么、不能保证什么
 
-项目共有 **56 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
+项目共有 **58 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
 
 | 类别 | 套件 | 验证范围 |
 |---|---|---|
@@ -135,7 +135,8 @@ purge 影响按功能显示：审批决策冲突不代表个人提示词编辑�
 | 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
 | 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
 | 扫描覆盖 | `syntax_scan` | 新增入口、嵌套目录及 JS/MJS/CJS 文件发现 |
-| 浏览器连接预检 | `browser_preflight` | 本地 HTTP 服务验证调试端点错误、目标标签页筛选与共用页面测试导出；不启动浏览器或访问 DSH，真实点击回归单独执行 |
+| 浏览器连接与数据驱动 | `browser_preflight` · `browser_data_contract` | 本地 HTTP 服务验证调试端点错误、目标标签页筛选与共用页面测试导出；验证下载正文、导入夹具、定点清理和已有草稿保护。不启动浏览器或访问 DSH，真实点击回归通过 `test:browser:data` 单独执行 |
+| 核对页证据边界 | `review_evidence_ui` | 挂载真实核对页组件，验证提醒标记和当前 system 的展示；不根据标记推断适配器转换、首轮保留或模型遵循 |
 | 验证与状态 | `verification_status` | 按依赖跳过、真实失败保留，以及配置、加载、冲突与待重启的区分 |
 | 真实宿主 | `dsh_runtime` | 按宿主代际选择独立运行脚本；新版验证增量提示词、撤回与入口管理；旧版还验证沙箱源码在新进程应用和恢复 |
 | 升级与重启 | `upgrade_restart` | 使用解压后的两个发行包及官方宿主，在五个独立进程间核对数据、预设应用和实际装配；运行方法见 [安装文档](install.md) |
