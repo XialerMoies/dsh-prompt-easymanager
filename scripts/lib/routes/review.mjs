@@ -2,7 +2,7 @@ import { presetForSession } from "../presets.mjs";
 import { editorRevision } from "../editor-revision.mjs";
 
 // Inspect only the explicitly selected session. No model request or history edit.
-export async function handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag }) {
+export async function handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag, requestEvidence }) {
   if (url.pathname !== STATE_PATH || !url.searchParams.has("review") || request.method !== "GET") return null;
   function optionalService(name) {
     try { return typeof ctx?.get === "function" ? ctx.get(name) : ctx?.[name]; } catch { return undefined; }
@@ -40,8 +40,14 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
   const prompts = (effective?.preset?.prompts ?? []).map((id) => ({ id, prompt: library.resolve(id) }));
   const promptSnapshot = editorRevision(prompts);
   const actual = await injector.inspectPrompt(sessionId);
+  const evidence = requestEvidence?.inspect(sessionId) ?? { status: "unobserved", note: "本进程尚未观察到调用。" };
   const selected = { presetId: effective?.id ?? null, presetName: effective?.preset?.name ?? "系统提示词（原生）",
-    source: effective.source, guidance };
+    source: effective.source, guidance, evidence: {
+      assembly: { status: actual.outcome === "ok" ? "observed" : "unobserved", source: "systemPrompt.assemble", note: "当前保存内容的装配候选；未发送，不保证等于下一次请求。" },
+      request: evidence,
+      reply: evidence.reply ?? { status: "unobserved", text: "" },
+      update: actual.update ?? null,
+    } };
   if (actual.outcome !== "ok") return jsonOf({ ...base, ...selected, status: "unverified", reason: actual.reason, rows: [] });
   library.reload();
   const now = readState();

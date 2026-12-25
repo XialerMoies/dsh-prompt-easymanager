@@ -25,6 +25,7 @@ if (path === PREVIEW_PATH && request.method === "GET") {
     return new Response("session query param required", { status: 400 });
   }
   const result = await injector.preview(sessionId);
+  result.requestEvidence = deps.requestEvidence?.inspect(sessionId) ?? { status: "unobserved", note: "本进程尚未观察到调用。" };
   diag.lastPreview = result.outcome ?? "unknown";
   return jsonOf(result);
 }

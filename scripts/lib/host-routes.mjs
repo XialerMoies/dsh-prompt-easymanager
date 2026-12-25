@@ -1,5 +1,6 @@
 // Connection owns registration disposal; handlers receive explicit storage and host dependencies.
 import { estimateTokens, CATEGORIES } from "./prompt-library.mjs";
+import { withDataLock, DataBusyError } from "./data-lock.mjs";
 import { makeOverride, OVERRIDE_ACTIONS } from "./section-overrides.mjs";
 import {
   presetId,
@@ -80,7 +81,7 @@ export function mountHostRoutes(ctx, deps) {
     const handleRequest = async (request) => {
       const url = new URL(request.url, "http://localhost");
       const path = url.pathname;
-      const reviewResponse = await handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag });
+      const reviewResponse = await handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag, requestEvidence: deps.requestEvidence });
       if (reviewResponse) return reviewResponse;
 
       const stateResponse = await handleState(request, url, {
@@ -168,6 +169,7 @@ export function mountHostRoutes(ctx, deps) {
       const sessionResponse = await handleSessions(request, url, {
         ctx,
         PREVIEW_PATH,
+        requestEvidence: deps.requestEvidence,
         RELOAD_PATH,
         ASSIGN_PATH,
         injector,
@@ -203,6 +205,7 @@ export function mountHostRoutes(ctx, deps) {
         rows: rowStatus,
         strongReport,
         bootAt: BOOT_AT,
+        dshVersion,
       });
       if (capabilitiesResponse) return capabilitiesResponse;
 
@@ -245,7 +248,14 @@ export function mountHostRoutes(ctx, deps) {
         path: p,
         methods: ["GET", "POST"],
         requestBody: "buffered",
-        fetch: handleRequest,
+        fetch: async (request) => {
+          if (request.method !== "POST") return handleRequest(request);
+          try { return await withDataLock(stateWritePath(), () => handleRequest(request)); }
+          catch (error) {
+            if (!(error instanceof DataBusyError)) throw error;
+            return jsonOf({ ok: false, outcome: error.outcome, error: error.message }, 409);
+          }
+        },
       }),
     );
 

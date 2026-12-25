@@ -15,6 +15,27 @@ window.__ModuleLoader__.load({
           ]);
         }));
       }
+      function renderEvidence(evidence) {
+        if (!evidence) return null;
+        var call = evidence.request || {}, reply = evidence.reply || {};
+        return h("div", { key: "evidence", style: { marginTop: 16 } }, [
+          h("h4", { key: "assembly" }, "1. 宿主装配"),
+          h("p", { key: "candidate", style: api.style.STATUS_LINE }, evidence.assembly.note),
+          evidence.update ? h("p", { key: "update", style: api.style.STATUS_LINE }, evidence.update.detail + " " + (evidence.update.guidance || "")) : null,
+          h("h4", { key: "request" }, "2. 实际调用输入"),
+          h("p", { key: "note", style: api.style.STATUS_LINE }, call.note),
+          h("p", { key: "projection", style: api.style.STATUS_LINE }, call.projection ? call.projection.note : "适配器转换后的请求报文：未观测。"),
+          call.at ? h("p", { key: "historical", style: api.style.STATUS_LINE }, "这是上一次调用的记录；保存后的修改需在下一次调用后核对。") : null,
+          call.at ? h("p", { key: "at", style: api.style.STATUS_LINE }, "最近调用 #" + call.id + " · " + new Date(call.at).toLocaleString() + " · " + call.provider + "/" + call.model + " · " + call.status) : null,
+          (call.systems || []).map(function (message, index) { return h("details", { key: "system:" + index }, [
+            h("summary", { key: "title" }, "system 消息 " + (index + 1) + " · " + message.chars + " 字符" + (message.truncated ? "（显示已截断）" : "")),
+            h("pre", { key: "body", style: api.style.PRE }, message.text),
+          ]); }),
+          h("h4", { key: "reply" }, "3. 同次调用回复"),
+          h("p", { key: "reply-note", style: api.style.STATUS_LINE }, reply.status === "observed" ? "已观察到文字回复；不据此判断是否遵循提示词。" : "未观察到完整文字回复，或调用尚未完成。"),
+          reply.text ? h("pre", { key: "reply-text", style: api.style.PRE }, reply.text + (reply.truncated ? "\n（显示已截断）" : "")) : null,
+        ]);
+      }
       function ReviewBlock(props) {
         var dataState = React.useState(null), data = dataState[0], setData = dataState[1];
         var sessionState = React.useState(""), session = sessionState[0], setSession = sessionState[1];
@@ -67,6 +88,7 @@ window.__ModuleLoader__.load({
             !data.outdated ? (data.guidance || []).map(function (item, index) { return h("p", { key: "guidance:" + index, style: api.style.STATUS_LINE }, item.reason + " " + item.action); }) : null,
             !data.outdated && data.sessionId ? h("div", { key: "time", style: api.style.STATUS_LINE }, "核对时间：" + new Date(data.checkedAt).toLocaleString()) : null,
             !data.outdated && data.rows && data.rows.length ? h("div", { key: "rows" }, renderRows(data.rows)) : null,
+            !data.outdated ? renderEvidence(data.evidence) : null,
             !data.outdated && data.inactive && data.inactive.length ? h("details", { key: "inactive", style: { marginTop: 12 } }, [
               h("summary", { key: "label", style: { cursor: "pointer", fontSize: 13 } }, "未选用的内容（" + data.inactive.length + "）"), renderRows(data.inactive),
             ]) : null,

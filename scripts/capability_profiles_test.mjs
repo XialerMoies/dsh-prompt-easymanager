@@ -28,6 +28,7 @@ eq(work([{ ...entries[0], configuredEnabled: false, lastChange: { enabled: true,
 eq(presetTemplate("behavior").prompts[0].id, "em-behavior-head");
 for (const id of ["work-enhancement", "full-enhancement"]) {
   const template = presetTemplate(id);
+  eq(template.preset.name, profileById(id === "work-enhancement" ? "work" : "full").templateName, "页面方案与配套模板名称一致");
   template.preset.prompts = template.prompts.map((p) => p.id);
   const restored = parsePresetBundle(serializePresetBundle(template));
   eq(restored.preset.prompts.length, template.prompts.length, "配套预设可通过真实导入导出解析器");

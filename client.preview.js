@@ -140,7 +140,7 @@ window.__ModuleLoader__.load({
               react.createElement(
                 "div",
                 { key: "a" },
-                react.createElement("strong", null, (data.incremental ? "当前装配参考 ≈ " : "模型实际收到 ≈ ") + fmtTokens(data.totalTokens)),
+                react.createElement("strong", null, "当前装配候选 ≈ " + fmtTokens(data.totalTokens)),
               ),
               react.createElement(
                 "div",
@@ -206,14 +206,14 @@ window.__ModuleLoader__.load({
             );
           }
 
-          // 第一优先：会话日志里的 ground truth
+          // History records do not establish adapter delivery.
           rows.push(
             react.createElement(
               "div",
               { key: "h-logged", style: HEADING },
               data.incremental ? "当前会话系统消息（含增量更新与撤回通知）" : data.logged && data.logged.ok
-                ? "系统提示词正文（模型上次实际收到的）· " + fmtTokens(data.logged.tokens)
-                : "系统提示词正文（模型上次实际收到的）— 读不到",
+                ? "宿主已提交的系统提示词日志 · " + fmtTokens(data.logged.tokens)
+                : "宿主系统提示词日志 — 暂不可读",
             ),
           );
           if (data.logged && data.logged.ok) {
@@ -236,7 +236,7 @@ window.__ModuleLoader__.load({
                   // （dsh-agent-loop project() 里 `if (latest.text === rendered) return []`）。
                   // 没说清的话，用户会以为这份是过期的。
                   data.incremental ? "下面按会话当前消息顺序展示；此前正文由后续替换或撤回通知更新，不能只看最后一条消息。" : "轮次看着旧是正常的 —— dsh 只在提示词「发生变化时」才写这条日志。" +
-                    "没变就说明当前生效的就是这一份。",
+                    "日志未变化不能证明后续适配器发送内容相同。",
                 ),
                 react.createElement(
                   "div",
@@ -286,6 +286,18 @@ window.__ModuleLoader__.load({
           }
 
           // 逐段
+          var call = data.requestEvidence || {}, reply = call.reply || {};
+          rows.push(react.createElement("div", { key: "request-evidence", style: SEC_OURS }, [
+            react.createElement("h4", { key: "h" }, "实际调用输入与回复"),
+            react.createElement("p", { key: "note", style: MUTED }, call.note || "尚未观察到实际调用。"),
+            call.at ? react.createElement("div", { key: "at", style: MUTED }, "调用 #" + call.id + " · " + call.at + " · " + call.provider + "/" + call.model + " · " + call.status) : null,
+            (call.systems || []).map(function (message, index) { return react.createElement("details", { key: index }, [
+              react.createElement("summary", { key: "title" }, "system 消息 " + (index + 1) + (message.truncated ? "（显示已截断）" : "")),
+              react.createElement("pre", { key: "text", style: MONO_TAIL }, message.text),
+            ]); }),
+            react.createElement("div", { key: "reply-note", style: MUTED }, reply.status === "observed" ? "同次调用已返回文字；不证明遵循。" : "同次调用未观察到完整文字回复。"),
+            reply.text ? react.createElement("pre", { key: "reply", style: MONO_TAIL }, reply.text + (reply.truncated ? "\n（显示已截断）" : "")) : null,
+          ]));
           rows.push(
             react.createElement(
               "div",

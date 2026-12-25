@@ -88,7 +88,7 @@ export function enhancementTemplate(full = false) {
   const behavior = behaviorTemplate();
   const prompts = [...behavior.prompts, ...(full ? environmentTemplate().prompts : []), deliveryTemplate().prompts.find((prompt) => prompt.position === "tail")];
   return {
-    preset: { ...behavior.preset, name: full ? "完整增强配套预设" : "工作增强配套预设",
+    preset: { ...behavior.preset, name: full ? "工作增强与补丁入口配套预设" : "工作增强配套预设",
       note: "头部工作约定与尾部核验；创建后需自行应用。此预设不启停能力入口。" },
     prompts,
   };

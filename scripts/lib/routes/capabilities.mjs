@@ -4,6 +4,7 @@ import { normalizeCapabilitiesState } from "../capabilities/state.mjs";
 import { entryManagement, changeEntry, ownerOf } from "../capabilities/entry-management.mjs";
 import { promptHostFeatures } from "../host-api.mjs";
 import { inspectSessionSystemUpdate } from "../system-prompt-update.mjs";
+import { capabilityInventory } from "../capabilities/inventory.mjs";
 import { CAPABILITY_PROFILES, profileById, profileState } from "../capabilities/profiles.mjs";
 import { inspectGuard } from "../guard/diagnostics.mjs";
 import { activeRow, CAPABILITIES_ROW } from "../capabilities/runtime.mjs";
@@ -38,6 +39,7 @@ async function handleRequest(request, url, deps) {
           : inspectGuard(agent);
     }
     return { ok: true, capabilities: data, settingsRevision: revisionOf(data),
+      inventory: capabilityInventory({ systemPrompt: ctx?.get?.("systemPrompt"), version: deps.dshVersion?.() ?? null, rows: runtimeRows }),
       support: promptHostFeatures(ctx?.get?.("systemPrompt")),
       systemPromptUpdate: promptUpdate,
       rows: runtimeRows,

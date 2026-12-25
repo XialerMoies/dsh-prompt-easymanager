@@ -28,6 +28,7 @@ import { createStateStore } from "./scripts/lib/host-state.mjs";
 import { mountHostRoutes } from "./scripts/lib/host-routes.mjs";
 import { inspectHost } from "./scripts/lib/host-inspection.mjs";
 import { capabilityRows } from "./scripts/lib/capabilities/status.mjs";
+import { createRequestEvidence } from "./scripts/lib/request-evidence.mjs";
 import { approvalFacts } from "./scripts/lib/capabilities/context-policy.mjs";
 
 const PLUGIN_ID = "dsh-prompt-easymanager";
@@ -74,8 +75,10 @@ const LIBRARY_MIGRATION = migrateLibraryOutOfPackage({
 
 const HEARTBEAT_FILE = join(STATE_DIR, "dsh-prompt-easymanager-heartbeat.json");
 
-function dshVersion() {
-  const roots = [process.argv[1] && dirname(process.argv[1]), HERE].filter(Boolean);
+function dshVersion(ctx) {
+  let hostRoot;
+  try { if (ctx?.baseUrl?.startsWith("file:")) hostRoot = dirname(fileURLToPath(ctx.baseUrl)); } catch {}
+  const roots = [hostRoot, process.argv[1] && dirname(process.argv[1]), HERE].filter(Boolean);
   for (const root of roots) {
     let dir = root;
     for (let up = 0; up < 8; up++) {
@@ -247,6 +250,11 @@ function heartbeatCounts(library) {
 }
 
 function applyInner(ctx) {
+  const requestEvidence = createRequestEvidence();
+  ctx.effect(() => {
+    const dispose = ctx.on("llm/stream", (request, next) => requestEvidence.observe(request, next));
+    return () => { dispose?.(); requestEvidence.clear(); };
+  });
   ctx.effect(() => activateRow(PLUGIN_ID));
   const rowStatus = () => capabilityRows({
     definitions: ROWS, ctx,
@@ -324,7 +332,7 @@ function applyInner(ctx) {
         } catch {}
       }, 100);
     };
-    const onDisposed = ({ agent }) => injector.handleAgentDisposed(agent);
+    const onDisposed = ({ agent }) => { injector.handleAgentDisposed(agent); requestEvidence.remove(agent?.session?.id ?? agent?.id); };
     ctx.on("agent/created", onCreated);
     ctx.on("agent/disposed", onDisposed);
     return () => {
@@ -339,6 +347,7 @@ function applyInner(ctx) {
     Response.json(body, status === undefined ? { headers: jsonHeaders } : { status, headers: jsonHeaders });
 
   mountHostRoutes(ctx, {
+    requestEvidence,
     jsonOf,
     injector,
     rowStatus,
@@ -363,7 +372,7 @@ function applyInner(ctx) {
     HERE,
     PROMPTS_DIR,
     CATALOG_PATH,
-    dshVersion,
+    dshVersion: () => dshVersion(ctx),
     injectorOf,
     libraryOf,
     storeOf,

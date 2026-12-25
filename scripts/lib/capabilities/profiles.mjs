@@ -23,13 +23,13 @@ export const CAPABILITY_PROFILES = [
   },
   {
     id: "full",
-    name: "完整增强",
-    description: "启用行为增强入口和强模式入口；宿主补丁仍须在诊断区逐项预览、应用或回滚。",
+    name: "工作增强＋补丁入口",
+    description: "开启工作增强及旧版补丁入口；DSH 0.3 不支持旧补丁，其他能力也须逐项核对。",
     settings: { guard: { retryMax: 2 }, approvalGrant: true, toolText: false, contextPolicy: false },
     entries: { capabilities: true, strong: true },
     templates: ["behavior", "environment"],
     templateId: "full-enhancement",
-    templateName: "完整增强配套预设",
+    templateName: "工作增强与补丁入口配套预设",
   },
 ];
 

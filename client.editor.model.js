@@ -6,11 +6,20 @@ window.__ModuleLoader__.load({
     var react = require("react");
     function create(api, actionsBox) {
       var presetById = actionsBox.presetById;
-      // In-memory only: survive host panel unmounts, never persist unsaved text to disk.
-      var retained = null;
+      // Session-local recovery never changes saved presets or injection.
+      var retained = api.drafts && api.drafts.read("editor");
+      if (retained && (!retained.values || typeof retained.values !== "object" || Array.isArray(retained.values) || !retained.sectionBaselines || typeof retained.sectionBaselines !== "object" || Array.isArray(retained.sectionBaselines))) retained = null;
+      if (retained) {
+        var value = retained.values;
+        if ((value.sectionDrafts != null && (Array.isArray(value.sectionDrafts) || typeof value.sectionDrafts !== "object" || Object.values(value.sectionDrafts).some(function (text) { return typeof text !== "string"; }))) ||
+          (value.presetDraft != null && (!Array.isArray(value.presetDraft) || value.presetDraft.some(function (id) { return typeof id !== "string"; }))) ||
+          ["presetName", "renameDraft"].some(function (key) { return value[key] != null && typeof value[key] !== "string"; }) ||
+          ["edit", "controlsDraft", "presetSelection"].some(function (key) { return value[key] != null && (typeof value[key] !== "object" || Array.isArray(value[key])); })) retained = null;
+      }
+      var recovered = !!retained;
       var draftKeys = ["list", "err", "edit", "openId", "sections", "openSection", "sectionDrafts", "presetsData", "presetName", "presetDraft", "presetSelection", "enabledDraft", "closedCats", "renaming", "renameDraft", "importPreview", "transferError", "importResult", "editingPresetId", "presetEditRevision", "controlsDraft"];
       function useDraftState(key, initial) {
-        return react.useState(retained ? retained.values[key] : initial);
+        return react.useState(retained && Object.prototype.hasOwnProperty.call(retained.values, key) ? retained.values[key] : initial);
       }
       function useEditorModel() {
         var listSt = useDraftState("list", null);
@@ -211,7 +220,23 @@ window.__ModuleLoader__.load({
           });
         var { load, loadSections, loadPresets } = actionsRef.current;
         react.useEffect(function () {
+          var values = {};
+          ["edit", "openId", "openSection", "sectionDrafts", "presetName", "presetDraft", "presetSelection", "enabledDraft", "renaming", "renameDraft", "editingPresetId", "presetEditRevision", "controlsDraft"].forEach(function (key) { values[key] = state[key]; });
+          if (api.drafts) {
+            var base = presetBaselineRef.current;
+            function selection(value) {
+              var s = value || {};
+              return JSON.stringify([s.listed || [], s.excluded || [], Object.keys(s.sections || {}).sort().map(function (key) { return [key, s.sections[key]]; }), s.known || []]);
+            }
+            var dirty = !!edit || Object.keys(sectionDrafts || {}).length > 0 || !!controlsDraft || presetName === "__new_preset__" ||
+              !!(base && (JSON.stringify(presetDraft || []) !== JSON.stringify(base.prompts || []) || selection(presetSelection) !== selection(base.selection) || (renaming && renameDraft !== base.name)));
+            var warning = api.drafts.write("editor", dirty ? { values: values, presetBaseline: base, sectionBaselines: sectionBaselinesRef.current } : null);
+            if (warning && err !== warning) setErr(warning);
+          }
+        }, [edit, openId, openSection, sectionDrafts, presetName, presetDraft, presetSelection, enabledDraft, renaming, renameDraft, editingPresetId, presetEditRevision, controlsDraft]);
+        react.useEffect(function () {
           mountedRef.current = true;
+          if (recovered) { recovered = false; flash("已恢复本页编辑内容；保存并应用后才会影响提示词。"); }
           if (controlsDraft && controlsDraft.pending) actionsRef.current.stageControls({});
           return function () {
             mountedRef.current = false;

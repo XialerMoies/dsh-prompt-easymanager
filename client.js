@@ -196,6 +196,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     var loadPageReview = function () { return req.async("./client.page.review.js"); };
     var loadEditorActions = function () { return req.async("./client.editor.actions.js"); };
     var loadEditorModel = function () { return req.async("./client.editor.model.js"); };
+    var loadDraftStorage = function () { return req.async("./client.drafts.js"); };
     /** 设置页里的「总开关」那一块 + 共用的「?」图标。 */
     var loadEditorSwitch = function () { return req.async("./client.editor.switch.js"); };
     /** 设置页里的「系统提示词段落改写」那一块。 */
@@ -917,6 +918,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
           var m = useChunk(loadEditor);
           var actionMod = useChunk(loadEditorActions);
           var modelMod = useChunk(loadEditorModel);
+          var draftMod = useChunk(loadDraftStorage);
           // 兄弟 chunk —— editor 自己要渲染这几块，所以都得等到。
           var sw = useChunk(loadEditorSwitch);
           var sec = useChunk(loadEditorSections);
@@ -927,7 +929,8 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
           var page = useChunk(loadManagementPage);
           var review = useChunk(loadPageReview);
           var controls = useChunk(loadPageControls);
-          if (!m || !actionMod || !modelMod || !sw || !sec || !combo || !lib || !cap || !transfer || !page || !review || !controls) return null;
+          if (!m || !actionMod || !modelMod || !draftMod || !sw || !sec || !combo || !lib || !cap || !transfer || !page || !review || !controls) return null;
+          if (!CHUNK_API.drafts) CHUNK_API.drafts = draftMod.create();
           // ⚠️ `installStyles` 在 **create() 的返回值**里，不在模块上 ——
           //    chunk 的 module.exports 只有 `{ create }`。
           //

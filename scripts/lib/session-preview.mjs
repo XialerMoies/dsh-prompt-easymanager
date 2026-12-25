@@ -20,7 +20,7 @@ function messageTextOf(message) {
 }
 
 /**
- * 读取会话日志里模型最近一次实际收到的 system/message。
+ * 读取宿主提交的 system/message；日志不是适配器报文或模型遵循证明。
  * dsh 只在提示词变化时写入正文，因此要跳过尾部的空清理事件。
  */
 function loggedSystemPrompt(agent, incremental = false) {
@@ -119,7 +119,7 @@ function loggedSystemPrompt(agent, incremental = false) {
 }
 
 /**
- * 预览某会话的最终系统提示词、上下文和工具。
+ * 读取某会话当前装配候选、日志、上下文及工具。
  * 依赖通过参数传入，避免预览逻辑反向依赖注入器内部状态。
  */
 export async function previewSession({
@@ -255,7 +255,7 @@ export async function previewSession({
     outcome: "ok",
     incremental,
     toolsSource,
-    previewNote: incremental ? "当前装配是下一次请求的候选内容；会话系统消息包含此前正文及替换、撤回通知。工具声明取自最近请求头，按需加载声明以实际请求为准。这里的 token 为估算，不代表模型账单。" : null,
+    previewNote: "当前装配仅是候选；会话日志不是适配器网络报文。已有会话中的旧正文与更新通知可能同时保留。工具来源另行标注；token 为估算，不代表账单或模型遵循。",
     sessionId,
     promptIds: myIds,
     source: typeof sourceOf === "function" ? sourceOf(sessionId) : undefined,

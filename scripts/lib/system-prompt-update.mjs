@@ -37,17 +37,17 @@ export function describeSystemPromptUpdate(mode) {
     case SYSTEM_PROMPT_UPDATE_MODES.IN_HISTORY:
       return {
         label: "原生中途系统消息",
-        detail: "当前模型声明支持 in-history；后续系统更新会以 system 消息进入会话历史。",
+        detail: "当前模型声明支持 in-history；已有会话的后续更新保留为历史中的 system 消息。宿主用替换或撤回通知表达变化，旧消息仍在历史里；声明不保证模型遵循。",
       };
     case SYSTEM_PROMPT_UPDATE_MODES.REMINDER:
       return {
         label: "提醒消息传递",
-        detail: "当前模型不声明 in-history；后续系统更新会以 <system-reminder> 用户消息传递。",
+        detail: "提醒降级：支持此规则的适配器会把首条之后的系统更新转成 <system-reminder> 用户消息；首条 system 保留。旧正文不会因此从历史消失，也不保证等同于新的系统指令。",
       };
     case SYSTEM_PROMPT_UPDATE_MODES.UNDECLARED:
       return {
         label: "未声明中途系统消息支持",
-        detail: "已读取所选模型的能力，但它没有声明 in-history。更新是否被模型遵循仍需核对；官方 pi-ai 适配器会将这类更新转为提醒消息。",
+        detail: "已读取所选模型能力，但没有声明 in-history。官方 pi-ai 适配器将后续更新降级为提醒消息；其他适配器不能据此推断。需要核对实际调用及对应适配器，不能把能力缺省当作已确认降级。",
       };
     default:
       return {
@@ -82,7 +82,7 @@ export async function inspectSessionSystemUpdate(agent, { timeoutMs = 1500 } = {
     const mode = info.systemPromptUpdate === undefined ? "not-declared" : normalizeSystemPromptUpdate(info.systemPromptUpdate);
     return { mode, ...describeSystemPromptUpdate(mode), ...selection,
       source: "所选会话 / llm.resolveModelInfo",
-      guidance: mode === "in-history" ? "能力声明表示传递方式；实际执行仍以模型回复为准。" : "需要从首轮使用新配置时，先应用预设，再创建新会话。",
+      guidance: "保存并应用后，新会话从首次请求使用；已有会话只在下一次装配时更新，不改写正在发送的请求或旧历史。需要从首轮使用新配置时，先应用预设，再创建新会话。",
     };
   } catch { return unknown("暂时无法读取模型能力，请稍后重新核对"); }
   finally { clearTimeout(timer); }

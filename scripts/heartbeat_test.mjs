@@ -204,7 +204,7 @@ function args(over) {
 // A globally installed DSH need not be inside the profile's node_modules.
 {
   const source = fs.readFileSync(path.join(HERE, "..", "index.js"), "utf8");
-  const detector = source.slice(source.indexOf("function dshVersion()"), source.indexOf("function heartbeatBase("));
+  const detector = source.slice(source.indexOf("function dshVersion("), source.indexOf("function heartbeatBase("));
   const { dir } = fresh();
   try {
     const host = path.join(dir, "global", "dsh");
@@ -212,11 +212,13 @@ function args(over) {
     fs.mkdirSync(path.join(host, "lib"), { recursive: true });
     fs.mkdirSync(profile);
     fs.writeFileSync(path.join(host, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: "0.2.0-rc.2" }));
-    const detect = (entry) => runInNewContext(detector + "dshVersion()", {
+    const detect = (entry, baseUrl) => runInNewContext(detector + "dshVersion(hostContext)", {
       HERE: profile, process: { argv: [process.execPath, entry] },
       dirname: path.dirname, join: path.join, readFileSync: fs.readFileSync,
+      hostContext: { baseUrl }, fileURLToPath,
     });
     eq(detect(path.join(host, "lib", "bin.js")), "0.2.0-rc.2", "从正在运行的全局 DSH 读取版本，无需 profile 安装副本");
+    eq(detect(path.join(profile, "fixture.js"), new URL("file:///" + host.replaceAll("\\", "/") + "/package.json").href), "0.2.0-rc.2", "测试入口在工作区时使用宿主公开 baseUrl");
     fs.writeFileSync(path.join(host, "package.json"), JSON.stringify({ name: "unrelated-package", version: "99.0.0" }));
     eq(detect(path.join(host, "lib", "bin.js")), null, "不把无关包的版本当作 DSH 版本");
     const local = path.join(profile, "node_modules", "@deepseek-ai", "dsh");

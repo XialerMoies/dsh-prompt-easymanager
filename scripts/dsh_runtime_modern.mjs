@@ -209,6 +209,35 @@ try {
       eq(events.filter(e => e.type === "approval/asked").slice(-3).map(e => e.data.id), events.filter(e => e.type === "approval/decided").slice(-3).map(e => e.data.id), "审批审计记录成对保留");
     } finally { off(); await entry.dispose(); }
   });
+  // Coexistence smoke deliberately verifies observations, not pristine ordering.
+  await report.test("modern:request-evidence-coexistence", ["llm", "session-store"], async () => {
+    const { serializePresetBundle } = await plugin("scripts/lib/preset-transfer.mjs");
+    const markdown = serializePresetBundle({ preset: { name: "evidence fixture", selection: { listed: [], excluded: [], known: [], sections: {} } },
+      prompts: [{ id: "evidence-fixture", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_EVIDENCE_FIRST" }] });
+    const imported = await importCommit(markdown); eq(imported.status, 200, "独立证据预设导入");
+    const id = imported.body.id;
+    eq((await request("presets?session=em-modern-a", { action: "apply", id, target: "session" })).status, 200, "应用到已有会话");
+    await settle(); await run(a);
+    let review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.request.boundary, "llm/stream", "标明实际观察位置");
+    eq(review.evidence.request.systems.some(message => message.text.includes("EM_EVIDENCE_FIRST")), true, "已有会话调用包含新增正文");
+    eq(review.evidence.reply.text, answer, "回复属于同次调用");
+    eq(review.evidence.request.projection.status, "unobserved", "不把调用入口冒充网络投影");
+    const firstCall = review.evidence.request.id;
+    eq((await request("edit", { action: "upsert", prompt: { id: "evidence-fixture", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_EVIDENCE_SECOND" } })).status, 200, "修改已有会话的正文");
+    review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.request.id, firstCall, "只核对不会创建新模型调用");
+    await settle(); await run(a);
+    review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.request.id > firstCall, true, "下一轮生成新调用记录");
+    eq(review.evidence.request.systems.some(message => message.text.includes("EM_EVIDENCE_SECOND")), true, "下一轮观察到替换正文");
+    eq((await request("presets", { action: "update", id, prompts: [] })).status, 200, "撤回勾选");
+    await settle(); await run(a);
+    review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.request.systems.some(message => message.text.includes("no longer apply")), true, "观察撤回通知且保留历史");
+    eq(review.evidence.assembly.status, "observed", "当前装配与上一调用分别展示");
+    eq((await request("capabilities")).body.inventory.hostVersion, hostPackage.version, "清单绑定实际宿主版本");
+  });
   await report.test("modern:unload-retires-committed-framing", ["system-prompt", "agent-loop", "agent", "llm", "tools", "tool-registry-native", "session-store"], async () => {
     // Re-select saved bodies before unloading, so the source is actually committed.
     const ids = (await request("edit")).body.prompts.filter(p => p.position).map(p => p.id);

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, rmSync, rmdirSync, lstatSync } from "node:fs";
 import { join, resolve, relative, isAbsolute, dirname } from "node:path";
 import { validateBundle, validPromptId } from "./preset-transfer.mjs";
+import { withDataLockSync } from "./data-lock.mjs";
 
 const PROMPT_CHOICES = ["new", "rename", "reuse", "skip", "overwrite"];
 const SECTION_CHOICES = ["new", "reuse", "skip", "overwrite"];
@@ -135,7 +136,10 @@ function inside(root, path) {
 }
 
 // Roll back bytes, not normalized state. The journal survives failures that cannot be restored.
-export function commitPresetImport(plan, { paths, store, library, commit, io = {} }) {
+export function commitPresetImport(plan, options) {
+  return withDataLockSync(options.paths.state, () => commitLockedImport(plan, options));
+}
+function commitLockedImport(plan, { paths, store, library, commit, io = {} }) {
   if (!paths?.catalog || !paths?.prompts || !paths?.state) throw new Error("缺少事务存储路径，导入未执行");
   const fs = { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, rmSync, rmdirSync, lstatSync, ...io };
   const newDirectory = !fs.existsSync(paths.prompts);

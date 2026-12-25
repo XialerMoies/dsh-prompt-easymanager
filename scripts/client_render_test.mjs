@@ -2081,8 +2081,8 @@ const renderEditor = (props = {}) =>
   if (el) {
     const text = flattenText(el).join(" ");
     ok(text.includes("最终系统提示词预览"), "弹窗标题在");
-    ok(text.includes("模型实际收到"), "汇总块在");
-    ok(text.includes("系统提示词正文（模型上次实际收到的）"), "会话日志块标题在");
+    ok(text.includes("当前装配候选"), "装配候选块在");
+    ok(text.includes("宿主已提交的系统提示词日志"), "日志与调用输入分开命名");
     ok(text.includes("不含下面的工具定义"), "明确说明这份不含工具定义");
     ok(text.includes("gpt-5 model"), "会话日志里的提示词正文被渲染出来");
     ok(text.includes("X:\\test\\work"), "日志里的 cwd 已替换（不是模板）");
@@ -2136,7 +2136,7 @@ const renderEditor = (props = {}) =>
   }
   if (el) {
     const text = flattenText(el).join(" ");
-    ok(text.includes("读不到"), "标题标明读不到");
+    ok(text.includes("暂不可读"), "标题标明暂不可读");
     ok(text.includes("snapshotEvents"), "把具体原因写出来（不是含糊的『还没跑过』）");
     ok(text.includes("append"), "列出 session 上真实可用的方法");
   }
@@ -3341,7 +3341,7 @@ const posts = tap("跟随全局", { s1: "写代码" }); // 当前是「写代码
     const text = flattenText(renderPicker({ sessionId: "s1" })).join(" ");
     ok(text.includes("第 66 轮"), "报出记录所在的轮次");
     ok(text.includes("只在提示词「发生变化时」才写"), "**解释轮次看着旧是正常的**");
-    ok(text.includes("当前生效的就是这一份"), "并说明它仍然是当前生效的那份");
+    ok(text.includes("日志未变化不能证明后续适配器发送内容相同"), "旧日志不能证明当前传输内容");
     ok(text.includes("不含下面的工具定义"), "仍然说明不含工具定义");
     // 纯文本 UI 里不能出现 markdown 的星号 —— 会原样显示出来
     ok(!text.includes("**"), "没有会原样显示的 markdown 星号");

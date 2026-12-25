@@ -2,6 +2,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { checkedWrite } from "./routes/persistence.mjs";
+import { withDataLockSync, dataLockContext } from "./data-lock.mjs";
+import { editorRevision } from "./editor-revision.mjs";
 import { normalizeOverrides } from "./section-overrides.mjs";
 import {
   presetId,
@@ -17,6 +19,14 @@ import { normalizeSelection } from "./prompt-selection.mjs";
 import { normalizeCapabilitiesState } from "./capabilities/state.mjs";
 export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGACY_STATE_FILE }) {
   let legacyNoticeDone = false;
+  let observed;
+  const observations = new WeakMap();
+  function observe(revision) {
+    const lease = dataLockContext(STATE_FILE);
+    if (lease?.active) observations.set(lease, revision);
+    else observed = revision;
+  }
+  const diskRevision = () => existsSync(stateFilePath()) ? editorRevision(readFileSync(stateFilePath(), "utf8")) : null;
 
   const NONE_SENTINEL = "none";
 
@@ -25,7 +35,7 @@ export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGAC
   function stateFilePath() {
     try {
       if (existsSync(STATE_FILE)) return STATE_FILE;
-      if (existsSync(LEGACY_STATE_FILE)) {
+      if (LEGACY_STATE_FILE && existsSync(LEGACY_STATE_FILE)) {
         if (!legacyNoticeDone) {
           legacyNoticeDone = true;
           try {
@@ -67,7 +77,9 @@ export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGAC
 
   function readState() {
     try {
-      const parsed = JSON.parse(readFileSync(stateFilePath(), "utf8"));
+      const raw = readFileSync(stateFilePath(), "utf8");
+      observe(editorRevision(raw));
+      const parsed = JSON.parse(raw);
       const out = {
         global: { enabled: false, presetId: null },
         assignments: {},
@@ -127,7 +139,7 @@ export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGAC
       }
       ensureDefaultPreset(out);
       return out;
-    } catch {}
+    } catch (error) { if (error.code === "ENOENT") observe(null); }
     const fresh = {
       global: { enabled: false, presetId: null },
       assignments: {},
@@ -296,8 +308,15 @@ export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGAC
   }
 
   function writeState(state, options = {}) {
+    try { return withDataLockSync(STATE_FILE, () => writeLockedState(state, options)); }
+    catch (error) { if (options.strict) throw error; return { ok: false, error: error.message }; }
+  }
+  function writeLockedState(state, options = {}) {
     let temporary = null;
     try {
+      const lease = dataLockContext(STATE_FILE);
+      const expected = observations.has(lease) ? observations.get(lease) : observed;
+      if (expected !== undefined && expected !== diskRevision()) throw new Error("配置已被其他进程修改，本次未保存。请重新读取后核对草稿。");
       const source = stateFilePath();
       if (existsSync(source)) {
         const saved = JSON.parse(readFileSync(source, "utf8"));
@@ -353,6 +372,8 @@ export function createStateStore({ stateFile: STATE_FILE, legacyStateFile: LEGAC
       temporary = `${stateWritePath()}.${process.pid}.${Date.now()}.tmp`;
       writeFileSync(temporary, JSON.stringify(merged, null, 2), "utf8");
       renameSync(temporary, stateWritePath());
+      observed = diskRevision();
+      observe(observed);
       return { ok: true };
     } catch (error) {
       try {

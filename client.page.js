@@ -201,7 +201,7 @@ window.__ModuleLoader__.load({
               if (!beforeTransfer(run)) return run();
             },
           }) : props.capabilities),
-          apply ? h(Modal, { key: "apply", open: true, title: "保存并应用", onClose: closeApply }, [
+          apply ? h(Modal, { key: "apply", open: true, title: "保存并应用", closeLabel: "关闭", onClose: closeApply }, [
             h("p", { key: "hint", style: HINT }, "选择使用范围。保存完成后应用到所选范围。"),
             h("div", { key: "scope", style: ROW }, [
               button("全局", function () { setApply(Object.assign({}, apply, { scope: "global", error: null })); }, { key: "global", disabled: apply.busy, "aria-pressed": apply.scope === "global", variant: apply.scope === "global" ? "outline" : "ghost" }),
@@ -218,7 +218,7 @@ window.__ModuleLoader__.load({
               button("取消", closeApply, { key: "cancel", disabled: apply.busy }),
             ]),
           ]) : null,
-          pending ? h(Modal, { key: "unsaved", open: true, title: "处理未保存的预设修改", onClose: function () { if (!modalBusy) setPending(null); } }, [
+          pending ? h(Modal, { key: "unsaved", open: true, title: "处理未保存的预设修改", closeLabel: "关闭", onClose: function () { if (!modalBusy) setPending(null); } }, [
             h("p", { key: "text", style: HINT }, "切换或重新读取编辑对象前，选择保存或放弃这份预设草稿。独立的正文编辑会保留。"),
             !current || m.presetName === "__new_preset__" ? h(Input, { key: "name", value: m.renameDraft, "aria-label": "待保存预设名称", placeholder: "预设名称", onChange: function (e) { m.setRenameDraft(e.target.value); } }) : null,
             m.err ? h("p", { key: "error", role: "alert", className: "dpe-page-error" }, m.err) : null,

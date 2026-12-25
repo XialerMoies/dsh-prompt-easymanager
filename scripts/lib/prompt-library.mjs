@@ -27,7 +27,8 @@
 
 import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { join, resolve, relative, isAbsolute } from "node:path";
+import { join, resolve, relative, isAbsolute, dirname } from "node:path";
+import { withDataLockSync } from "./data-lock.mjs";
 
 export const MODES = ["none", "append"];
 export const DEFAULT_ORDER = 100;
@@ -301,7 +302,7 @@ function safeJoin(baseDir, relPath, what) {
  * @param {string} options.catalogPath
  * @param {string} options.baseDir    prompts/ 的绝对路径
  */
-export function createPromptStore({ catalogPath, baseDir, io = {} }) {
+export function createPromptStore({ catalogPath, baseDir, io = {}, lockFile = join(dirname(baseDir), "dsh-prompt-easymanager-state.json") }) {
   const fs = { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, mkdirSync, ...io };
 
   // Backups precede all mutations; retain their paths if restoring a file fails.
@@ -356,7 +357,7 @@ export function createPromptStore({ catalogPath, baseDir, io = {} }) {
     } finally { try { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); } catch {} }
   }
 
-  return {
+  const methods = {
     raw: () => readRawCatalog().entries,
 
     /**
@@ -442,6 +443,10 @@ export function createPromptStore({ catalogPath, baseDir, io = {} }) {
         return { ok: true, id, fileRemoved };
       });
     },
+  };
+  return { ...methods,
+    save: (...args) => withDataLockSync(lockFile, () => methods.save(...args)),
+    remove: (...args) => withDataLockSync(lockFile, () => methods.remove(...args)),
   };
 }
 

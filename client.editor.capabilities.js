@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
       var Input = api.ui.Input;
       var h = react.createElement;
       var routes = api.routes || {};
-      var retained = null;
+      var retained = api.drafts && api.drafts.read("capabilities");
+      if (retained && (!retained.draft || typeof retained.draft !== "object" || Array.isArray(retained.draft) || (retained.revision !== null && typeof retained.revision !== "string") || (retained.sessionId != null && typeof retained.sessionId !== "string"))) retained = null;
       var unloadHandler = null;
 
       function installStyles() {
@@ -173,7 +174,7 @@ window.__ModuleLoader__.load({
             var state = (props.data.profileState || []).find(function (item) { return item.id === profile.id; });
             return h("div", { key: profile.id, className: "dpe-runtime-profile" }, [
               h("div", { key: "title", className: "dpe-runtime-profile-title" }, [h("span", { key: "name" }, profile.name), state && state.configured ? h(Tag, { key: "active", tone: state.active ? "success" : "warning" }, state.active && profile.id === "native" ? "入口已关闭" : stateLabels[state.status] || "已保存") : null]),
-              h("div", { key: "desc", className: "dpe-runtime-note dpe-runtime-profile-description" }, ({ native: "关闭行为增强和强模式。", work: "续跑与工具审批处理。", full: "工作增强及宿主补丁入口。" })[profile.id] || profile.description),
+              h("div", { key: "desc", className: "dpe-runtime-note dpe-runtime-profile-description" }, profile.description),
               h("div", { key: "actions", className: "dpe-runtime-profile-actions" }, h(ActionButton, { variant: "outline", size: "sm", disabled: props.busy || hasDraft, onClick: function () { props.setProfilePreview({ id: profile.id, revision: props.data.settingsRevision }); } }, "预览方案")),
             ]);
           })),
@@ -256,6 +257,12 @@ window.__ModuleLoader__.load({
         var draftRevision = react.useRef(retained ? retained.revision : null);
         var latest = react.useRef(null);
         latest.current = { data: data, draft: draft, sessionId: sessionId, err: err, busy: busy, revision: draftRevision.current };
+        react.useEffect(function () {
+          if (api.drafts) {
+            var warning = api.drafts.write("capabilities", Object.keys(draft).length ? { draft: draft, revision: draftRevision.current, sessionId: sessionId } : null);
+            if (warning) setErr(warning);
+          }
+        }, [draft, sessionId]);
         function url() { return routes.capabilities + (sessionId.trim() ? "?session=" + encodeURIComponent(sessionId.trim()) : ""); }
         function load() {
           if (lock.current) return Promise.resolve(null);
@@ -332,6 +339,18 @@ window.__ModuleLoader__.load({
           cancel: function () { setDraft({}); draftRevision.current = null; setErr(null); setMessage(""); } };
         return h("div", { key: "capabilities", className: "dpe-runtime" }, [
           data ? renderProfiles(controlsProps) : null,
+          data && data.capabilities.inventory ? h("details", { key: "inventory", className: "dpe-page-block dpe-runtime-details" }, [
+            h("summary", { key: "title" }, "当前宿主能力清单 · " + (data.capabilities.inventory.hostVersion || "版本未知")),
+            h("div", { key: "items" }, data.capabilities.inventory.items.map(function (item) {
+              var labels = { supported: "已支持", "legacy-only": "仅旧版支持", unknown: "待确认" };
+              return h("div", { key: item.id, className: "dpe-runtime-diagnostic", style: { display: "block", padding: "10px 0" } }, [
+                h("div", { key: "name" }, item.name + " · " + labels[item.support] + (item.verification === "unverified" ? " · 未验证" : " · 有单项记录") + (item.conflicts.length ? " · 存在冲突或修改待核对" : "")),
+                h("div", { key: "boundary", className: "dpe-runtime-note" }, item.boundary),
+                h("div", { key: "evidence", className: "dpe-runtime-note" }, item.evidence),
+                item.conflicts.map(function (reason, index) { return h("div", { key: index, className: "dpe-runtime-note" }, reason); }),
+              ]);
+            })),
+          ]) : null,
           !data || !(data.capabilities.profiles || []).length ? h("div", { key: "refresh", className: "dpe-runtime-heading" }, [h("h3", { key: "title" }, "运行设置"), h(Button, { key: "refresh", variant: "outline", size: "sm", disabled: busy, onClick: load }, busy ? "读取中…" : "刷新状态")]) : null,
           err ? h("div", { key: "error", className: "dpe-runtime-alert dpe-runtime-feedback", role: "alert" }, "操作失败：" + err) : null,
           message ? h("div", { key: "message", className: "dpe-runtime-note dpe-runtime-feedback", role: "status" }, message) : null,
