@@ -202,9 +202,102 @@ try {
     throw new Error("状态预设缺少服务端 signature/isNative");
   }
 
+  // 两个新建会话入口必须同时存在；它们最终都进入同一个会话预设选择器。
+  // 这里先核对入口，不点击创建，避免回归脚本在真实用户工作区留下空白会话。
+  async function newSessionEntrypoints() {
+    const read = () => cdp.eval(`(() => {
+      const buttons = [...document.querySelectorAll("button")];
+      const rows = [...document.querySelectorAll('[role="row"], [role="treeitem"]')];
+      return {
+        top: buttons.filter((x) => x.innerText.trim() === "新建会话" || x.getAttribute("aria-label") === "新建会话").length,
+        workspace: [...buttons, ...rows]
+          .filter((x) => /(?:中)?新(?:建)?会话$/.test(x.innerText.trim()))
+          .map((x) => x.innerText.trim()),
+      };
+    })()`);
+    let found = await read();
+    if (!found.workspace.length) {
+      // 侧栏可能处于收起状态；打开后展开第一个可见工作区，再读取行内入口。
+      await cdp.eval(`(() => { const b = document.querySelector('[aria-label="打开侧边栏"]'); if (b) b.click(); return !!b; })()`);
+      await sleep(250);
+      await cdp.eval(`(() => {
+        const rows = [...document.querySelectorAll('[role="treeitem"], [role="row"]')];
+        // 不绑定某个用户的工作区名称；优先选择已经暴露行内新建入口的行，
+        // 否则退回第一个可见工作区，让宿主自己展开对应的行内操作。
+        const row = rows.find((x) => /新(?:建)?会话/.test(x.innerText || ""))
+          || rows.find((x) => (x.innerText || "").trim() && x.offsetParent !== null);
+        if (row) row.click();
+        return !!row;
+      })()`);
+      await sleep(250);
+      found = await read();
+    }
+    if (found.top < 1) throw new Error("真实页面缺少顶部“新建会话”入口");
+    if (!found.workspace.length) throw new Error("真实页面缺少工作区行内“新建会话”入口");
+    return found;
+  }
+
+  const entrypoints = await newSessionEntrypoints();
+
+  // 当前会话选择器的行为回归：全局开启时可跟随全局；可单独切回原生；
+  // 全局关闭后不应继续展示“跟随全局”，避免用户误以为仍会注入。
+  const originalGlobal = state.global;
+  const nonNative = presets.find((p) => !p.isNative);
+  const pickerRegression = { followWhenEnabled: null, nativeOverride: null, followHiddenWhenDisabled: null };
+  if (nonNative) {
+    try {
+      const openPicker = async () => {
+        const clicked = await cdp.eval(`(() => {
+          const b = document.querySelector('button[title="这个会话用哪套提示词组合"]');
+          if (b) b.click();
+          return !!b;
+        })()`);
+        if (!clicked) return null;
+        await sleep(250);
+        return cdp.eval(`({ text: document.body?.innerText || "", buttons: [...document.querySelectorAll("button")].map((x) => x.innerText.trim()).filter(Boolean) })`);
+      };
+      await pageApi("/api/prompt-easymanager/global", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: { enabled: true, presetId: nonNative.id },
+      });
+      await cdp.eval("location.reload()");
+      await sleep(900);
+      const enabledMenu = await openPicker();
+      pickerRegression.followWhenEnabled = !!enabledMenu?.text.includes("跟随全局");
+      if (!pickerRegression.followWhenEnabled) throw new Error("全局启用后会话选择器没有显示“跟随全局”");
+      const clickedNative = await cdp.eval(`(() => {
+        const b = [...document.querySelectorAll("button")]
+          .find((x) => x.innerText.trim() === "系统提示词");
+        if (b) b.click();
+        return !!b;
+      })()`);
+      if (!clickedNative) throw new Error("全局启用后的会话选择器缺少“系统提示词”选项");
+      await sleep(250);
+      const overridden = await openPicker();
+      pickerRegression.nativeOverride = !!overridden?.text.includes("系统提示词") && !overridden?.text.includes("✓ 跟随全局");
+      if (!pickerRegression.nativeOverride) throw new Error("会话不能单独切回原生提示词");
+      await cdp.eval(`(() => {
+        const b = [...document.querySelectorAll("button")]
+          .find((x) => x.innerText.trim() === "关闭");
+        if (b) b.click();
+        return !!b;
+      })()`);
+      await pageApi("/api/prompt-easymanager/global", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: { enabled: false, presetId: null },
+      });
+      await cdp.eval("location.reload()");
+      await sleep(900);
+      const disabledMenu = await openPicker();
+      pickerRegression.followHiddenWhenDisabled = !disabledMenu?.text.includes("跟随全局");
+      if (!pickerRegression.followHiddenWhenDisabled) throw new Error("全局关闭后仍显示“跟随全局”选项");
+    } finally {
+      await pageApi("/api/prompt-easymanager/global", { method: "POST", headers: { "content-type": "application/json" }, body: originalGlobal }).catch(() => {});
+    }
+  }
+
   // 真实浏览器回归：改写和原生段落必须是两个独立的 tag。
   // 这组动作只操作临时预设，finally 会恢复原来的全局状态并删除它们。
-  const originalGlobal = state.global;
   const sections = await pageApi("/api/prompt-easymanager/sections");
   const nativeName = sections.availableNative?.[0];
   const nativeRow = [...(sections.untouched || []), ...(sections.applied || []), ...(sections.pending || [])].find((x) => x.name === nativeName);
@@ -301,6 +394,8 @@ try {
     savedInjection: true,
     nativeExclusionIsolated: true,
     heroLabelMatchesMenu: heroBefore ? heroMenu?.selected?.replace(/^✓\s*/, "") === heroBefore : null,
+    entrypoints,
+    pickerRegression,
   };
   writeFileSync(process.env.BROWSER_SNAPSHOT || "browser-regression-snapshot.json", JSON.stringify(snapshot, null, 2));
 
