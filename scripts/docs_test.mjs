@@ -815,21 +815,19 @@ const readme = readFileSync(at("README.md"), "utf8");
   //
   //    ⚠️ 找不到安装目录就跳过（CI 上可能没有）—— 但**不能静默跳过**，
   //       要打印出来让人知道这条没验。
-  const nm = join(
-    process.env.USERPROFILE ?? process.env.HOME ?? "",
-    ".dsh",
-    "profiles",
-    "node_modules",
-    "@deepseek-ai",
-    "dsh",
-    "package.json",
-  );
-  if (!existsSync(nm)) {
+  const dshHome = process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? process.env.HOME ?? "", ".dsh");
+  const profile = process.env.DSH_PROFILE ?? "web";
+  const candidates = [
+    join(dshHome, "profiles", profile, "node_modules", "@deepseek-ai", "dsh", "package.json"),
+    join(dshHome, "profiles", "node_modules", "@deepseek-ai", "dsh", "package.json"),
+  ];
+  const nm = candidates.find((file) => existsSync(file));
+  if (!nm) {
     console.log("    ○ 跳过：本机找不到 dsh 安装目录，没法核对真实运行证据");
   } else {
     const installed = JSON.parse(readFileSync(nm, "utf8")).version;
     const tested = Object.entries(pkg.dsh.compatibility.evidence ?? {})
-      .filter(([, evidence]) => evidence?.level === "tested")
+      .filter(([, evidence]) => String(evidence?.level ?? "").startsWith("tested"))
       .map(([k]) => k);
     ok(
       tested.includes(installed),

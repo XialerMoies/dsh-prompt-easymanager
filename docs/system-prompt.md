@@ -70,7 +70,7 @@ dsh 按 `order` 升序排 section（`dsh-system-prompt/lib/index.js` 的
  -1000  harness:identity
      0  deployment:persona-prefix
     20  （空位）  ← 本插件「身份」类的建议位置
-   100  （空位）  ← 本插件「其他」类的建议位置
+   200  （空位）  ← 本插件「其他」类的建议位置（避开 DSH 0.4.0-rc.1 的进度更新段 100）
    500  plan:policy
    600  team:policy
    800  tools:ptc-only
@@ -177,7 +177,7 @@ return {
 | `name` | | 显示名，缺省用 `id` |
 | `description` | | 说明文字 |
 | `category` | | 分类，缺省 `other`。**自由字符串** —— 内置五类只是建议 |
-| `order` | | section 排序，缺省 100。**多条并存时靠它决定插在哪** |
+| `order` | | section 排序，缺省 100。**多条并存时靠它决定插在哪**；内置「其他」类建议值为 200 |
 | `file` | ▵ | 正文文件（相对 `prompts/`） |
 | `inline` | ▵ | 正文直接写。`file` 与 `inline` 二选一 |
 
@@ -203,8 +203,8 @@ return {
 | `identity` | 身份 | **20** | dsh 自带 persona（order 0）的正后方 |
 | `domain` | 领域 | **950** | 策略段（300/400）之后、技能段之前 |
 | `tool` | 工具 | **3200** | 所有工具说明（到 2900）之后 |
-| `output` | 输出 | **9500** | 交付物段落（9000）之后、`structured-output`（9900）之前 |
-| `other` | 其他 | **100** | 通用位置 |
+| `output` | 输出 | **9500** | 交付物段落（9000）之后；有 `structured-output` 的宿主中位于它之前 |
+| `other` | 其他 | **200** | persona 之后、计划策略之前的通用位置 |
 
 这些数字是**对着真实的 `SECTION_ORDERS` 挑的空档**（v0.3.7 修过一次，原本
 领域 500 / 工具 3000 都跟官方撞了）。
