@@ -63,7 +63,7 @@ export const DEFAULT_ORDER = 100;
  *    5000  tools:sdk
  *    9000  ui:deliverable-file-references
  *    9500  ← 输出       交付物相关段落之间
- *    9900  structured-output
+ *    9900  structured-output（部分旧版宿主提供；0.4.0-rc.1 已移除）
  *   10000  harness:source
  *   10100  web:surface
  *   10200  deployment:persona-suffix
@@ -99,7 +99,7 @@ export const CATEGORIES = [
   {
     id: "other",
     name: "其他",
-    order: 100,
+    order: 200,
     hint: "不属于以上几类。用通用位置。",
   },
 ];

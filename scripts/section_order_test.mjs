@@ -44,10 +44,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // 抄自 dsh-system-prompt/lib/index.js。
 // 实时读取成功且与快照不符时会红 —— 那时候**先去看 dsh 到底改了什么**，
 // 再决定是更新快照还是调整建议 order。
-const SNAPSHOT_VERSION = "0.3.0-rc.2";
+const SNAPSHOT_VERSION = "0.4.0-rc.1";
 const SNAPSHOT = {
   HARNESS_IDENTITY: -1000,
   DEPLOYMENT_PERSONA_PREFIX: 0,
+  BEHAVIOR_PROGRESS_UPDATES: 100,
   PLAN_POLICY: 500,
   TEAM_POLICY: 600,
   PTC_ONLY: 800,
@@ -69,15 +70,12 @@ const SNAPSHOT = {
   TOOL_SESSION_QUERY: 2300,
   TOOL_GOAL: 2400,
   TOOL_SCHEDULE: 2500,
-  TOOL_WORKFLOW: 2600,
-  TOOL_RALPH: 2700,
   TOOL_SUBAGENT: 2800,
   TOOL_REPORT: 2900,
   TOOL_COMPUTER_USE: 3000,
   MCP_SERVERS: 3100,
   TOOLS_SDK: 5000,
   DELIVERABLE_FILE_REFERENCES: 9000,
-  STRUCTURED_OUTPUT: 9900,
   HARNESS_SOURCE: 10000,
   WEB_SURFACE: 10100,
   DEPLOYMENT_PERSONA_SUFFIX: 10200,
@@ -210,7 +208,7 @@ const nativeList = Object.entries(NATIVE).sort((a, b) => a[1] - b[1]);
     ["identity", "DEPLOYMENT_PERSONA_PREFIX", "PLAN_POLICY"],
     ["domain", "FILE_REFERENCE", "TOOL_BASH"],
     ["tool", "MCP_SERVERS", "TOOLS_SDK"],
-    ["output", "DELIVERABLE_FILE_REFERENCES", "STRUCTURED_OUTPUT"],
+    ["output", "DELIVERABLE_FILE_REFERENCES", NATIVE.STRUCTURED_OUTPUT === undefined ? "HARNESS_SOURCE" : "STRUCTURED_OUTPUT"],
     ["other", "DEPLOYMENT_PERSONA_PREFIX", "PLAN_POLICY"],
   ];
   for (const [id, lo, hi] of EXPECT) {

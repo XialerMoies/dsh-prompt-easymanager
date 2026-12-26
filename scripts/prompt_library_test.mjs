@@ -182,7 +182,7 @@ ok(estimateTokens("中".repeat(100)) === 100, "100 个中文 = 100 token");
   eq(suggestedOrder("domain"), 950, "领域的建议 order");
   eq(suggestedOrder("tool"), 3200, "工具的建议 order");
   eq(suggestedOrder("output"), 9500, "输出的建议 order");
-  eq(suggestedOrder("other"), 100, "其他用通用位置");
+  eq(suggestedOrder("other"), 200, "其他用通用位置");
   eq(suggestedOrder("我自己起的分类"), null, "自定义分类没有建议 order");
 
   // 读取：有 category 就用，没有就落到 other（老目录不用改）
