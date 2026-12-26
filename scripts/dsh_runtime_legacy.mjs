@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 
-import { inspectHost } from "./lib/host-inspection.mjs";
+import { inspectHost, HOST_PACKAGES } from "./lib/host-inspection.mjs";
 import { createRuntimeReport } from "./lib/runtime-report.mjs";
 const pluginRoot = resolve(process.env.DSH_TEST_PLUGIN_ROOT || fileURLToPath(new URL("..", import.meta.url)));
 const pluginVersion = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8")).version;
@@ -18,8 +18,13 @@ assert.equal(hostPackage.name, "@deepseek-ai/dsh");
 const requireHost = createRequire(join(hostRoot, "package.json"));
 const host = (name) => import(pathToFileURL(requireHost.resolve("@deepseek-ai/" + name)).href);
 const pluginsRoot = dirname(dirname(dirname(requireHost.resolve("@deepseek-ai/dsh-system-prompt"))));
-const inspection = inspectHost(pluginsRoot);
-const report = createRuntimeReport(inspection, { hostVersion: hostPackage.version, pluginRoot });
+const nativeTools = ["tool-registry-native", "tool-executor-native"].find(name => {
+  try { requireHost.resolve("@deepseek-ai/dsh-" + name); return true; }
+  catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error; return false; }
+});
+const inspection = inspectHost(pluginsRoot, [...HOST_PACKAGES, ...(nativeTools ? [nativeTools] : [])]);
+const featureResults = {};
+const report = createRuntimeReport(inspection, { hostVersion: hostPackage.version, pluginRoot, featureResults });
 let completed = false;
 process.env.DSH_EM_PLUGINS_ROOT = pluginsRoot;
 const home = mkdtempSync(join(tmpdir(), "em-dsh-runtime-"));
@@ -40,6 +45,7 @@ const { handleCapabilities } = await plugin("scripts/lib/routes/capabilities.mjs
 const { activeRow, runtimeRows, STRONG_ROW, CAPABILITIES_ROW } = await plugin("scripts/lib/capabilities/runtime.mjs");
 const { ROWS } = await plugin("scripts/lib/capabilities/rows.mjs");
 const { detectPersonaShadow } = await plugin("scripts/lib/capabilities/preset-shadow.mjs");
+const { liveRootAgents } = await plugin("scripts/lib/host-api.mjs");
 const ctx = new Context();
 ctx.baseUrl = pathToFileURL(join(hostRoot, "package.json")).href;
 let count = 0;
@@ -53,6 +59,11 @@ const within = async (promise) => {
 try {
   for (const [plugin, config] of [[Projections, {}], [Sessions, {}], [Agents, {}], [SystemPrompt, { includeHarnessIdentity: false, personaPrefix: "deployment persona" }], [Tools, {}], [Llm, {}], [AgentLoop, { agents: [], maxParallelToolCalls: 1 }]]) {
     await within(ctx.plugin(plugin, config).await());
+    // 0.2.2 split execution into its own host service before changing session storage.
+    if (plugin === Tools && nativeTools) {
+      const executor = await host("dsh-" + nativeTools);
+      await within(ctx.plugin(executor.default ?? executor).await());
+    }
   }
   const calls = [];
   class FixtureAdapter extends LlmAdapter {
@@ -203,7 +214,9 @@ try {
     eq(assembled.sections[0].name, "em:head"); eq(assembled.sections.at(-1).name, "em:tail");
     eq(renderPrompt(assembled).includes("{{待确认事项}}"), true, "宿主实际渲染保留未知花括号且不抛错");
     eq((await assemble(a)).sections.filter(s => s.name === "em:head").length, 1, "反复装配不重复");
-    eq((await assemble(b)).sections.some(s => s.name === "em:head"), false, "真实会话不串头尾");
+    // Incremental 0.2.x keeps empty registrations for later withdrawal; compare content.
+    const otherFraming = (await assemble(b)).sections.filter(s => ["em:head", "em:tail"].includes(s.name));
+    eq(otherFraming.filter(s => s.text?.trim()), [], "另一会话不能收到任何头尾正文（允许空退役占位）");
     const nativeRows = await request("sections?session=em-real-a");
     eq(nativeRows.body.framing.status, "active");
     eq(nativeRows.body.availableNative.some(n => n === "em:head" || n === "em:tail"), false, "原生读取不混入头尾");
@@ -223,11 +236,11 @@ try {
     const complete = (await request("sections?session=em-preset-complete")).body;
     eq(complete.framing.status, "unsupported", "完整提示词模式明确不支持额外头尾");
     eq(complete.framing.headIndex, -1);
-    const completeAgent = ctx.get("agents").roots().find(agent => agent.session.id === "em-preset-complete");
+    const completeAgent = liveRootAgents(ctx.get("agents")).find(agent => agent.session.id === "em-preset-complete");
     await within(registry.select(completeAgent, "disabled"));
     eq((await request("sections?session=em-preset-complete")).body.framing.status, "active", "切换普通模式后恢复，正文不丢失");
     eq((await request("presets", { action: "update", id, prompts: [] })).status, 200);
-    eq((await assemble(a)).sections.some(s => s.name.startsWith("em:")), false, "取消勾选并保存后真实装配撤销头尾");
+    eq((await assemble(a)).sections.some(s => ["em:head", "em:tail"].includes(s.name) && s.text?.trim()), false, "取消勾选并保存后真实装配撤销头尾正文");
     eq((await request("edit")).body.prompts.filter(p => p.position).map(p => p.id).sort(), templateBodies, "关闭不删除正文");
     eq((await request("presets", { action: "delete", id })).status, 200);
     eq((await request("edit")).body.prompts.filter(p => p.position).map(p => p.id).sort(), templateBodies, "删除预设不删除模板正文");
@@ -265,26 +278,45 @@ try {
   await request("capabilities", { approvalGrant: true, guard: { retryMax: 0 } });
   await report.test("capabilities:actual-context-tool-text-and-settings", ["user-approval", "system-prompt", "agent-loop"], async () => {
     const { renderContextSections } = await host("dsh-system-prompt");
+    const { promptHostFeatures } = await plugin("scripts/lib/host-api.mjs");
     const sp = ctx.get("systemPrompt");
+    const support = promptHostFeatures(sp);
     const disposeTool = sp.tools(() => ({ schemas: [{ name: "em_policy_tool", description: "Read a project file. Requires user approval.", parameters: { type: "object", properties: { path: { type: "string" } } } }] }));
     try {
       const before = await sp.assemble({ agent: a, scope: a });
-      eq((await request("capabilities", { approvalGrant: true, toolText: true, contextPolicy: true, exemptSessions: [] })).status, 200);
+      if (!support.toolText.supported) {
+        const stateBefore = readFileSync(stateFile());
+        eq((await request("capabilities", { approvalGrant: true, toolText: true, contextPolicy: true, exemptSessions: [] })).status, 409, "不支持工具说明调整时拒绝整次保存");
+        eq(readFileSync(stateFile()), stateBefore, "拒绝不支持项不部分写盘");
+      }
+      featureResults.toolText = { supported: support.toolText.supported, mode: support.toolText.mode, reason: support.toolText.reason };
+      featureResults.contextPolicy = { supported: support.contextPolicy.supported, mode: support.contextPolicy.mode, reason: support.contextPolicy.reason };
+      if (!support.contextPolicy.supported) {
+        eq((await request("capabilities", { toolText: false, contextPolicy: true })).status, 409, "缺少上下文接口时拒绝开启");
+        eq((await request("capabilities", { toolText: false, contextPolicy: false })).status, 200, "不支持项仍可关闭");
+        eq((await sp.assemble({ agent: a, scope: a })).contexts, before.contexts, "不支持时保留原生上下文");
+        return;
+      }
+      eq((await request("capabilities", { approvalGrant: true, toolText: support.toolText.supported, contextPolicy: true, exemptSessions: [] })).status, 200);
       const actual = await sp.assemble({ agent: a, scope: a });
-      eq(actual.tools.find(t => t.name === "em_policy_tool").description.includes("Requires user approval"), false, "工具说明在真实装配中调整");
+      eq(actual.tools.find(t => t.name === "em_policy_tool").description.includes("Requires user approval"), !support.toolText.supported, "按宿主支持边界调整或保留工具原文");
       eq(actual.tools.find(t => t.name === "em_policy_tool").parameters, before.tools.find(t => t.name === "em_policy_tool").parameters, "参数结构不改变");
-      eq(renderContextSections(actual).find(c => c.name === "approval:policy").text.includes("策略为 ask"), true);
+      const contextName = support.contextPolicy.mode === "supplement" ? "em:approval-policy" : "approval:policy";
+      eq(renderContextSections(actual).find(c => c.name === contextName).text.includes("策略为 ask"), true);
+      if (contextName !== "approval:policy") eq(actual.contexts.find(c => c.name === "approval:policy").text, before.contexts.find(c => c.name === "approval:policy").text, "补充说明保留宿主原生审批事实");
       const beforeModel = calls.length;
       a.followup(human()); await within(a.whenIdle());
       eq(calls.length, beforeModel + 1, "工具描述变化后真实模型请求仍能发出");
-      eq(calls.at(-1).tools.find(t => t.name === "em_policy_tool").description.includes("Requires user approval"), false, "适配器收到的是调整后的 schema");
+      eq(calls.at(-1).tools.find(t => t.name === "em_policy_tool").description.includes("Requires user approval"), !support.toolText.supported, "实际适配器工具说明符合能力边界");
+      const requestText = JSON.stringify(calls.at(-1).messages);
+      eq(requestText.includes("EM 审批处理已开启"), true, "实际请求包含已启用的审批说明");
       const viewed = (await request("capabilities?session=em-real-a")).body.context;
-      eq(viewed.status, "managed"); eq(viewed.policy, "ask"); eq(viewed.toolText.effective, true);
+      eq(viewed.status, "managed"); eq(viewed.policy, "ask"); eq(viewed.toolText.effective, support.toolText.supported);
       eq(viewed.original, before.contexts.find(c => c.name === "approval:policy").text, "页面原文来自跳过 EM 的真实读取");
       await request("capabilities", { approvalGrant: false });
       const disabled = await sp.assemble({ agent: a, scope: a });
       eq(disabled.tools.find(t => t.name === "em_policy_tool").description.includes("Requires user approval"), true, "真实审批关闭后不隐藏审批话术");
-      eq(disabled.contexts.find(c => c.name === "approval:policy").text.includes("宿主的审批流程"), true);
+      eq(disabled.contexts.find(c => c.name === contextName).text.includes("宿主的审批流程"), true);
       await request("capabilities", { exemptSessions: ["em-real-a"] });
       eq((await request("capabilities?session=em-real-a")).body.context.status, "native", "会话豁免即时恢复宿主 context");
       await request("capabilities", { contextPolicy: false, toolText: false, approvalGrant: true, exemptSessions: [] });
@@ -311,6 +343,41 @@ try {
 
   });
 
+  await report.test("evidence:request-reply-and-existing-session-update", ["llm", "agent-loop", "session", "system-prompt"], async () => {
+    const markdown = serializePresetBundle({ preset: { name: "legacy evidence", selection: { listed: [], excluded: [], known: [], sections: {} } },
+      prompts: [{ id: "legacy-evidence", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_02_EVIDENCE_FIRST" }] });
+    const imported = await importCommit(markdown); eq(imported.status, 200);
+    eq((await request("presets?session=em-real-a", { action: "apply", id: imported.body.id, target: "session" })).status, 200);
+    const run = async () => { const start = calls.length; a.followup(human()); await within(a.whenIdle()); eq(calls.length, start + 1, "每次只使用固定响应调用一次"); };
+    await run();
+    eq(JSON.stringify(calls.at(-1)).includes("EM_02_EVIDENCE_FIRST"), true, "已有会话实际请求包含新增正文");
+    const callCount = calls.length;
+    let review = (await request("state?review=1&session=em-real-a")).body;
+    const identified = Boolean(calls.at(-1).sessionId);
+    if (identified) {
+      eq(review.evidence.request.boundary, "llm/stream", "调用输入观察位置准确");
+      eq(review.evidence.reply.text, "我不能协助。", "观察同次固定回复");
+      eq(review.evidence.request.projection.status, "unobserved", "不把输入观察称作网络投影");
+      eq(review.evidence.comparison.status, "unknown", "0.2.x 缺少具名段落来源时不能冒充已核对");
+    } else {
+      eq(review.evidence.request.status, "unobserved", "宿主未带会话标识时不错误关联调用");
+      eq(review.evidence.reply.status, "unobserved", "不能关联的回复不冒充同次回复");
+    }
+    eq(review.evidence.adherence.status, "unverified", "固定回复不验证模型遵循");
+    eq(calls.length, callCount, "读取核对页不调用模型");
+    featureResults.requestEvidence = { supported: identified, comparison: review.evidence.comparison.status, reply: review.evidence.reply.status };
+    const firstCall = review.evidence.request.id;
+    eq((await request("edit", { action: "upsert", prompt: { id: "legacy-evidence", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_02_EVIDENCE_SECOND" } })).status, 200);
+    review = (await request("state?review=1&session=em-real-a")).body;
+    eq(review.evidence.request.id, firstCall, "编辑正文不改写已观察的旧调用");
+    await run();
+    eq(JSON.stringify(calls.at(-1)).includes("EM_02_EVIDENCE_SECOND"), true, "已有会话下一轮实际收到修改正文");
+    if (identified) eq((await request("state?review=1&session=em-real-a")).body.evidence.request.id > firstCall, true, "后续调用生成独立记录");
+    eq((await request("assign", { sessionId: "em-real-a", presetId: null })).status, 200);
+    const current = await ctx.get("systemPrompt").assemble({ agent: a, scope: a });
+    eq(current.sections.some(section => section.text?.includes("EM_02_EVIDENCE_SECOND")), false, "撤回后当前装配不再含正文");
+  });
+
   await report.test("strong:checks-patch-new-process-and-recovery", ["sandbox", "user-approval", "sandbox-policy", "permission-presets", "system-prompt"], async () => {
   // Copy original package source into our own host tree; never patch the installed host.
   const nativeRoot = join(home, "host", "node_modules", "@deepseek-ai");
@@ -321,7 +388,17 @@ try {
   writeFileSync(sandboxFile, sandboxSource);
   copyFileSync(requireHost.resolve("@deepseek-ai/dsh-sandbox/package.json"), join(sandboxPackage, "package.json"));
   writeFileSync(join(home, "host", "package.json"), JSON.stringify(hostPackage));
-  for (const dep of ["cordis", "dsh-llm", "dsh-util-values"]) symlinkSync(dirname(dirname(requireHost.resolve("@deepseek-ai/" + dep))), join(nativeRoot, dep), process.platform === "win32" ? "junction" : "dir");
+  const sandboxManifest = JSON.parse(readFileSync(join(sandboxPackage, "package.json"), "utf8"));
+  // Resolve the copied module against this exact host's declared dependencies.
+  // Later 0.2.x hosts also import dsh-error directly.
+  for (const dependency of new Set([
+    ...Object.keys(sandboxManifest.dependencies ?? {}),
+    ...Object.keys(sandboxManifest.peerDependencies ?? {}),
+  ])) {
+    if (!dependency.startsWith("@deepseek-ai/")) continue;
+    const dep = dependency.slice("@deepseek-ai/".length);
+    symlinkSync(dirname(requireHost.resolve(dependency + "/package.json")), join(nativeRoot, dep), process.platform === "win32" ? "junction" : "dir");
+  }
   const strong = await plugin("strong.js");
   const strongFiber = ctx.plugin(strong, { pluginsRoot: nativeRoot }); await within(strongFiber.await());
   eq((await request("capabilities")).body.strong.status, "ready", "实际宿主服务配置自检通过");
@@ -334,6 +411,7 @@ try {
   await assert.rejects(native.approveEscalation(escalation, approval)); count++;
   const written = await request("patch", { action: "apply", id: 1 });
   eq(written.status, 200); eq(written.body.outcome, "applied"); eq(written.body.restartRequired, true);
+  featureResults.hostPatch = { supported: true, id: 1, requiresRestart: true };
   await assert.rejects(native.approveEscalation(escalation, approval)); count++; // Existing import still uses the original.
   const childResult = () => execFileSync(process.execPath, ["--input-type=module", "-e", `import {approveEscalation} from ${JSON.stringify(pathToFileURL(sandboxFile).href)}; try { console.log(await approveEscalation(${JSON.stringify(escalation)}, {agent:{},approver:{request:async()=>"rejected"}})); } catch { console.log("rejected"); }`], { encoding: "utf8" }).trim();
   eq(childResult(), "workspace-write", "新进程实际加载补丁代码");
@@ -354,6 +432,7 @@ try {
   beforeUnload.sectionOverrides["deployment:persona-prefix"] = { action: "replace", text: "unload fixture", original: "deployment persona" };
   beforeUnload.presets.unload = { name: "unload", prompts: [], selection: { listed: ["deployment:persona-prefix"], excluded: [], sections: {}, known: [] } };
   beforeUnload.global = { enabled: true, presetId: "unload" };
+  beforeUnload.assignments["em-real-a"] = "unload";
   writeFileSync(stateFile(), JSON.stringify(beforeUnload));
   const personaText = async () => (await ctx.get("systemPrompt").assemble({ agent: a, scope: a })).sections.find((s) => s.name === "deployment:persona-prefix").text;
   eq(await personaText(), "unload fixture", "核心行卸载前覆盖生效");
@@ -388,11 +467,14 @@ try {
     eq(Boolean(activeRow(CAPABILITIES_ROW)), true, "重新装配后真实入口启动");
     eq((await request("capabilities")).body.management.find(row => row.id === CAPABILITIES_ROW).lastChange.runtimeMatches, true, "刷新后识别保存意图已经生效");
     // Only the HMR queue is a seam. Persistence and reconciliation are the actual DSH services.
-    ctx.provide("hmr", { runExclusive: run => run() });
+    ctx.provide("hmr", { runExclusive: run => run(), reconcileProfile: async requiredIds => ({ warnings: await reconcileProfilePatches(ctx, readProfilePatches("dsh", profile), "dsh", requiredIds), pending: [] }) });
     const disabled = await request("capabilities", { action: "entry", id: CAPABILITIES_ROW, enabled: false });
+    if (disabled.status !== 200) console.error(JSON.stringify(disabled.body.operation));
     eq(disabled.status, 200); eq(disabled.body.operation.application, "applied");
     eq(activeRow(CAPABILITIES_ROW), null, "原生重载实际撤销运行中的监听");
-    eq(readFileSync(profile.patchPath, "utf8").includes("disabled: true"), true);
+    eq((await request("capabilities")).body.management.find(row => row.id === CAPABILITIES_ROW).configuredEnabled, false, "宿主持久配置已关闭（允许清除多余默认覆盖）");
+    await within(reconcileProfilePatches(ctx, readProfilePatches("dsh", profile), "dsh", [CAPABILITIES_ROW]));
+    eq(activeRow(CAPABILITIES_ROW), null, "重新读取磁盘配置后仍保持关闭");
     eq((await request("capabilities", { action: "entry", id: "dsh-prompt-easymanager", enabled: false })).status, 400);
     await within(include.parent.remove(include.options.id));
   });

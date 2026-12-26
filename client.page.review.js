@@ -21,8 +21,12 @@ window.__ModuleLoader__.load({
         return h("div", { key: "evidence", style: { marginTop: 16 } }, [
           h("h4", { key: "assembly" }, "1. 宿主装配"),
           h("p", { key: "candidate", style: api.style.STATUS_LINE }, evidence.assembly.note),
-          evidence.update ? h("p", { key: "update", style: api.style.STATUS_LINE }, evidence.update.detail + " " + (evidence.update.guidance || "")) : null,
+          evidence.update ? h("details", { key: "update", style: api.style.STATUS_LINE }, [
+            h("summary", { key: "label" }, "更新方式：" + evidence.update.label),
+            h("p", { key: "detail" }, evidence.update.detail + " " + (evidence.update.guidance || "")),
+          ]) : null,
           h("h4", { key: "request" }, "2. 实际调用输入"),
+          evidence.comparison ? h("p", { key: "comparison", role: "status", title: "仅核对具名段落正文；不含顺序、上下文、工具及网络报文。", style: api.style.STATUS_LINE }, evidence.comparison.note) : null,
           h("p", { key: "note", style: api.style.STATUS_LINE }, call.note),
           h("p", { key: "projection", style: api.style.STATUS_LINE }, call.projection ? call.projection.note : "适配器转换后的请求报文：未观测。"),
           call.updateBoundary && call.updateBoundary.reminderCount > 0 ? h("p", { key: "boundary", role: "status", style: api.style.STATUS_LINE },
@@ -34,7 +38,8 @@ window.__ModuleLoader__.load({
             h("pre", { key: "body", style: api.style.PRE }, message.text),
           ]); }),
           h("h4", { key: "reply" }, "3. 同次调用回复"),
-          h("p", { key: "reply-note", style: api.style.STATUS_LINE }, reply.status === "observed" ? "已观察到文字回复；不据此判断是否遵循提示词。" : "未观察到完整文字回复，或调用尚未完成。"),
+          h("p", { key: "reply-note", style: api.style.STATUS_LINE }, reply.status === "observed" ? "已观察到文字回复。" : "未观察到完整文字回复，或调用尚未完成。"),
+          h("p", { key: "adherence", style: api.style.STATUS_LINE }, "模型遵循：未验证。"),
           reply.text ? h("pre", { key: "reply-text", style: api.style.PRE }, reply.text + (reply.truncated ? "\n（显示已截断）" : "")) : null,
         ]);
       }
@@ -85,7 +90,7 @@ window.__ModuleLoader__.load({
           props.dirty ? h("p", { key: "draft", style: api.style.STATUS_LINE }, "预设有未保存修改。以下按已保存内容核对；修改后请保存，切换使用范围请点击「保存并应用」。") : null,
           data ? h("div", { key: "result", style: { marginTop: 16 } }, [
             h("div", { key: "status", role: "status" }, data.outdated ? "内容已变化，请重新核对" : labels[data.status] || "待核对"),
-            data.presetName ? h("p", { key: "preset" }, "实际使用：" + data.presetName + " · " + (data.source === "session" ? "会话指定" : data.source === "global" ? "跟随全局" : "原生")) : null,
+            data.presetName ? h("p", { key: "preset" }, "当前绑定：" + data.presetName + " · " + (data.source === "session" ? "会话指定" : data.source === "global" ? "跟随全局" : "原生")) : null,
             data.reason ? h("p", { key: "reason" }, data.reason) : null,
             !data.outdated ? (data.guidance || []).map(function (item, index) { return h("p", { key: "guidance:" + index, style: api.style.STATUS_LINE }, item.reason + " " + item.action); }) : null,
             !data.outdated && data.sessionId ? h("div", { key: "time", style: api.style.STATUS_LINE }, "核对时间：" + new Date(data.checkedAt).toLocaleString()) : null,

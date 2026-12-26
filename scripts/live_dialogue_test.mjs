@@ -1,5 +1,6 @@
 // Opt-in network acceptance. All plugin state is temporary; credentials stay in memory.
 import assert from "node:assert/strict";
+import { createFixtureAgent } from "./dsh_runtime_helpers.mjs";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -158,7 +159,7 @@ try {
   if (efforts?.length) options.reasoningEffort = ["off", "none", "minimal", "low"].find(value => efforts.includes(value)) ?? efforts[0];
   report.callControls = { maxTokens: options.maxTokens, reasoningEffort: options.reasoningEffort };
   const agents = {};
-  for (const id of ["A", "B"]) agents[id] = await within(ctx.get("agentLoop").create("dpe-live-" + id.toLowerCase(), options, { cwd: home }), 20000);
+  for (const id of ["A", "B"]) agents[id] = await within(createFixtureAgent(ctx, "dpe-live-" + id.toLowerCase(), options, { cwd: home }), 20000);
   // EM registers prompt_manager; hide tools in these test agents using the
   // host's scope API, before assembly captures and freezes their headers.
   if (quick) for (const agent of Object.values(agents)) agent.ctx.tools.restrict({ allow: [] });

@@ -1,6 +1,7 @@
 // Opt-in acceptance using two extracted release packages and official host installations.
 // Each phase is a fresh process sharing only disposable user data; no model is called.
 import assert from "node:assert/strict";
+import { createFixtureAgent } from "./dsh_runtime_helpers.mjs";
 import { createRequire } from "node:module";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -79,7 +80,7 @@ if (process.argv[2] !== "--worker") {
     ctx.provide("connection", { fetch: { register: route => { routes.set(route.path, route.fetch); return () => routes.delete(route.path); } } });
     await ctx.plugin(await import(pathToFileURL(join(pluginRoot, "index.js")).href)).await();
     const agents = [];
-    for (const id of sessions) agents.push(await ctx.get("agentLoop").create(id, { provider: "upgrade-fixture", model: "fixture" }, { cwd: home }));
+    for (const id of sessions) agents.push(await createFixtureAgent(ctx, id, { provider: "upgrade-fixture", model: "fixture" }, { cwd: home }));
     await settle();
     const request = async (path, body) => {
       const url = new URL("http://fixture/api/prompt-easymanager/" + path);

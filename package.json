@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-easymanager",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "给 DeepSeek Harness 管理个人提示词和系统提示词改写，按全局或会话组合预设，并通过 Markdown 导入导出。",
   "type": "module",
   "main": "./index.js",
@@ -25,7 +25,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5"
+    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5 || 0.4.0-rc.1"
   },
   "exports": {
     ".": "./index.js",
@@ -140,6 +140,8 @@
     "prepack": "node scripts/bump-client-rev.mjs",
     "test:dsh": "node scripts/dsh_runtime_test.mjs",
     "test:dsh:clean": "node scripts/test-dsh-clean.mjs",
+    "test:dsh:02": "node scripts/test-dsh-02-matrix.mjs",
+    "test:dsh:03": "node scripts/test-dsh-03-matrix.mjs",
     "test:system-update": "node scripts/system_prompt_update_test.mjs",
     "test:compat:source": "node scripts/audit-dsh-rc.mjs",
     "test:dsh:projection": "node scripts/dsh_adapter_projection_test.mjs",
@@ -152,7 +154,7 @@
   "dsh": {
     "id": "dsh-prompt-easymanager",
     "name": "个人提示词",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "repo": "XialerMoies/dsh-prompt-easymanager",
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -267,7 +269,8 @@
         "0.3.0-rc.1": "compatible",
         "0.3.0-rc.3": "compatible",
         "0.3.0-rc.4": "compatible",
-        "0.3.0-rc.5": "compatible"
+        "0.3.0-rc.5": "compatible",
+        "0.4.0-rc.1": "compatible"
       },
       "evidence": {
         "0.1.7-rc.2": {
@@ -515,11 +518,16 @@
             "failed": 0,
             "artifactSha256": "e6c604c69ee6654329fd17286011daf5037c8c165878c91ae4faaf3f02473164"
           }
+        },
+        "0.4.0-rc.1": {
+          "level": "tested-full-local",
+          "details": "Windows x64、Node 24.24.0；官方完整依赖核心4项39断言、完整13项202断言通过，零跳过、零失败。另以官方pi-ai适配器拦截HTTP验证两种中途更新与14次生命周期固定回复；不包含逐版Web点击或真实模型行为。",
+          "report": "docs/reviews/dsh-04-runtime-v0.5.3.json"
         }
       },
       "featureCompatibility": {
         "promptManagement": {
-          "evidence": "17个RC均完成官方完整依赖与安装后tgz的核心验收；0.2.0-rc.2和0.3.0-rc.2另跑既有完整增强套件。逐版Web点击和真实模型效果不包含在本轮CI中。",
+          "evidence": "18个RC执行实际tgz完整服务验收；历史17版CI核心记录与本版本地完整结果分开保留。不包含逐版Web点击或真实模型效果。",
           "modernBoundary": "按实际接口识别完整模式与增量系统更新；完整模式保留宿主原文。中途装配更新不等于模型执行新指令。"
         },
         "personaDiagnostics": {
@@ -528,28 +536,38 @@
         "behaviorEnhancement": {
           "tested": [
             "0.2.0-rc.2",
-            "0.3.0-rc.2"
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
           ],
           "otherListedReleases": "unknown"
         },
         "hostPatch": {
           "tested": [
-            "0.2.0-rc.2"
-          ],
-          "otherListedReleases": "unknown",
-          "requires": "显式加载 strong，按当前锚点规划，应用与恢复均核对宿主和备份",
-          "unsupported": [
+            "0.2.0-rc.2",
             "0.3.0-rc.1",
             "0.3.0-rc.2",
             "0.3.0-rc.3",
             "0.3.0-rc.4",
-            "0.3.0-rc.5"
-          ]
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
+          ],
+          "otherListedReleases": "unknown",
+          "requires": "显式加载 strong，按版本与精确锚点选择补丁；应用与恢复均核对宿主和备份",
+          "currentEvidence": "0.3.0-rc.1～rc.5 使用独立补丁 #2；逐版官方完整依赖运行完整服务套件，沙箱副本经原生、应用后、恢复后三个进程验证。后续未验证版本拒绝应用。 0.4.0-rc.1 另以官方完整依赖和独立沙箱副本完成原生、应用后、恢复后三个进程验证。"
         },
         "promptFraming": {
           "tested": [
             "0.2.0-rc.2",
-            "0.3.0-rc.2"
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
           ],
           "otherListedReleases": "unknown",
           "requires": "宿主作用域与 complete 检查接口；实际装配结果核对顺序，完整提示词模式不注入额外头尾"
@@ -557,7 +575,12 @@
         "pageManagement": {
           "tested": [
             "0.2.0-rc.2",
-            "0.3.0-rc.2"
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
           ],
           "otherListedReleases": "unknown",
           "requires": "宿主 pluginManager.listPlugins/setPluginEnabled；无接口时只读，不另写安装包配置；测试使用宿主真实持久化与重载，HMR 队列接口为替身，不包含文件监听验收"
@@ -565,11 +588,16 @@
         "approvalContext": {
           "tested": [
             "0.2.0-rc.2",
-            "0.3.0-rc.2"
+            "0.3.0-rc.1",
+            "0.3.0-rc.2",
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
           ],
           "otherListedReleases": "unknown",
           "scope": "旧版仅处理 approval:policy；新版通过 em:approval-policy 补充实际 effectivePolicy，保留宿主原文。审批实现被修改或不可确认时不生成说明；关闭后不再追加，既有历史保留。",
-          "currentEvidence": "本机 DSH 0.3.0-rc.2 固定响应验收覆盖实际请求、ask/never 切换及关闭；其他 RC 依据接口探测，不外推实测结果。"
+          "currentEvidence": "本地逐版 DSH 0.3.0-rc.1～rc.5 官方完整依赖固定响应验收覆盖实际请求、ask/never 切换及关闭；不外推其他版本或真实模型效果。 同套件在 0.4.0-rc.1 独立通过。"
         },
         "toolText": {
           "tested": [
@@ -592,7 +620,8 @@
             "0.3.0-rc.2",
             "0.3.0-rc.3",
             "0.3.0-rc.4",
-            "0.3.0-rc.5"
+            "0.3.0-rc.5",
+            "0.4.0-rc.1"
           ]
         }
       },
@@ -613,7 +642,8 @@
         "0.3.0-rc.2",
         "0.3.0-rc.3",
         "0.3.0-rc.4",
-        "0.3.0-rc.5"
+        "0.3.0-rc.5",
+        "0.4.0-rc.1"
       ],
       "sourceAudit": {
         "command": "npm run test:compat:source",
@@ -625,6 +655,11 @@
         "workflow": "https://github.com/XialerMoies/dsh-prompt-easymanager/actions/runs/51670630701",
         "testedCommit": "57229fd4b862fb8fbd034057d804da9cf3e2780d",
         "scope": "17版核心；其中两版追加完整增强套件；不是逐版浏览器或真实模型验收。"
+      },
+      "currentRuntimeAudit": {
+        "report": "docs/reviews/verification-v0.5.3.md",
+        "matrix": "scripts/dsh-rc-versions.json",
+        "scope": "0.5.3实际tgz安装后全部18版完整服务；本地结果与历史CI分开记录。"
       }
     },
     "data": {

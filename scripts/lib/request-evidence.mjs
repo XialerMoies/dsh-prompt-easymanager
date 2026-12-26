@@ -5,6 +5,56 @@ const textOf = content => typeof content === "string" ? content : Array.isArray(
   ? content.filter(block => block?.type === "text").map(block => block.text || "").join("\n") : "";
 const hash = text => createHash("sha256").update(text).digest("hex");
 const LIMIT = 128000;
+const SECTION_LIMIT = 512;
+
+// Text digests only. Empty slots are equivalent to absent sections; this does
+// not compare order, runtime contexts, tools or adapter/network projection.
+export function sectionSnapshot(sections) {
+  if (!Array.isArray(sections) || sections.length > SECTION_LIMIT) return { status: "unknown" };
+  const items = [], names = new Set();
+  for (const section of sections) {
+    if (typeof section?.name !== "string" || !section.name || names.has(section.name) || typeof section.text !== "string") return { status: "unknown" };
+    names.add(section.name);
+    if (section.retire) continue;
+    if (section.interpolate !== false && section.text.includes("{{")) return { status: "unknown" };
+    const text = section.text.trim();
+    if (text) items.push({ name: section.name, sha256: hash(text) });
+  }
+  return { status: "observed", items: items.sort((a, b) => a.name.localeCompare(b.name)) };
+}
+
+function admittedSections(request) {
+  const sections = new Map();
+  let complete = !textOf(request.system), seen = false;
+  for (const message of request.messages ?? []) {
+    if (message?.role !== "system") continue;
+    const source = message.source;
+    if (source?.kind !== "system-prompt" || !Array.isArray(source.sections)) { complete = false; continue; }
+    seen = true;
+    if (source.reset === true) { sections.clear(); complete = true; }
+    if (source.sections.length > SECTION_LIMIT) return { status: "unknown" };
+    for (const item of source.sections) {
+      if (typeof item?.name !== "string" || !item.name || item.name.length > 1024) return { status: "unknown" };
+      if (item.state === "retired") { sections.delete(item.name); continue; }
+      const block = Array.isArray(message.content) && Number.isInteger(item.contentIndex) && message.content[item.contentIndex];
+      if (item.state !== "active" || block?.type !== "text" || typeof block.text !== "string") return { status: "unknown" };
+      const text = block.text.trim();
+      if (text) sections.set(item.name, { name: item.name, sha256: hash(text) });
+      else sections.delete(item.name);
+      if (sections.size > SECTION_LIMIT) return { status: "unknown" };
+    }
+  }
+  return seen && complete ? { status: "observed", items: [...sections.values()].sort((a, b) => a.name.localeCompare(b.name)) } : { status: "unknown" };
+}
+
+export function compareRequestSections(candidate, request) {
+  if (!request?.id) return { status: "unobserved", note: "尚无调用，当前配置未经过调用核对。" };
+  if (candidate?.status !== "observed" || request.sections?.status !== "observed") return { status: "unknown", note: "段落来源或渲染结果不完整，无法核对当前配置。" };
+  const matched = JSON.stringify(candidate.items) === JSON.stringify(request.sections.items);
+  return { status: matched ? "matched" : "different", note: matched
+    ? "上次调用输入的段落正文与当前装配一致。"
+    : "当前装配与上次调用不同，需在下一次调用后重新核对。" };
+}
 
 // Read-only, bounded process memory. No user/tool/reasoning content or transport credentials.
 export function createRequestEvidence({ maxSessions = 32 } = {}) {
@@ -30,6 +80,7 @@ export function createRequestEvidence({ maxSessions = 32 } = {}) {
     }
     const entry = { id: ++serial, at: new Date().toISOString(), provider: request.provider, model: request.model,
       boundary: "llm/stream", systems, systemDigest: hash(systems.map(message => message.sha256).join(":")),
+      sections: admittedSections(request),
       messageRoles: (request.messages ?? []).slice(-200).map(message => message?.role),
       updateBoundary: {
         reminderCount: (request.messages ?? []).filter(message => message?.role === "user" &&

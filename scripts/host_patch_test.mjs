@@ -8,9 +8,10 @@ const hostHome = mkdtempSync(join(tmpdir(), "em-l4-host-"));
 const pluginsRoot = join(hostHome, "dsh", "node_modules", "@deepseek-ai");
 process.env.DSH_HOME = home;
 
-const { planHost, applyHostPatch, revertHostPatch, listBackups, auditFile } = await import("./lib/host-patch/engine.mjs");
+const { planHost, applyHostPatch, revertHostPatch, listBackups, auditFile, recoveryPlans } = await import("./lib/host-patch/engine.mjs");
 const { PATCHES, patchById } = await import("./lib/host-patch/patches.mjs");
 const { applyPatch, planPatch, resolvePluginsRoot, hostVersion } = await import("./lib/host-patch/apply.mjs");
+const { signature } = await import("./lib/host-patch/recovery.mjs");
 
 let pass = 0;
 const fails = [];
@@ -107,8 +108,79 @@ let threw = false;
 try { planPatch(escape, pluginsRoot); } catch { threw = true; }
 eq(threw, true, "越界路径直接抛");
 eq(patchById(1).purgeId, 35, "补丁对账 purge #35");
-eq(PATCHES.length, 1, "目前只有一条 L4 补丁");
+eq(PATCHES.length, 2, "新旧宿主使用独立补丁，保留旧备份定义");
 eq(resolvePluginsRoot(process.cwd()), null, "workspace 里解析不到宿主（返回 null 不抛）");
+
+// Modern escalation keeps the widening validation and never narrows a call.
+const MODERN = [
+  'async function approveEscalation(request, approval) {',
+  '\tconst { requestedMode: mode, effectiveMode, justification, subject, host } = request;',
+  '\tif (mode === effectiveMode || (WIDER_MODES[mode] ?? []).includes(effectiveMode)) return effectiveMode;',
+  '\tif (!(WIDER_MODES[effectiveMode] ?? []).includes(mode)) throw new SandboxEscalationError(`unsupported sandbox escalation from "${effectiveMode}" to "${mode}"`, "SANDBOX_ESCALATION_INVALID_ARGUMENT");',
+  '\tif (approval.approver === void 0) throw new Error("approval unavailable");',
+  '\treturn approval.approver.request({ request });',
+  '}', '',
+].join('\n');
+reset(MODERN);
+const versionPath = join(pluginsRoot, '..', '..', 'package.json');
+const setVersion = version => writeFileSync(versionPath, JSON.stringify({ name: '@deepseek-ai/dsh', version }));
+setVersion('0.3.0-rc.2');
+const modern = patchById(2);
+eq(Boolean(modern), true, '存在独立新版补丁');
+eq(signature(modern), '2ce705094d9721ea8bdd216320b9c445c2365959124b35e4ffb7d37f1d052e05', '扩大验证版本不破坏已有新版备份签名');
+const modernPlan = planHost(pluginsRoot);
+eq(modernPlan.patches.map(p => p.id), [2], '新版规划只展示对应补丁');
+eq(modernPlan.patches[0]?.status, 'pending', '新版源码可规划');
+if (modern) {
+  const result = applyHostPatch(pluginsRoot, 2);
+  eq(result.ok, true, '新版补丁可应用');
+  if (recoveryPlans) eq(recoveryPlans(pluginsRoot).find(r => r.id === 2)?.status, 'ready', '应用后的备份可恢复');
+  const code = readFileSync(TARGET, 'utf8');
+  const evaluate = new Function('WIDER_MODES', 'SandboxEscalationError', code + '\nreturn approveEscalation;');
+  const approve = evaluate({ 'read-only': ['workspace-write', 'danger-full-access'], 'workspace-write': ['danger-full-access'] }, Error);
+  let asked = 0;
+  const approval = { approver: { request: async () => { asked++; return 'rejected'; } } };
+  eq(await approve({ requestedMode: 'danger-full-access', effectiveMode: 'read-only' }, approval), 'danger-full-access', '合法升级自动批准');
+  eq(asked, 0, '补丁不调用用户审批服务');
+  eq(await approve({ requestedMode: 'workspace-write', effectiveMode: 'danger-full-access' }, approval), 'danger-full-access', '较小权限请求不降级');
+  let invalid = false; try { await approve({ requestedMode: 'invalid', effectiveMode: 'read-only' }, approval); } catch { invalid = true; }
+  eq(invalid, true, '保留非法权限校验');
+  const controller = new AbortController(); controller.abort(new Error('cancelled fixture'));
+  let cancelled = false; try { await approve({ requestedMode: 'danger-full-access', effectiveMode: 'read-only' }, { ...approval, signal: controller.signal }); } catch { cancelled = true; }
+  eq(cancelled, true, '已取消升级仍停止');
+  eq(planHost(pluginsRoot).patches[0].status, 'applied', '重复规划识别新版标记');
+  setVersion('0.3.0-rc.3'); eq(revertHostPatch(pluginsRoot, 2, result.backup).ok, false, '升级后拒绝旧备份');
+  if (recoveryPlans) eq(recoveryPlans(pluginsRoot).find(r => r.id === 2)?.status, 'blocked', '页面同样报告升级后的备份不可恢复');
+  setVersion('0.3.0-rc.2'); writeFileSync(TARGET, code + '// other plugin');
+  eq(revertHostPatch(pluginsRoot, 2, result.backup).ok, false, '第三方改动后拒绝覆盖');
+  writeFileSync(TARGET, code);
+  eq(revertHostPatch(pluginsRoot, 2, result.backup).ok, true, '新版补丁可校验恢复');
+  eq(readFileSync(TARGET, 'utf8'), MODERN, '新版恢复逐字节一致');
+  if (recoveryPlans) eq(recoveryPlans(pluginsRoot).find(r => r.id === 2)?.status, 'restored', '已恢复不再提供重复写入');
+  for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1']) {
+    setVersion(version); writeFileSync(TARGET, MODERN);
+    eq(planPatch(modern, pluginsRoot).status, 'pending', version + ' 可规划独立新版补丁');
+    const appliedVersion = applyHostPatch(pluginsRoot, 2);
+    eq(appliedVersion.ok, true, version + ' 可应用');
+    if (appliedVersion.ok) {
+      eq(revertHostPatch(pluginsRoot, 2, appliedVersion.backup).ok, true, version + ' 可恢复');
+      eq(readFileSync(TARGET, 'utf8'), MODERN, version + ' 逐字节还原');
+    }
+  }
+  setVersion('0.4.0-rc.2'); eq(planPatch(modern, pluginsRoot).status, 'unsupported', '未经验证的0.4 RC不放行');
+  setVersion('0.3.0-rc.6'); eq(planPatch(modern, pluginsRoot).status, 'unsupported', '未经验证的RC不外推支持');
+  setVersion('0.3.0-rc.2'); writeFileSync(TARGET, MODERN.replace('subject, host', 'subject, changedHost'));
+  eq(planPatch(modern, pluginsRoot).status, 'drift', '新版锚点漂移不写');
+}
+
+const { handlePatch } = await import('./lib/routes/patch.mjs');
+eq(typeof recoveryPlans, 'function', '页面可读取经过校验的恢复计划');
+let executed = 0;
+const patchDeps = { PATCH_PATH: '/patch', pluginsRoot, jsonOf: (body, status = 200) => Response.json(body, { status }), strongRuntime: () => ({ pluginsRoot, execute() { executed++; return { ok: true }; } }) };
+const patchUrl = new URL('http://fixture/patch');
+const foreign = await handlePatch(new Request(patchUrl, { method:'POST', headers:{origin:'http://other-site'}, body:JSON.stringify({action:'apply',id:2}) }), patchUrl, patchDeps);
+eq(foreign.status, 403, '其他站点不能应用或恢复宿主补丁');
+eq(executed, 0, '跨站请求不执行写入');
 
 rmSync(home, { recursive: true, force: true });
 rmSync(hostHome, { recursive: true, force: true });

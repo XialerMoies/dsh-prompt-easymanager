@@ -1,7 +1,7 @@
 // Verify the artifact that would be published, rather than only the working tree.
 // Release acceptance installs each pinned official host with its own complete dependency tree.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -117,7 +117,7 @@ try {
   for (const version of DSH_VERSIONS) {
     console.log("验证发行包：DSH " + version);
     const reportPath = join(work, "dsh-acceptance-" + version + ".json");
-    const scope = ["0.2.0-rc.2", "0.3.0-rc.2"].includes(version) ? "full" : "core";
+      const scope = "full";
     const cleanResult = run(NPM, ["run", "test:dsh:clean", "--", version], {
       env: { ...process.env, DSH_TEST_PLUGIN_ROOT: installedDir, DSH_TEST_REPORT: reportPath,
         DSH_TEST_SCOPE: scope },
@@ -141,6 +141,15 @@ try {
   if (configuredDir) {
     assertInstalledPackage(configuredDir, "指定安装目录");
     console.log(`指定安装目录通过：${configuredDir}`);
+  }
+
+  // Preserve the exact bytes that passed acceptance for attaching to the release.
+  if (process.env.DSH_RELEASE_ARTIFACT_DIR) {
+    mkdirSync(process.env.DSH_RELEASE_ARTIFACT_DIR, { recursive: true });
+    const destination = join(process.env.DSH_RELEASE_ARTIFACT_DIR, archiveName);
+    copyFileSync(archive, destination);
+    writeFileSync(destination + ".sha256", sha256(archive) + "  " + archiveName + "\n");
+    console.log("已保存验收通过的 tgz：" + destination);
   }
 
   console.log(`${process.env.DSH_RELEASE_VERSION ? "单版本发行验收" : "完整发行检查"}通过：${PKG.name}@${PKG.version}；DSH ${DSH_VERSIONS.join(", ")}`);

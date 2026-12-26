@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { inspectHost } from "./lib/host-inspection.mjs";
 import { createRuntimeReport } from "./lib/runtime-report.mjs";
+import { createFixtureAgent } from "./dsh_runtime_helpers.mjs";
 
 const hostRoot = resolve(process.argv[2] || process.env.DSH_TEST_HOST);
 const pkg = JSON.parse(readFileSync(join(hostRoot, "package.json"), "utf8"));
@@ -62,7 +63,7 @@ try {
     }
   }
   ctx.get("llm").registerAdapter(["em-fixture"], new Fixture());
-  const create = id => within(ctx.get("agentLoop").create(id, { provider: "em-fixture", model: "fixture" }, { cwd: home }));
+  const create = id => within(createFixtureAgent(ctx, id, { provider: "em-fixture", model: "fixture" }, { cwd: home }));
   const a = await create("rc-core-a"), b = await create("rc-core-b");
   const routes = new Map();
   ctx.provide("connection", { fetch: { register: route => { routes.set(route.path, route.fetch); return () => routes.delete(route.path); } } });

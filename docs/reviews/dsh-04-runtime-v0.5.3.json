@@ -1,0 +1,710 @@
+{
+  "generatedAt": "2026-12-26T19:58:42.489Z",
+  "pluginVersion": "0.5.3",
+  "node": "v24.24.0",
+  "platform": "win32",
+  "registry": {
+    "checkedAt": "2026-12-26T19:42:13.912Z",
+    "tags": {
+      "latest": "0.3.0-rc.5",
+      "next": "0.4.0-rc.1",
+      "alpha": "0.4.0-alpha.3"
+    },
+    "recentRc": [
+      {
+        "version": "0.2.2-rc.2",
+        "published": "2026-11-12T02:16:12.076Z",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      {
+        "version": "0.2.2-rc.3",
+        "published": "2026-11-13T08:05:45.455Z",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      {
+        "version": "0.2.2-rc.4",
+        "published": "2026-11-17T17:03:03.170Z",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      {
+        "version": "0.2.2-rc.5",
+        "published": "2026-11-18T13:17:23.604Z",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      {
+        "version": "0.3.0-rc.1",
+        "published": "2026-12-12T11:59:11.336Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      },
+      {
+        "version": "0.3.0-rc.2",
+        "published": "2026-12-14T08:54:51.188Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      },
+      {
+        "version": "0.3.0-rc.3",
+        "published": "2026-12-16T08:47:19.301Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      },
+      {
+        "version": "0.3.0-rc.4",
+        "published": "2026-12-17T12:17:16.542Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      },
+      {
+        "version": "0.3.0-rc.5",
+        "published": "2026-12-23T08:53:49.713Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      },
+      {
+        "version": "0.4.0-rc.1",
+        "published": "2026-12-26T16:31:22.367Z",
+        "engines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    ],
+    "latestRc": "0.4.0-rc.1"
+  },
+  "candidate": {
+    "fingerprint": "e3b08a4b136027c06d0b302b18aa81804580a5217c5916994f95119f75fa1f6e",
+    "files": 100
+  },
+  "scope": "Official exact host with complete dependencies in temporary directories, no Web server, user Profile writes or paid model calls. Local results are distinct from historical CI.",
+  "sourceAudit": [
+    {
+      "name": "system-prompt",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-NzF+s1kkTYaCNW50Pl/IowQehuwGNAC7ZTtAScj5YygxMsuvKE8fJAxpah4hezvpFaBSOU/V9EAHDTEhPcRjeQ==",
+      "sha256": "556fe17b5079a1b2a4f69a6fc9fece7fb3b3ad4c7f9d7d1e4946bd4365aac600",
+      "typesSha256": "160a146997218f723ce70decae40bb0ca59a4c61d3955532848c1bb0cb1d447b"
+    },
+    {
+      "name": "agent",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-2pBBrY2a6cTjrAR5ya1V0JBRfaFwFN/jFDpqXxaCR9CH5SOLbImFFhX4HWkzCqjbTp4WBDlSP7ulaO1KlCCJtA==",
+      "sha256": "e233ddc25a2a04da302c31cdbfdc008a2e0ec32149305203b0a4befd0e7d2d06",
+      "typesSha256": "0f7b64553a299113c554ac72f52274825534c1556720c2900d4bcc8a7cd10d62"
+    },
+    {
+      "name": "agent",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-e7ay/AGmPghlki4a804U9KniInDOXXTdDxsOVuSMuZoycOGyJaU31lf+2nIU/iJUaQOOp8alYtnbkbYXipYnNA==",
+      "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+      "typesSha256": "b3ccd50ca4becf6b27667bf1cefe69ef268d5d1d119b6d75f172758893236958"
+    },
+    {
+      "name": "agent-loop",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-r7F9+dCxtEGEZiNxvBt5Pgm6245VB0VODei76golE74tB9YNGbniIK5LNpzkadur3AExt74OoVi4/l8Bkrqadw==",
+      "sha256": "cdaa75fcde86dc1e6b7380862b8d38257114bef24338096434b9c570e4058b6c",
+      "typesSha256": "8a43ce089f6552e38a4d8bb85da396e1ff48480647c07cd8eee0617fc7e6a178"
+    },
+    {
+      "name": "system-prompt",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-qP6WlyJG8BUeff0HtKSXWLhRWJQQFIRKzXmsnVK3f/xfx0BXvXvY2jXQL0dBvg42nHkvSjZYPLhgqpo1cHMK5g==",
+      "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+      "typesSha256": "5a37818d62a8a008ac480cc0f4a3f4fcdd041d335849b1fd540b9205ef967721"
+    },
+    {
+      "name": "llm",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-1R7/+EMRlpr8ejVh0uwpzZl0z8qNSlJt3PSRQ7mD74ov6hB4RdPryIXaWy5QGaJI2jJJrgGDcVTI3rH1HHOXZw==",
+      "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+      "typesSha256": "bbced9e01f5b2d648f4e41294e6e57387e1e34bf21f0a7b6ba32d913d20f2d55"
+    },
+    {
+      "name": "agent-loop",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-IG0OGTmOt0qLpsbk755ogQpMasDw0e0O6zpgkBga/4mnvPDbRhWKZFlKaFKjaNpMw+nYO/ja6mNm8spQvwdZmg==",
+      "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+      "typesSha256": "bb2636e24f13f9daa6f327eb085b68509b8431bb41e9614033e03792ada4c91f"
+    },
+    {
+      "name": "llm",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-I5AAPv5oRzpYMpblcLeGTTVA7euWI9aBDxc8qBUi2Iq7L+Y4rwTpP0HFPpA7GceW9fofZy+E1BVjjn/f+ODGCg==",
+      "sha256": "b23434626938745477f239bec0910eacf9fc935853a08340fd0f5ba4014a9614",
+      "typesSha256": "3ecb4e3092b8074c7a79a7652077c1d99ec3f4b21e7a51d90b13389383484ff6"
+    },
+    {
+      "name": "agent-preset-registry",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-SI3TT9vmAQTVDWSaDdcyj0RF+jWI5SitXcE6IUVpqjcO4NekO3/1jn5XsWTUwkDtNEsCzkJgekebx6RSh2JLKg==",
+      "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd",
+      "typesSha256": "594de4c4147d7b1561a26940bd2a8cd858b857700f67e775744ffa886497e5e9"
+    },
+    {
+      "name": "plugin-manager",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-b3XHRCRnbNfIinSc2N934VLJvOs1+p20OJpCue3r61AABcMHqbjEZ6Zw+4gG7m70ZcFraXNJUivzpNx7u6WA1Q==",
+      "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+      "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b"
+    },
+    {
+      "name": "plugin-manager",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-/RSKEUC0xJJyV89E/rRi6v/KPOX7xJnNjeifelUAsmyb20mPrw0z0mnp8dJGyt9jJC5gdWvV7Ni75GF2+10EDw==",
+      "sha256": "f3459ea45b7709f9f944d9341b40ac760543835362bd1284e0b57f175f851ced",
+      "typesSha256": "99d1bd7454c5ffce7f4756a2d148d989d284dba3e2ceb3e5ef8f53b1fed8797b"
+    },
+    {
+      "name": "agent-preset-registry",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-euKyoE70KxBh+N5qzOFdbs7ESEXwxiKfPtR01daO2rCwr9IahTkYlJBWTchKomwYb0bYHd9Dc5+zDrs/0mIw6Q==",
+      "sha256": "cd60e7bf1df1398296d925165ff4746caecbc037503b3d0e14967c5a2de37ed2",
+      "typesSha256": "5e9e781d25fef6a0bd3a1934368879f116eee615c40a6e2b7df30590adbbdbb7"
+    },
+    {
+      "name": "sandbox",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-+WphfOss/xQ//9xK7EZzI3rAb1F0gMvb1UWCe6NU0eS6kxZjnN2DkHT7F0prcjO1y7qZZG3LjClUjLWWDVuPZQ==",
+      "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+      "typesSha256": "9931fa55e6769253a924125e27258119e23d7c7c61c3cdfb1e6533f3e062b17a"
+    },
+    {
+      "name": "sandbox",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-vbiOFVorh3iBqXog8MjmoMiV/LjnZ0tHgIdiZU64rCKIYFyv0GNiZNINiWMgGN97r3ePaAyaKJz/Ervb+/6jNA==",
+      "sha256": "69a74b7b64ef37dab1d01aae1f59e5accdfc5fdf0ee5e2bef40c87215b278152",
+      "typesSha256": "9882528f6eadc6a5f4ed40715f704e821d7a82576700cb93b7ff20a896da1cfb"
+    },
+    {
+      "name": "user-approval",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-eqOkWThECJ50quAvJxLaZnpgljhKKuEDcEOieMvlaAQVn9olHfMrr6Kya943Wqgdj3rJqYTCGRBDThuQ1RyO9Q==",
+      "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d",
+      "typesSha256": "03c031620e9047c9bfe3c38b1c6602a772cfa542921ce38fc846b0b7272d7bdd"
+    },
+    {
+      "name": "user-approval",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-BDbg+Uko6gwHnnb4+RNkG0cD87fyE6N/6Or7bbpL6Ol73p9fXm7tkicoC/92hVwSGCbGRD2jCIlDOdtS8sDgSQ==",
+      "sha256": "5acee073c93fd3703f5ae213a6b617588089bd5b1f98721d62fcf15b1529e859",
+      "typesSha256": "a61236301c71ed9f505e6db07103e8b0fd23e416f5c69813a029b2d069e97f7c"
+    },
+    {
+      "name": "tools",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-Wfqyj5m2mWCYvYNu7CG1We/3y3gHqnWzof0PD1NF5I2T7xKUowCIZjJkdJLQhxP6GjIusCGI8akvPUIJ+Y4z1g==",
+      "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+      "typesSha256": "17fd1bf1f5bed10b2cf3dc0f01cfdce4797a2c426ece77acc4a988d85bbfa592"
+    },
+    {
+      "name": "persona",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-ooixSkIrMVPVOMUc+H6yxtmUzNb8PslaQ0VyWnX50ucgnQxc1siMG3fgGHgDOQpLyBoxd/RUP+SmhCR9gmKSsA==",
+      "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+      "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c"
+    },
+    {
+      "name": "tools",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-Puuk4sr6BdxwtiC3eA24rRt2cDex1OPP16SQY4+WztAZc7yW9d1IlklLZVF1bkLMjrbK72YZeQUKT2XM2Hc2ow==",
+      "sha256": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87",
+      "typesSha256": "7cc76f4c1c2e74acac0de63dff059609ce063ef0fff45b5a5d5b81df3d73221a"
+    },
+    {
+      "name": "persona",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-4PkQoukFYbpycnv8aPu5O420GYXwbaIHFZzkQ6jGrlswrMf8Kify2Z2KXExyiTdm1uHp64yzKNHXDvQYDoEA+g==",
+      "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+      "typesSha256": "64b5d03169e449abe78e4e1c1adb55d24c5324dbae760949d3536bcebe6ae89c"
+    },
+    {
+      "name": "session-store",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-GGwj9OJCOYoA5x2vY2ftJpshze1zuKzYEux2+w1h19JiwjrQsAiKFPFjUoovj/A1h5iND/xcDiRuzWnVF3Usdg==",
+      "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+      "typesSha256": "95b0116d692a36eca99a954991284a193971601b95155e428faeeb3b7adb15b0"
+    },
+    {
+      "name": "app-boot",
+      "version": "0.3.0-rc.5",
+      "integrity": "sha512-BNvcq/LVU/PAugBTa5eff8OJiVTOOqVTGfJSM3X3g8QMe/1wE/M55EwnZmdrTWCtZ4kscaZPS1fRMQUo+ZGZ/A==",
+      "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe",
+      "typesSha256": "df4b0d459c560d9b3976e9f8aaad53be3ecf8ac253f0679f8c543abf4c3d26e1"
+    },
+    {
+      "name": "session-store",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-oAgBpH9N7a4Mku9BLI0gaWCW1UqrHSgQ42JDMoaKEcrRBniP+LV329V5oDm46q+YpvgSHWyfHIGzzBo/7U4JyA==",
+      "sha256": "2b8945fa340e3b22fe29b2c28d9786affc3d1a2cfef283b4affa6ca627f2e2c6",
+      "typesSha256": "7c9136d4d3f7b32ce79839eb2652d6161a07a822bfb554f415179a25d2a01419"
+    },
+    {
+      "name": "app-boot",
+      "version": "0.4.0-rc.1",
+      "integrity": "sha512-GE9BtYPCtDnS8He+lY53k+ncUOUT0buW6rU5b7vUKdKb1Dl0Nv68NW4/pcEWKEbES0gSO1x/9r9QI89EurOTCA==",
+      "sha256": "301398a745bafd73cae5137f0b580c6dfe484f281da67ebc3845a1c89ebc589e",
+      "typesSha256": "df4b0d459c560d9b3976e9f8aaad53be3ecf8ac253f0679f8c543abf4c3d26e1"
+    }
+  ],
+  "changes": [
+    "Agent creation fixture uses agents.create on 0.4 and agentLoop.create on older hosts; production EM observes existing Agents.",
+    "Strong-mode identity diagnostic unwraps Volatile.get(), preserving unknown for missing or throwing values.",
+    "Separate sandbox patch #2 validated in native, patched and restored processes; signed definitions remain unchanged."
+  ],
+  "core": {
+    "hostVersion": "0.4.0-rc.1",
+    "scope": "core",
+    "completed": true,
+    "passed": 4,
+    "skipped": 0,
+    "failed": 0,
+    "assertions": 39,
+    "fullyVerified": true,
+    "cases": [
+      {
+        "name": "core:routes-independent-rewrite-and-import",
+        "status": "passed",
+        "dependencies": [
+          "session-data-persisted",
+          "session-projection",
+          "session-store",
+          "agent",
+          "system-prompt",
+          "tools",
+          "tool-registry-native",
+          "llm",
+          "agent-loop"
+        ]
+      },
+      {
+        "name": "core:session-scope-framing-and-next-turn",
+        "status": "passed",
+        "dependencies": [
+          "session-data-persisted",
+          "session-projection",
+          "session-store",
+          "agent",
+          "system-prompt",
+          "tools",
+          "tool-registry-native",
+          "llm",
+          "agent-loop"
+        ]
+      },
+      {
+        "name": "core:delete-body-clears-reference-preserves-combination",
+        "status": "passed",
+        "dependencies": [
+          "session-data-persisted",
+          "session-projection",
+          "session-store",
+          "agent",
+          "system-prompt",
+          "tools",
+          "tool-registry-native",
+          "llm",
+          "agent-loop"
+        ]
+      },
+      {
+        "name": "core:complete-mode-and-unsupported-settings",
+        "status": "passed",
+        "dependencies": [
+          "session-data-persisted",
+          "session-projection",
+          "session-store",
+          "agent",
+          "system-prompt",
+          "tools",
+          "tool-registry-native",
+          "llm",
+          "agent-loop"
+        ]
+      }
+    ],
+    "modules": [
+      {
+        "name": "session-data-persisted",
+        "sha256": "98a229523b89b8a2063cbfc9ef257b25bf40f11f57278191e9658753b7d99cae",
+        "status": "unmarked"
+      },
+      {
+        "name": "session-projection",
+        "sha256": "e3c2d80136a62a098c6cf38cf78d9a4f84d8713f2bc84052fe55a2dd37ca52dc",
+        "status": "unmarked"
+      },
+      {
+        "name": "session-store",
+        "sha256": "2b8945fa340e3b22fe29b2c28d9786affc3d1a2cfef283b4affa6ca627f2e2c6",
+        "status": "unmarked"
+      },
+      {
+        "name": "agent",
+        "sha256": "e233ddc25a2a04da302c31cdbfdc008a2e0ec32149305203b0a4befd0e7d2d06",
+        "status": "unmarked"
+      },
+      {
+        "name": "system-prompt",
+        "sha256": "556fe17b5079a1b2a4f69a6fc9fece7fb3b3ad4c7f9d7d1e4946bd4365aac600",
+        "status": "unmarked"
+      },
+      {
+        "name": "tools",
+        "sha256": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87",
+        "status": "unmarked"
+      },
+      {
+        "name": "tool-registry-native",
+        "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+        "status": "unmarked"
+      },
+      {
+        "name": "llm",
+        "sha256": "b23434626938745477f239bec0910eacf9fc935853a08340fd0f5ba4014a9614",
+        "status": "unmarked"
+      },
+      {
+        "name": "agent-loop",
+        "sha256": "cdaa75fcde86dc1e6b7380862b8d38257114bef24338096434b9c570e4058b6c",
+        "status": "unmarked"
+      }
+    ]
+  },
+  "full": {
+    "hostVersion": "0.4.0-rc.1",
+    "scope": "full",
+    "completed": true,
+    "passed": 13,
+    "skipped": 0,
+    "failed": 0,
+    "assertions": 202,
+    "fullyVerified": true,
+    "cases": [
+      {
+        "name": "modern:preexisting-agents-and-core-routes",
+        "status": "passed",
+        "dependencies": [
+          "agent",
+          "system-prompt",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:framing-sort-scope-literals-and-withdrawal",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent-loop",
+          "agent",
+          "llm",
+          "tools",
+          "tool-registry-native",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:ordinary-rewrite-and-restore",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent",
+          "agent-loop",
+          "llm",
+          "tools",
+          "tool-registry-native",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:ordinary-library-import-delete-and-retirement",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent",
+          "agent-loop",
+          "llm",
+          "tools",
+          "tool-registry-native",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:complete-mode-is-preserved",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent"
+        ]
+      },
+      {
+        "name": "modern:feature-controls-require-adapted-observation",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent",
+          "user-approval"
+        ]
+      },
+      {
+        "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+        "status": "passed",
+        "dependencies": [
+          "agent",
+          "agent-loop",
+          "llm",
+          "system-prompt",
+          "tools",
+          "tool-registry-native",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:approval-switch-exemption-and-audit",
+        "status": "passed",
+        "dependencies": [
+          "user-approval",
+          "agent-loop",
+          "agent",
+          "llm",
+          "system-prompt",
+          "session-store",
+          "tools",
+          "tool-registry-native"
+        ]
+      },
+      {
+        "name": "modern:tool-description-and-live-approval-context",
+        "status": "passed",
+        "dependencies": [
+          "user-approval",
+          "agent-loop",
+          "agent",
+          "llm",
+          "system-prompt",
+          "session-store",
+          "tools",
+          "tool-registry-native"
+        ]
+      },
+      {
+        "name": "modern:request-evidence-coexistence",
+        "status": "passed",
+        "dependencies": [
+          "llm",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:sandbox-patch-apply-restart-recover",
+        "status": "passed",
+        "dependencies": [
+          "sandbox"
+        ]
+      },
+      {
+        "name": "modern:unload-retires-committed-framing",
+        "status": "passed",
+        "dependencies": [
+          "system-prompt",
+          "agent-loop",
+          "agent",
+          "llm",
+          "tools",
+          "tool-registry-native",
+          "session-store"
+        ]
+      },
+      {
+        "name": "modern:profile-management-persistence-and-reload",
+        "status": "passed",
+        "dependencies": [
+          "app-boot",
+          "plugin-manager",
+          "system-prompt",
+          "user-approval"
+        ]
+      }
+    ],
+    "modules": [
+      {
+        "name": "system-prompt",
+        "sha256": "556fe17b5079a1b2a4f69a6fc9fece7fb3b3ad4c7f9d7d1e4946bd4365aac600",
+        "status": "unmarked"
+      },
+      {
+        "name": "persona",
+        "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b",
+        "status": "unmarked"
+      },
+      {
+        "name": "agent",
+        "sha256": "e233ddc25a2a04da302c31cdbfdc008a2e0ec32149305203b0a4befd0e7d2d06",
+        "status": "unmarked"
+      },
+      {
+        "name": "agent-loop",
+        "sha256": "cdaa75fcde86dc1e6b7380862b8d38257114bef24338096434b9c570e4058b6c",
+        "status": "unmarked"
+      },
+      {
+        "name": "session-store",
+        "sha256": "2b8945fa340e3b22fe29b2c28d9786affc3d1a2cfef283b4affa6ca627f2e2c6",
+        "status": "unmarked"
+      },
+      {
+        "name": "session-data-persisted",
+        "sha256": "98a229523b89b8a2063cbfc9ef257b25bf40f11f57278191e9658753b7d99cae",
+        "status": "unmarked"
+      },
+      {
+        "name": "session-projection",
+        "sha256": "e3c2d80136a62a098c6cf38cf78d9a4f84d8713f2bc84052fe55a2dd37ca52dc",
+        "status": "unmarked"
+      },
+      {
+        "name": "llm",
+        "sha256": "b23434626938745477f239bec0910eacf9fc935853a08340fd0f5ba4014a9614",
+        "status": "unmarked"
+      },
+      {
+        "name": "tools",
+        "sha256": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87",
+        "status": "unmarked"
+      },
+      {
+        "name": "tool-registry-native",
+        "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+        "status": "unmarked"
+      },
+      {
+        "name": "agent-preset-registry",
+        "sha256": "cd60e7bf1df1398296d925165ff4746caecbc037503b3d0e14967c5a2de37ed2",
+        "status": "unmarked"
+      },
+      {
+        "name": "user-approval",
+        "sha256": "5acee073c93fd3703f5ae213a6b617588089bd5b1f98721d62fcf15b1529e859",
+        "status": "unmarked"
+      },
+      {
+        "name": "plugin-manager",
+        "sha256": "f3459ea45b7709f9f944d9341b40ac760543835362bd1284e0b57f175f851ced",
+        "status": "unmarked"
+      },
+      {
+        "name": "app-boot",
+        "sha256": "301398a745bafd73cae5137f0b580c6dfe484f281da67ebc3845a1c89ebc589e",
+        "status": "unmarked"
+      },
+      {
+        "name": "sandbox",
+        "sha256": "69a74b7b64ef37dab1d01aae1f59e5accdfc5fdf0ee5e2bef40c87215b278152",
+        "status": "unmarked"
+      }
+    ]
+  },
+  "adapterProjection": {
+    "status": "passed",
+    "versions": [
+      "0.3.0-rc.2",
+      "0.4.0-rc.1"
+    ],
+    "provider": "official pi-ai adapter",
+    "transport": "intercepted HTTP with fixed SSE responses; all external origins rejected",
+    "lifecycleCallsPerHost": 14,
+    "coverage": [
+      "reminder fallback",
+      "in-history",
+      "switch preset",
+      "edit body",
+      "withdraw",
+      "disable globally",
+      "new session"
+    ],
+    "adherence": "unverified"
+  },
+  "bounds": [
+    "No per-version Web or real model adherence test.",
+    "Modern tool description rewriting remains unsupported; preserve original definitions.",
+    "Future RCs are not enabled by version ranges."
+  ],
+  "release": {
+    "status": "passed-full-matrix",
+    "report": "docs/reviews/dsh-release-runtime-v0.5.3.json",
+    "artifact": {
+      "filename": "dsh-prompt-easymanager-0.5.3.tgz",
+      "sha256": "00623aa5ba24896e75b0a3147183009bb71761b3a0fed21b6d8a8f69e4a39b1f",
+      "bytes": 306385
+    },
+    "totals": {
+      "versions": 18,
+      "cases": 282,
+      "assertions": 3078,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "upgradeRestart": {
+    "completed": true,
+    "from": {
+      "em": "0.5.2",
+      "host": "0.3.0-rc.2"
+    },
+    "to": {
+      "em": "0.5.3",
+      "host": "0.4.0-rc.1"
+    },
+    "scope": "Five isolated processes sharing disposable fixture data; no model calls or changes to user data.",
+    "phases": [
+      {
+        "phase": "seed",
+        "pluginVersion": "0.5.2",
+        "hostVersion": "0.3.0-rc.2",
+        "assertions": 52,
+        "passed": true
+      },
+      {
+        "phase": "upgrade",
+        "pluginVersion": "0.5.3",
+        "hostVersion": "0.4.0-rc.1",
+        "assertions": 47,
+        "passed": true
+      },
+      {
+        "phase": "restart",
+        "pluginVersion": "0.5.3",
+        "hostVersion": "0.4.0-rc.1",
+        "assertions": 47,
+        "passed": true
+      },
+      {
+        "phase": "disable",
+        "pluginVersion": "0.5.3",
+        "hostVersion": "0.4.0-rc.1",
+        "assertions": 49,
+        "passed": true
+      },
+      {
+        "phase": "restart-disabled",
+        "pluginVersion": "0.5.3",
+        "hostVersion": "0.4.0-rc.1",
+        "assertions": 47,
+        "passed": true
+      }
+    ],
+    "assertions": 242
+  }
+}

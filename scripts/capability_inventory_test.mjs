@@ -4,6 +4,11 @@ const modern = { assemble() {}, refreshContext() {} };
 const make = args => capabilityInventory({ systemPrompt: modern, version: "0.3.0-rc.2", ...args });
 const find = (data, id) => data.items.find(item => item.id === id);
 const data = make();
+assert.equal(find(data, 'host-patch').support, 'supported', '当前新版有独立补丁适配');
+for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1']) {
+  assert.equal(find(make({version}), 'host-patch').support, 'supported', version + ' 有独立补丁验收');
+}
+assert.equal(find(make({version:'0.3.0-rc.6'}), 'host-patch').support, 'unknown', '后续RC保留待确认');
 assert.equal(data.hostVersion, "0.3.0-rc.2");
 assert.equal(data.items.length, 10);
 assert.equal(find(data, "tool-text").support, "legacy-only");
@@ -26,3 +31,5 @@ assert.equal(find(unknown, "presets").verification, "unverified");
 assert.equal(find(unknown, "guard").verification, "unverified");
 assert.match(find(data, "request-evidence").boundary, /不冒充/);
 console.log("能力清单：14 assertions passed（版本、接口、证据与单项冲突）");
+
+assert.equal(find(make({version:"0.4.0-rc.2"}), "host-patch").support, "unknown");

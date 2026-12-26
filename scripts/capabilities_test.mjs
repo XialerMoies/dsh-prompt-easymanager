@@ -134,6 +134,20 @@ const getter = (over = {}) => (name) => (name in over ? over[name] : goodService
 eq(EXPECT.approvalPolicy, "ask", "期望的审批策略");
 const okReport = verifyStrong({ get: getter(), rowsPresent: () => true, purgeDetected: false });
 eq(okReport.ok, true, "服务全是声明值时自检通过");
+let includeIdentity = true;
+const dynamicPrompt = { config: { includeHarnessIdentity: { get: () => includeIdentity } } };
+const dynamicIdentity = () => verifyStrong({ get: getter({ systemPrompt: dynamicPrompt }) }).checks.find(c => c.id === "system-prompt.includeHarnessIdentity");
+eq(dynamicIdentity().actual, true, "0.4 动态身份开关读取当前值，而非输出容器对象");
+eq(dynamicIdentity().ok, false, "动态开关为开启时不能误判为关闭");
+includeIdentity = false;
+eq(dynamicIdentity().actual, false, "动态开关变化后读取新值");
+eq(dynamicIdentity().ok, true, "动态开关关闭后自检更新");
+dynamicPrompt.config.includeHarnessIdentity = { get() { throw new Error("fixture"); } };
+eq(dynamicIdentity().actual, null, "读取失败保持未知");
+eq(dynamicIdentity().ok, false, "未知不能误报身份已关闭");
+delete dynamicPrompt.config.includeHarnessIdentity;
+eq(dynamicIdentity().actual, null, "缺失配置保持未知");
+eq(dynamicIdentity().ok, false, "缺失配置不能误报关闭");
 eq(okReport.checks.map((c) => c.id), [
   "approval.policy",
   "permission.danger-full-access.approval",

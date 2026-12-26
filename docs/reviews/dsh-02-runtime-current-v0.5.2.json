@@ -1,0 +1,5343 @@
+{
+  "generatedAt": "2026-12-26T19:35:48.669Z",
+  "pluginVersion": "0.5.2",
+  "node": "v24.24.0",
+  "scope": "Current source, official complete dependencies; separate core and full service runs. Disposable state and patch targets; no Web server or paid model.",
+  "candidate": {
+    "fingerprint": "47558af4a0c945b825817aa34b337334596c40e3663bff7a061b6d1f5f1eb25d",
+    "files": 100
+  },
+  "harnessFingerprint": "a1f598417c20f0fff278013e5118dcc14e2b73d945c1eb6b42fabb7598e7b113",
+  "unchanged": true,
+  "completeMatrix": true,
+  "passed": true,
+  "totals": {
+    "versions": 12,
+    "cases": 252,
+    "assertions": 2330,
+    "skipped": 0,
+    "failed": 0,
+    "coreCases": 48,
+    "fullCases": 204
+  },
+  "versions": [
+    {
+      "version": "0.2.0-rc.1",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.0-rc.1",
+        "integrity": "sha512-F6hKNVoGgBDIzSiyRaIlobq4UD6cwxUjh+nwXqcDmufDh87TE1izsYzs8L5cZNpF2JmPnFM1mXRNnRJ0cs43ng=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 37,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 153,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": true,
+            "mode": "assembly",
+            "reason": null
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "assembly",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ed62d573b8cc6d7ed3e3cb7932dbf5e237f5a603b3cc9d9e586187db00e821cc",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "234db45e1b3f8c683b5bc1f551948b2a2ec52a6468c7b6937725a23f1c0e0d96",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f46a48b3422927eea5605a70b78502e06ef9ceaa29d7a73f4a7f742361ff51c8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.0-rc.2",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.0-rc.2",
+        "integrity": "sha512-EAJ3gPNcVt/uv8X19PMm9NkVhWgT7xXNMk0UKCVm+IQ5rpSQOcsMUa0HWlnYYVybKMsccjcRB21vVVsaXQ6IdA=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 37,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 153,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": true,
+            "mode": "assembly",
+            "reason": null
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "assembly",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ff422afac6ba85f89afa985d921aed0b603feb354a05a549c48eae04cf0d2f57",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "00c4814d63f3d1e2754eb09144832d19b30499d6ea444730473f740b587948c2",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "9132c8a8053ee82b9fb1ded4f98c85cf557f288a15a85c552c6b1fb319ead120",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b9aa39474de83115cf890dd7f8904cf0d59df0811cb335ab85565a04f1aac93",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "87ea85e2fb5318bf1f826db9a1c88c1b26d3ea328027a7f32b211880c4d62b9d",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "40f47709337c3c205d4e09e647f8588f4977e66f6d52f019b3cc7ef81159d84f",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "ed62d573b8cc6d7ed3e3cb7932dbf5e237f5a603b3cc9d9e586187db00e821cc",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "022f1d13e25aeb3c18e10407d84c69e018c1c05a65c9ee36ed14d89b185a4fa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "234db45e1b3f8c683b5bc1f551948b2a2ec52a6468c7b6937725a23f1c0e0d96",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f46a48b3422927eea5605a70b78502e06ef9ceaa29d7a73f4a7f742361ff51c8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.1-rc.1",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.1-rc.1",
+        "integrity": "sha512-ce+4rnRuhkheK8++2EGm0CjHKVfF7IjUk4DO/NydRS8inAM8A0GFGQmX3cWKM4OzzbT+diIMyOiDuA1wYAZioA=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.1-rc.2",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.1-rc.2",
+        "integrity": "sha512-tvY+yhfKRifthbqPe/OK0AYxM5ZkvqfYq/jMYgJcEUxiRRL1Vwra3Ti5TB6AXgSWQdiPHYh/Vp6SJa9yHwMNuw=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.1-rc.3",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.1-rc.3",
+        "integrity": "sha512-H+E9HLnHf7fJqzen84Z9Bq8ggb5xbrcbyhZjXTJLE9NabHr3zteGvTRvdvGkxPl4ov80is4WLglFmSo+/olJjg=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.1-rc.4",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.1-rc.4",
+        "integrity": "sha512-8gxl6zOi6vx1sDolH+vjh9txrpbXD+t74Z2YfWkEBtR3xP2YEtk0bbLkgLZRnYQgDxCoXitXyXDKn5k0+6iXrg=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.1-rc.5",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.1-rc.5",
+        "integrity": "sha512-WkyJZv4zl9sCAxSzRctGm58m0rilGqwR6pniBiLOz5CPDfHfDuAUicg0AAazXI7oj/Cph6/cjNTncA/rpLTXpw=="
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.2-rc.1",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.2-rc.1",
+        "integrity": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6fad466aa1f7aa64bfa038681ead5721f66c88e9891e25d357d2b8edbccd5494",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "8673b5cfadfbb6e6ce0bcb341d0ea2877adc2986eab1c2b6c8baf32726534c92",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "9ece3e7b04d5526441e2439431d769acf67abc46fa49de000dd9c792893eb5e7",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "8673b5cfadfbb6e6ce0bcb341d0ea2877adc2986eab1c2b6c8baf32726534c92",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6fad466aa1f7aa64bfa038681ead5721f66c88e9891e25d357d2b8edbccd5494",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "8eb1674f9c3c2e336efae7ecc734d5197dc8b80bc29f1f1d61bfe0b5a1472188",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "08f06dac668d2639e963753c127230ec8818b47be72e5aed7f5bf637c9f6c16e",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "346f832224737cd9ab1b5e37d111ae232fdd78b5ab892fa3179c112baf6f0a22",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6f0fdc6a6e4cd2bc9d969ba582636729ade450e415f0fc20bbef9da3f65823f3",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.2-rc.2",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.2-rc.2",
+        "integrity": "sha512-J727r2C471x2cYXGjqZ0D9T1ZyaYQDFH/Ynx8iq+85oslM4nky5YTBnbAuTtxMhW7nhY8wuAEfjjFCQ+K6Swgw==",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "08f06dac668d2639e963753c127230ec8818b47be72e5aed7f5bf637c9f6c16e",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a8d2138bb274bd982079df14a615f6c0d5d7589c9faeae81973128a72293b6de",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.2-rc.3",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.2-rc.3",
+        "integrity": "sha512-S+4oUYVKWuc1SCMMp1mpUa2llxVy0o9gIgp7TDg/Ea7PuvXVkAfnykqSH1/oDXVB+y5VzEm0QIJulo1LIB3qRg==",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6384b5f1e21404e997a41a31a22a079c9533f2ddc1ffd9148e684884ff62eb74",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "08f06dac668d2639e963753c127230ec8818b47be72e5aed7f5bf637c9f6c16e",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a8d2138bb274bd982079df14a615f6c0d5d7589c9faeae81973128a72293b6de",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.2-rc.4",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.2-rc.4",
+        "integrity": "sha512-DRJaTWIk4ObkDOHxld+XjFgHdKzX5UApE7PjzE/Espy44m1fT4pY7LRJCMDCFD+ArIJ+Gwl1FL9g1/UlMwNvpw==",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "08f06dac668d2639e963753c127230ec8818b47be72e5aed7f5bf637c9f6c16e",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a8d2138bb274bd982079df14a615f6c0d5d7589c9faeae81973128a72293b6de",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "status": "passed",
+      "officialPackage": {
+        "version": "0.2.2-rc.5",
+        "integrity": "sha512-cNbp12tLYLUTXaVli7zwwMjzmmEVCD1PRldg4oKtXM4+lFYckcaliMS2PU/FoThB4iAN/fKOSID0nrtRZU4Gjw==",
+        "engines": {
+          "node": ">=24.9.0"
+        }
+      },
+      "core": {
+        "passed": 4,
+        "assertions": 39,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "core:routes-independent-rewrite-and-import",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:session-scope-framing-and-next-turn",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:delete-body-clears-reference-preserves-combination",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "core:complete-mode-and-unsupported-settings",
+            "status": "passed",
+            "dependencies": [
+              "session-projection",
+              "session",
+              "agent",
+              "system-prompt",
+              "tools",
+              "tool-executor-native",
+              "llm",
+              "agent-loop"
+            ]
+          }
+        ],
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            }
+          ]
+        }
+      },
+      "full": {
+        "passed": 17,
+        "assertions": 156,
+        "skipped": 0,
+        "failed": 0,
+        "completed": true,
+        "fullyVerified": true,
+        "cases": [
+          {
+            "name": "guard:cross-session-and-turn",
+            "status": "passed",
+            "dependencies": [
+              "agent-loop",
+              "agent",
+              "llm",
+              "session",
+              "system-prompt",
+              "tools",
+              "session-projection"
+            ]
+          },
+          {
+            "name": "persona:disabled",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:community",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:disabledGroup",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOff",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:conditionalOn",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:empty",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "persona:complete",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:persona-routes",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "framing:templates-scope-every-step-and-mode",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona",
+              "agent-loop",
+              "agent",
+              "llm",
+              "tools",
+              "agent-preset-registry"
+            ]
+          },
+          {
+            "name": "core:import-and-rollback",
+            "status": "passed",
+            "dependencies": []
+          },
+          {
+            "name": "capabilities:actual-context-tool-text-and-settings",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "system-prompt",
+              "agent-loop"
+            ]
+          },
+          {
+            "name": "approval:policy-exemption-and-audit",
+            "status": "passed",
+            "dependencies": [
+              "user-approval",
+              "agent-loop",
+              "session",
+              "system-prompt",
+              "agent",
+              "llm",
+              "tools"
+            ]
+          },
+          {
+            "name": "evidence:request-reply-and-existing-session-update",
+            "status": "passed",
+            "dependencies": [
+              "llm",
+              "agent-loop",
+              "session",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "strong:checks-patch-new-process-and-recovery",
+            "status": "passed",
+            "dependencies": [
+              "sandbox",
+              "user-approval",
+              "sandbox-policy",
+              "permission-presets",
+              "system-prompt"
+            ]
+          },
+          {
+            "name": "core:unload-removes-projection",
+            "status": "passed",
+            "dependencies": [
+              "system-prompt",
+              "persona"
+            ]
+          },
+          {
+            "name": "management:native-profile-persistence-and-loader-reconciliation",
+            "status": "passed",
+            "dependencies": [
+              "app-boot",
+              "plugin-manager",
+              "user-approval",
+              "system-prompt"
+            ]
+          }
+        ],
+        "featureResults": {
+          "toolText": {
+            "supported": false,
+            "mode": "unavailable",
+            "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+          },
+          "contextPolicy": {
+            "supported": true,
+            "mode": "supplement",
+            "reason": null
+          },
+          "requestEvidence": {
+            "supported": true,
+            "comparison": "unknown",
+            "reply": "observed"
+          },
+          "hostPatch": {
+            "supported": true,
+            "id": 1,
+            "requiresRestart": true
+          }
+        },
+        "host": {
+          "basis": "source-markers",
+          "modified": [],
+          "files": [
+            {
+              "name": "system-prompt",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "619c2f5d6291377e85eb2a682476ab5fa96a2c5e03230fbf0ed6c4d06fa704ac",
+              "approvalBypass": false
+            },
+            {
+              "name": "persona",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5",
+              "approvalBypass": false
+            },
+            {
+              "name": "user-approval",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-loop",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "f09f60814d4e96a880f41b9fc3832f33c56a28f954f48810d8439ce83ad6ffa8",
+              "approvalBypass": false
+            },
+            {
+              "name": "llm",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bc2a39dea1174c2b2dc0641f08094f840d3a1e414bef42ac93c945f7235d7ead",
+              "approvalBypass": false
+            },
+            {
+              "name": "session",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+              "approvalBypass": false
+            },
+            {
+              "name": "tools",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "bf71a6ce1e95c5dfba06be7f69827bab19c5d2d9cf272875d92013ba2a8dadb0",
+              "approvalBypass": false
+            },
+            {
+              "name": "agent-preset-registry",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18",
+              "approvalBypass": false
+            },
+            {
+              "name": "session-projection",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6ed6c37be5e1bea75b0e8b01c4a58fa819297d25158107a6e051d4048c8f601b",
+              "approvalBypass": false
+            },
+            {
+              "name": "sandbox-policy",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4",
+              "approvalBypass": false
+            },
+            {
+              "name": "permission-presets",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "08f06dac668d2639e963753c127230ec8818b47be72e5aed7f5bf637c9f6c16e",
+              "approvalBypass": false
+            },
+            {
+              "name": "app-boot",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "a8d2138bb274bd982079df14a615f6c0d5d7589c9faeae81973128a72293b6de",
+              "approvalBypass": false
+            },
+            {
+              "name": "plugin-manager",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "33cbad2bdce9679a9f4fbebe072db87ecbb162e0ceb93237f6a627de07d3ab74",
+              "approvalBypass": false
+            },
+            {
+              "name": "tool-executor-native",
+              "status": "unmarked",
+              "markers": [],
+              "sha256": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599",
+              "approvalBypass": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "boundaries": [
+    "Local current-source service validation, not new release CI or installed tgz verification.",
+    "No per-version Web server or browser acceptance; no external model or paid request.",
+    "Tool text adjustment is supported only on the tested 0.2.0 path; 0.2.1 and 0.2.2 reject unsupported activation and retain native schema.",
+    "Request evidence observes llm/stream input, not adapter HTTP projection; missing named-section origins stay unknown; fixed replies do not prove model adherence.",
+    "Sandbox patches were applied and restored only on disposable source copies, with independent Node processes; the daily installation was not patched."
+  ],
+  "dailyHost": {
+    "checkedAt": "2026-12-26T19:36:33.311Z",
+    "dataFiles": 11,
+    "dataUnchanged": true,
+    "sandboxUnchanged": true,
+    "installedPluginUnchanged": true,
+    "remainingMatrixHosts": 0,
+    "httpStatus": 401
+  },
+  "verification": {
+    "npmTest": "passed",
+    "harnessCheck": "passed",
+    "syntaxFiles": 178,
+    "propsFiles": 20,
+    "docsAssertions": 184,
+    "packDryRun": {
+      "version": "0.5.2",
+      "files": 97,
+      "testsAndTempsExcluded": true
+    },
+    "diffCheck": "passed"
+  }
+}

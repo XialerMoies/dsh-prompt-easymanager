@@ -108,3 +108,28 @@ eq((await injector.inspectPrompt("missing")).outcome, "unavailable"); eq(assembl
 eq((await injector.inspectPrompt("selected")).sections, [{ name: "native", text: "native body" }]); eq(assemblies, 1);
 injector.disposeAll();
 console.log(`会话装配核对：${checks} assertions passed`);
+
+const { createRequestEvidence } = await import("./lib/request-evidence.mjs");
+reset();
+deps.requestEvidence = createRequestEvidence();
+let compared = await review("s1");
+eq(compared.evidence.comparison?.status, "unobserved", "当前装配和历史调用必须单独核对");
+async function* fixed() { yield { type: "text-delta", text: "fixed, not a compliance judgment" }; yield { type: "finish", reason: { kind: "stop" } }; }
+const messages = [{ role: "system", content: actual.sections.map(s => ({ type: "text", text: s.text })),
+  source: { kind: "system-prompt", sections: actual.sections.map((s, contentIndex) => ({ name: s.name, contentIndex, state: "active", order: 10 })) } }];
+for await (const _ of deps.requestEvidence.observe({ sessionId: "s1", provider: "fixture", model: "first", messages }, fixed)) {}
+compared = await review("s1");
+eq(compared.evidence.comparison.status, "matched", "具名请求正文与当前装配逐段一致");
+eq(compared.evidence.adherence.status, "unverified", "固定回复不能验证模型遵循");
+actual.sections[0].text = "new assembly after editing";
+eq((await review("s1")).evidence.comparison.status, "different", "保存后旧回复不冒充新配置结果");
+actual.sections[0].text = "body";
+actual.update = { provider: "fixture", model: "second", mode: "not-declared" };
+eq((await review("s1")).evidence.comparison.status, "different-model", "旧模型的调用不归给新模型");
+delete actual.update;
+during = () => { state.presets.p.name = "changed during review"; };
+compared = await review("s1");
+eq(compared.evidence.assembly.status, "unobserved", "并发修改时撤销当前装配结论");
+eq(compared.evidence.comparison.status, "unknown", "并发修改不能沿用匹配结论");
+delete deps.requestEvidence;
+console.log(`会话装配与调用关联：${checks} assertions passed`);

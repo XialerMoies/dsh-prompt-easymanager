@@ -19,8 +19,8 @@ import {
   revertPatch,
   appendAudit,
 } from "./apply.mjs";
-import { PURGE_MARK, PATCHES, patchById } from "./patches.mjs";
-import { BOOT_ID, backupOperations } from "./recovery.mjs";
+import { PURGE_MARK, PATCHES, patchById, patchesForVersion } from "./patches.mjs";
+import { BOOT_ID, backupOperations, prepareRevert, inside } from "./recovery.mjs";
 
 export function backupRoot() {
   return join(dshHome(), "dsh-prompt-easymanager", "backups");
@@ -51,10 +51,11 @@ export function purgeInTargets(pluginsRoot, patches = PATCHES) {
  * 只读规划：给面板看。
  * @returns {{ok:boolean, hostVersion:string|null, purge:Array, patches:Array, tally:object, backupBytes:number}}
  */
-export function planHost(pluginsRoot, patches = PATCHES) {
+export function planHost(pluginsRoot, patches = null) {
   if (!pluginsRoot) {
     return { ok: false, reason: "未定位宿主目录", hostVersion: null, purge: [], patches: [], tally: {}, backupBytes: 0 };
   }
+  patches ??= patchesForVersion(hostVersion(pluginsRoot));
   const purge = purgeInTargets(pluginsRoot, patches);
   const { plans, tally } = planAll(patches, pluginsRoot);
   const patched = plans.map((plan) => {
@@ -187,4 +188,20 @@ export function listBackups() {
   } catch {
     return [];
   }
+}
+
+// Read-only preflight; restoration repeats all checks immediately before writing.
+export function recoveryPlans(pluginsRoot) {
+  if (!pluginsRoot) return [];
+  return listBackups().slice(0, 10).map((name) => {
+    let id = null;
+    try {
+      const backup = inside(backupRoot(), join(backupRoot(), name));
+      id = JSON.parse(readFileSync(inside(backup, join(backup, "manifest.json")), "utf8")).patchId;
+      const patch = patchById(id);
+      if (!patch) throw new Error("无法识别备份补丁");
+      const result = prepareRevert(patch, { pluginsRoot, backup, backupRoot: backupRoot(), hostVersion: hostVersion(pluginsRoot) });
+      return { id, name, backup, at: result.manifest.createdAt, status: result.files.some(row => row.needsRestore) ? "ready" : "restored" };
+    } catch (error) { return { id, name, status: "blocked", reason: error.message }; }
+  });
 }

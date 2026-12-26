@@ -37,7 +37,7 @@ if (path === STATE_PATH && request.method === "POST") {
   writeState({ global: { ...state.global, enabled: next } });
   syncInjector(ctx);
   diag.lastToggle = next ? "enabled" : "disabled";
-  return jsonOf({ ok: true, enabled: next, note: next ? "已启用你的提示词配置" : "已切回 dsh 原始提示词" });
+  return jsonOf({ ok: true, enabled: next, note: next ? "全局注入已启用，已有会话从下一次请求更新。" : "全局注入已关闭；已有会话从下一次请求更新，旧历史保留。" });
 }
 
 if (path === STATE_PATH && request.method === "GET") {

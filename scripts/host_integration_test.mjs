@@ -1007,7 +1007,7 @@ const TMP_ID = "zz-test-only";
   ok(Array.isArray(out.prompts) && out.prompts.length >= 4, "工具回报提示词清单");
   ok(Array.isArray(out.sessions), "工具回报会话状态");
   eq(out.liveAgents.rootsCount, 1, "工具回报存活 agent（当前实例有 1 个）");
-  ok(out.notes.some((n) => n.includes("下一步即生效")), "工具说明含生效时机");
+  ok(out.notes.some((n) => n.includes("下一次请求更新") && n.includes("旧历史保留") && n.includes("模型遵循需单独核对")), "工具说明区分请求更新和模型遵循");
   ok(out.notes.some((n) => n.includes("全局默认")), "工具说明含全局默认");
   ok(t.description.includes("个人提示词"), "工具描述可读");
   ok(t.parameters.additionalProperties === false, "工具无参数");

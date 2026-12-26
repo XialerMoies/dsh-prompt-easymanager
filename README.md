@@ -20,12 +20,12 @@ DSH 的系统提示词由多个段落组成。这个插件把个人提示词、�
 
 ## 安装
 
-当前发行版本为 0.5.2。可使用下方固定标签命令，或按[安装与更新](docs/install.md)安装发行版 tgz。
+当前发行版本为 0.5.3。可使用下方固定标签命令，或按[安装与更新](docs/install.md)安装发行版 tgz。
 
 使用 DSH 从 GitHub 安装：
 
 ```powershell
-dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
+dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.3
 ```
 
 将 `web` 换成实际使用的 DSH profile 名称。安装或更新完成后重启 DSH Web。
@@ -50,7 +50,7 @@ dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
 
 提醒降级时，模型可能在切换预设、撤回或关闭注入后继续沿用第一轮规则。关闭注入不清除历史；需要从第一轮使用新配置时，先应用预设，再新建会话。本机小样本已出现“发送正确、回复仍沿用旧规则”的情况。
 
-运行设置中的“当前宿主能力清单”分别显示接口支持、单项验证记录和冲突。“工作增强＋补丁入口”只说明启用哪些入口，DSH 0.3 不支持旧源码补丁，不代表所有增强已验证。
+运行设置中的“当前宿主能力清单”分别显示接口支持、单项验证记录和冲突。“兼容性详情 > 宿主补丁”提供显式应用与备份恢复；DSH 0.3.0-rc.1～rc.5 已逐版适配独立的沙箱权限升级补丁，后续未验证版本拒绝应用。开启入口不会自动应用补丁。
 
 修改常用设置会为变化正文另存副本，不覆盖其他预设共用的原文；关闭选项或删除预设不删除库中正文。Markdown 格式 4 保留设置，兼容导出可只保留正文与组合。
 
@@ -67,7 +67,7 @@ dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
 - 预设、会话选择和提示词库保存在 `$DSH_HOME` 下，升级或卸载插件不会删除这些用户数据。
 - 提示词库位于 `$DSH_HOME/prompts/`，状态文件为 `$DSH_HOME/dsh-prompt-easymanager-state.json`。
 - 改动插件代码后需要重启 DSH；保存提示词后重新加载，已经引用它的预设在后续装配时使用新正文。保存或切换编辑对象不会自动改变预设分配。
-- 已逐版通过 DSH 0.2.0-rc.1～rc.2、0.2.1-rc.1～rc.5、0.2.2-rc.1～rc.5、0.3.0-rc.1～rc.5 共 17 个 RC 的核心验收；逐版证据与增强能力限制见 [权限说明](docs/permissions.md)。本轮不含逐版浏览器或真实模型效果验收。
+- 已逐版通过 DSH 0.2.0-rc.1～rc.2、0.2.1-rc.1～rc.5、0.2.2-rc.1～rc.5、0.3.0-rc.1～rc.5 和 0.4.0-rc.1 共 18 个 RC 的本地完整服务验收；历史发行包记录、逐版证据与增强能力限制见 [权限说明](docs/permissions.md)。不含逐版浏览器或真实模型效果验收。
 - 按宿主实际接口处理增量提示词更新；新版 DSH 支持补充审批 context，工具描述调整因会话作用域覆盖会绕过宿主工具限制而保持关闭。完整提示词模式保留宿主原文，已保存改写显示为未应用。
 - 核心提示词管理与可选增强的验证范围不同，以 `package.json` 和 [权限说明](docs/permissions.md) 为准；不将提示词接口一致当成全部增强能力都已验证。
 

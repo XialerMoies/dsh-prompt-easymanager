@@ -1,0 +1,1426 @@
+{
+  "generatedAt": "2026-12-26T18:52:27.068Z",
+  "pluginVersion": "0.5.2",
+  "node": "v24.24.0",
+  "scope": "Exact official DSH packages with complete dependencies; full service suite, sandbox patch apply/new-process/recovery; no per-version browser or live-model test.",
+  "candidate": {
+    "fingerprint": "5e79283ef9feaf50c0e7ca8afebc09cb5fe08e090c0acbf27eac1bbb3c65c171",
+    "files": 100
+  },
+  "unchanged": true,
+  "completeMatrix": true,
+  "passed": true,
+  "totals": {
+    "versions": 5,
+    "cases": 65,
+    "assertions": 1010,
+    "skipped": 0,
+    "failed": 0
+  },
+  "versions": [
+    {
+      "version": "0.3.0-rc.1",
+      "status": "passed",
+      "scope": "full",
+      "passed": 13,
+      "assertions": 202,
+      "skipped": 0,
+      "failed": 0,
+      "fullyVerified": true,
+      "cases": [
+        {
+          "name": "modern:preexisting-agents-and-core-routes",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "system-prompt",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:framing-sort-scope-literals-and-withdrawal",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-rewrite-and-restore",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-library-import-delete-and-retirement",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:complete-mode-is-preserved",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent"
+          ]
+        },
+        {
+          "name": "modern:feature-controls-require-adapted-observation",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "user-approval"
+          ]
+        },
+        {
+          "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "agent-loop",
+            "llm",
+            "system-prompt",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:approval-switch-exemption-and-audit",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:tool-description-and-live-approval-context",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:request-evidence-coexistence",
+          "status": "passed",
+          "dependencies": [
+            "llm",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:sandbox-patch-apply-restart-recover",
+          "status": "passed",
+          "dependencies": [
+            "sandbox"
+          ]
+        },
+        {
+          "name": "modern:unload-retires-committed-framing",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:profile-management-persistence-and-reload",
+          "status": "passed",
+          "dependencies": [
+            "app-boot",
+            "plugin-manager",
+            "system-prompt",
+            "user-approval"
+          ]
+        }
+      ],
+      "host": {
+        "basis": "source-markers",
+        "files": [
+          {
+            "name": "system-prompt",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+          },
+          {
+            "name": "persona",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+          },
+          {
+            "name": "agent",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+          },
+          {
+            "name": "agent-loop",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6"
+          },
+          {
+            "name": "session-store",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+          },
+          {
+            "name": "session-data-persisted",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+          },
+          {
+            "name": "session-projection",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "f1ed5371f3dc1cefbbc739be8d9f1588db814ca3e915dc3d4b743c903c18a853"
+          },
+          {
+            "name": "llm",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+          },
+          {
+            "name": "tools",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+          },
+          {
+            "name": "tool-registry-native",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "59aae95cdc712e67579e51d3b034a045cea24de45ef5287e94731eef37d0f382"
+          },
+          {
+            "name": "agent-preset-registry",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+          },
+          {
+            "name": "user-approval",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+          },
+          {
+            "name": "plugin-manager",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+          },
+          {
+            "name": "app-boot",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38bf4048eb3e9a74007dd0fc74226fbeb72d724eb6c9ec0424f689028aae9554"
+          },
+          {
+            "name": "sandbox",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+          }
+        ]
+      },
+      "officialPackage": {
+        "hostIntegrity": "sha512-phmaf91dmom0fQ7aHhLz37fV8jl6NAbpZYCUd3/g8AJ6ifwRvly5bWRr9nzgoAFPJ/n0SGiGgJG9ksaSLmWPKA==",
+        "sandboxIntegrity": "sha512-+5I69yJ+kpFVPE/6jt/G7ZESOa6H799Wdi+ot1MYCs8j00N5lOh52r2RL3XbXSRVRmnFBL42k5tU/L9Es7tWAg==",
+        "sandboxSha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+        "hostEngines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    },
+    {
+      "version": "0.3.0-rc.2",
+      "status": "passed",
+      "scope": "full",
+      "passed": 13,
+      "assertions": 202,
+      "skipped": 0,
+      "failed": 0,
+      "fullyVerified": true,
+      "cases": [
+        {
+          "name": "modern:preexisting-agents-and-core-routes",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "system-prompt",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:framing-sort-scope-literals-and-withdrawal",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-rewrite-and-restore",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-library-import-delete-and-retirement",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:complete-mode-is-preserved",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent"
+          ]
+        },
+        {
+          "name": "modern:feature-controls-require-adapted-observation",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "user-approval"
+          ]
+        },
+        {
+          "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "agent-loop",
+            "llm",
+            "system-prompt",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:approval-switch-exemption-and-audit",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:tool-description-and-live-approval-context",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:request-evidence-coexistence",
+          "status": "passed",
+          "dependencies": [
+            "llm",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:sandbox-patch-apply-restart-recover",
+          "status": "passed",
+          "dependencies": [
+            "sandbox"
+          ]
+        },
+        {
+          "name": "modern:unload-retires-committed-framing",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:profile-management-persistence-and-reload",
+          "status": "passed",
+          "dependencies": [
+            "app-boot",
+            "plugin-manager",
+            "system-prompt",
+            "user-approval"
+          ]
+        }
+      ],
+      "host": {
+        "basis": "source-markers",
+        "files": [
+          {
+            "name": "system-prompt",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+          },
+          {
+            "name": "persona",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+          },
+          {
+            "name": "agent",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+          },
+          {
+            "name": "agent-loop",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+          },
+          {
+            "name": "session-store",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+          },
+          {
+            "name": "session-data-persisted",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+          },
+          {
+            "name": "session-projection",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad"
+          },
+          {
+            "name": "llm",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+          },
+          {
+            "name": "tools",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+          },
+          {
+            "name": "tool-registry-native",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "59aae95cdc712e67579e51d3b034a045cea24de45ef5287e94731eef37d0f382"
+          },
+          {
+            "name": "agent-preset-registry",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+          },
+          {
+            "name": "user-approval",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+          },
+          {
+            "name": "plugin-manager",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+          },
+          {
+            "name": "app-boot",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+          },
+          {
+            "name": "sandbox",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+          }
+        ]
+      },
+      "officialPackage": {
+        "hostIntegrity": "sha512-BJ0uIr5IzKTt3ngON6wwzl1SNTTmU4PMFmPO3lpaxOGgfk7Mrk765Xie+Wptmm7lK9wWVs004+iVaTmuPkAM/A==",
+        "sandboxIntegrity": "sha512-A1u2NXIL3kPMXEwvQmwbzvckATocnZWKtYDsHNkK7Hg60Q4SU07a2/CZ8qW/AW2LgXv2lH7Tm7nw/B0xL8pDBg==",
+        "sandboxSha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+        "hostEngines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    },
+    {
+      "version": "0.3.0-rc.3",
+      "status": "passed",
+      "scope": "full",
+      "passed": 13,
+      "assertions": 202,
+      "skipped": 0,
+      "failed": 0,
+      "fullyVerified": true,
+      "cases": [
+        {
+          "name": "modern:preexisting-agents-and-core-routes",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "system-prompt",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:framing-sort-scope-literals-and-withdrawal",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-rewrite-and-restore",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-library-import-delete-and-retirement",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:complete-mode-is-preserved",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent"
+          ]
+        },
+        {
+          "name": "modern:feature-controls-require-adapted-observation",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "user-approval"
+          ]
+        },
+        {
+          "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "agent-loop",
+            "llm",
+            "system-prompt",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:approval-switch-exemption-and-audit",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:tool-description-and-live-approval-context",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:request-evidence-coexistence",
+          "status": "passed",
+          "dependencies": [
+            "llm",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:sandbox-patch-apply-restart-recover",
+          "status": "passed",
+          "dependencies": [
+            "sandbox"
+          ]
+        },
+        {
+          "name": "modern:unload-retires-committed-framing",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:profile-management-persistence-and-reload",
+          "status": "passed",
+          "dependencies": [
+            "app-boot",
+            "plugin-manager",
+            "system-prompt",
+            "user-approval"
+          ]
+        }
+      ],
+      "host": {
+        "basis": "source-markers",
+        "files": [
+          {
+            "name": "system-prompt",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+          },
+          {
+            "name": "persona",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+          },
+          {
+            "name": "agent",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+          },
+          {
+            "name": "agent-loop",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+          },
+          {
+            "name": "session-store",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+          },
+          {
+            "name": "session-data-persisted",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+          },
+          {
+            "name": "session-projection",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad"
+          },
+          {
+            "name": "llm",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+          },
+          {
+            "name": "tools",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+          },
+          {
+            "name": "tool-registry-native",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a"
+          },
+          {
+            "name": "agent-preset-registry",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+          },
+          {
+            "name": "user-approval",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+          },
+          {
+            "name": "plugin-manager",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+          },
+          {
+            "name": "app-boot",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+          },
+          {
+            "name": "sandbox",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+          }
+        ]
+      },
+      "officialPackage": {
+        "hostIntegrity": "sha512-ASBp5S7iLwPiXq4F2ieQm7dxuXJllid2BcKgxkI2kkOUBIZBXbXblhIBP44Oes+Uq/j5189J6/nIPgcXTNPxUA==",
+        "sandboxIntegrity": "sha512-1F2mnWz+lC9vOZPsou2xcadYel/KhO88ftcaxe53K4ZU2sgcM2RPwFhA69pst93YjwNA0E7fih0DyIkC1ZvtZg==",
+        "sandboxSha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+        "hostEngines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    },
+    {
+      "version": "0.3.0-rc.4",
+      "status": "passed",
+      "scope": "full",
+      "passed": 13,
+      "assertions": 202,
+      "skipped": 0,
+      "failed": 0,
+      "fullyVerified": true,
+      "cases": [
+        {
+          "name": "modern:preexisting-agents-and-core-routes",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "system-prompt",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:framing-sort-scope-literals-and-withdrawal",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-rewrite-and-restore",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-library-import-delete-and-retirement",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:complete-mode-is-preserved",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent"
+          ]
+        },
+        {
+          "name": "modern:feature-controls-require-adapted-observation",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "user-approval"
+          ]
+        },
+        {
+          "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "agent-loop",
+            "llm",
+            "system-prompt",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:approval-switch-exemption-and-audit",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:tool-description-and-live-approval-context",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:request-evidence-coexistence",
+          "status": "passed",
+          "dependencies": [
+            "llm",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:sandbox-patch-apply-restart-recover",
+          "status": "passed",
+          "dependencies": [
+            "sandbox"
+          ]
+        },
+        {
+          "name": "modern:unload-retires-committed-framing",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:profile-management-persistence-and-reload",
+          "status": "passed",
+          "dependencies": [
+            "app-boot",
+            "plugin-manager",
+            "system-prompt",
+            "user-approval"
+          ]
+        }
+      ],
+      "host": {
+        "basis": "source-markers",
+        "files": [
+          {
+            "name": "system-prompt",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+          },
+          {
+            "name": "persona",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+          },
+          {
+            "name": "agent",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+          },
+          {
+            "name": "agent-loop",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+          },
+          {
+            "name": "session-store",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+          },
+          {
+            "name": "session-data-persisted",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+          },
+          {
+            "name": "session-projection",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad"
+          },
+          {
+            "name": "llm",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+          },
+          {
+            "name": "tools",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+          },
+          {
+            "name": "tool-registry-native",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a"
+          },
+          {
+            "name": "agent-preset-registry",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+          },
+          {
+            "name": "user-approval",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+          },
+          {
+            "name": "plugin-manager",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+          },
+          {
+            "name": "app-boot",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+          },
+          {
+            "name": "sandbox",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+          }
+        ]
+      },
+      "officialPackage": {
+        "hostIntegrity": "sha512-oFCpk2UMNSwwVECCq7HIbOD7zwg7z9CXkaDKXhUd00AdsE7fG6WFd4P32AN+qmO+uwvloK5QqHMReu1823p37Q==",
+        "sandboxIntegrity": "sha512-liGlBqjVqjpuPFCj9+79DHpWh9BfjTaY6HiiGD3n0KxGtu0v6rnhoE4g7OlJOdw6kB4BLTpVtCphryXAx3MwCA==",
+        "sandboxSha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+        "hostEngines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    },
+    {
+      "version": "0.3.0-rc.5",
+      "status": "passed",
+      "scope": "full",
+      "passed": 13,
+      "assertions": 202,
+      "skipped": 0,
+      "failed": 0,
+      "fullyVerified": true,
+      "cases": [
+        {
+          "name": "modern:preexisting-agents-and-core-routes",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "system-prompt",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:framing-sort-scope-literals-and-withdrawal",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-rewrite-and-restore",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:ordinary-library-import-delete-and-retirement",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "agent-loop",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:complete-mode-is-preserved",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent"
+          ]
+        },
+        {
+          "name": "modern:feature-controls-require-adapted-observation",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent",
+            "user-approval"
+          ]
+        },
+        {
+          "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+          "status": "passed",
+          "dependencies": [
+            "agent",
+            "agent-loop",
+            "llm",
+            "system-prompt",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:approval-switch-exemption-and-audit",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:tool-description-and-live-approval-context",
+          "status": "passed",
+          "dependencies": [
+            "user-approval",
+            "agent-loop",
+            "agent",
+            "llm",
+            "system-prompt",
+            "session-store",
+            "tools",
+            "tool-registry-native"
+          ]
+        },
+        {
+          "name": "modern:request-evidence-coexistence",
+          "status": "passed",
+          "dependencies": [
+            "llm",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:sandbox-patch-apply-restart-recover",
+          "status": "passed",
+          "dependencies": [
+            "sandbox"
+          ]
+        },
+        {
+          "name": "modern:unload-retires-committed-framing",
+          "status": "passed",
+          "dependencies": [
+            "system-prompt",
+            "agent-loop",
+            "agent",
+            "llm",
+            "tools",
+            "tool-registry-native",
+            "session-store"
+          ]
+        },
+        {
+          "name": "modern:profile-management-persistence-and-reload",
+          "status": "passed",
+          "dependencies": [
+            "app-boot",
+            "plugin-manager",
+            "system-prompt",
+            "user-approval"
+          ]
+        }
+      ],
+      "host": {
+        "basis": "source-markers",
+        "files": [
+          {
+            "name": "system-prompt",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+          },
+          {
+            "name": "persona",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+          },
+          {
+            "name": "agent",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+          },
+          {
+            "name": "agent-loop",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+          },
+          {
+            "name": "session-store",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+          },
+          {
+            "name": "session-data-persisted",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+          },
+          {
+            "name": "session-projection",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad"
+          },
+          {
+            "name": "llm",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+          },
+          {
+            "name": "tools",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+          },
+          {
+            "name": "tool-registry-native",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a"
+          },
+          {
+            "name": "agent-preset-registry",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+          },
+          {
+            "name": "user-approval",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+          },
+          {
+            "name": "plugin-manager",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+          },
+          {
+            "name": "app-boot",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+          },
+          {
+            "name": "sandbox",
+            "status": "unmarked",
+            "markers": [],
+            "approvalBypass": false,
+            "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+          }
+        ]
+      },
+      "officialPackage": {
+        "hostIntegrity": "sha512-EhmlJGikusfAdsk1JNXL6xZB56KL534ABYAzPFAX+/iRoiJuWrFE1ODtIp3goasOMCK6bVOShf0CNhHvO3K85g==",
+        "sandboxIntegrity": "sha512-+WphfOss/xQ//9xK7EZzI3rAb1F0gMvb1UWCe6NU0eS6kxZjnN2DkHT7F0prcjO1y7qZZG3LjClUjLWWDVuPZQ==",
+        "sandboxSha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+        "hostEngines": {
+          "node": "^24.22.3 || >=26.13.1"
+        }
+      }
+    }
+  ],
+  "deployment": {
+    "version": "0.5.2",
+    "dsh": "0.3.0-rc.2",
+    "phase": "ready",
+    "runtimeFingerprint": "6d17f8183d4a00cd82b273efe739c406d12587a8bc9ab65f4735168c446473d3",
+    "runtimeFiles": 89,
+    "shippedFiles": 97,
+    "shippedFilesMatch": true,
+    "dataFiles": 11,
+    "dataUnchangedExceptLoadTime": true,
+    "sandboxUnchanged": true,
+    "browser": {
+      "passed": true,
+      "host": "0.3.0-rc.2",
+      "port": 3080,
+      "checks": [
+        "management opened",
+        "runtime status refreshed",
+        "host capabilities table",
+        "strong entry remains off",
+        "patch remains unapplied",
+        "apply button disabled without entry",
+        "no captured page errors"
+      ],
+      "liveModelCalls": 0
+    }
+  },
+  "limitations": [
+    "Local source validation, not a new CI run or release archive validation.",
+    "Only the existing 3080 rc.2 instance received browser checks.",
+    "Sandbox apply, independent-process load and recovery ran on disposable source copies.",
+    "No live-model calls or model compliance claims.",
+    "Tool-description adjustment remains unsupported on these modern hosts."
+  ]
+}

@@ -2,10 +2,10 @@
 
 ## 安装发布版本
 
-当前发行版本为 0.5.2。可从固定 tag 安装，或下载发行版 tgz 按下一节安装；也可显式跟随开发分支。
+当前发行版本为 0.5.3。可从固定 tag 安装，或下载发行版 tgz 按下一节安装；也可显式跟随开发分支。
 
 ```powershell
-dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
+dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.3
 ```
 
 将 `web` 换成实际 Profile 名称。安装或更新后重启 DSH Web。可用版本见 [发行版列表](https://github.com/XialerMoies/dsh-prompt-easymanager/releases)。
@@ -15,14 +15,14 @@ dsh plugin --profile web add github:XialerMoies/dsh-prompt-easymanager#v0.5.2
 从对应发行版下载 `.tgz`，在该文件所在目录运行：
 
 ```powershell
-dsh plugin --profile web add "file:./dsh-prompt-easymanager-0.5.2.tgz"
+dsh plugin --profile web add "file:./dsh-prompt-easymanager-0.5.3.tgz"
 ```
 
 文件名应与实际下载的附件一致；也可以使用带引号的绝对 `file:` 路径。
 
 ## 更新
 
-固定标签不会自动跳到新标签。升级发布版本时，把安装命令中 `#v0.5.2` 换成目标发行版标签，再执行 `add`。
+固定标签不会自动跳到新标签。升级发布版本时，把安装命令中 `#v0.5.3` 换成目标发行版标签，再执行 `add`。
 
 如果希望跟随开发分支，可以显式安装 `#main`：
 

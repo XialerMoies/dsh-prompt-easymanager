@@ -7,6 +7,7 @@
 // 这里只读不写。
 import { activeRow, rowState, CAPABILITIES_ROW, STRONG_ROW } from "./runtime.mjs";
 import { readCapabilities } from "./state.mjs";
+import { hostVersion } from "../host-patch/apply.mjs";
 
 export const EXPECT = Object.freeze({
   approvalPolicy: "ask",
@@ -85,12 +86,19 @@ export function verifyStrong(env = {}) {
   }
 
   if (prompt) {
+    // DSH 0.4 stores this setting in a Volatile; older hosts expose a boolean.
+    let identity = null;
+    try {
+      const setting = prompt.config?.includeHarnessIdentity;
+      const value = typeof setting?.get === "function" ? setting.get() : setting;
+      if (typeof value === "boolean") identity = value;
+    } catch { /* An unreadable setting remains unknown. */ }
     add(
       "system-prompt.includeHarnessIdentity",
-      prompt?.config?.includeHarnessIdentity !== true,
+      identity === false,
       "只是信息项：true 会把 harness 身份句加回来（EM 的 L1 改写仍然能压过它）",
       false,
-      prompt?.config?.includeHarnessIdentity ?? null,
+      identity,
     );
   }
 
@@ -106,6 +114,15 @@ export function strongStatus(env = {}) {
   if (rowState(STRONG_ROW) === "failed") return { enabled: false, status: "failed", ok: false, checks: [], message: "强模式加载失败，请查看入口错误" };
   if (!strong) return { enabled: false, status: "inactive", ok: null, checks: [], message: "强模式未启用" };
   try {
+    const version = strong.pluginsRoot ? hostVersion(strong.pluginsRoot) : null;
+    const parts = /^(\d+)\.(\d+)\./.exec(version || "");
+    if (parts && (Number(parts[1]) > 0 || Number(parts[2]) >= 3)) {
+      // Modern entries expose explicit patch operations, not the legacy global overlay.
+      const conflict = env.purgeDetected === true;
+      return { enabled: true, status: conflict ? "config-required" : "ready", ok: !conflict,
+        checks: conflict ? [{ id: "purge.conflict", ok: false, severity: "error", why: "目标存在 purge 改动，请先恢复后核对补丁计划。" }] : [],
+        message: conflict ? "宿主补丁存在冲突" : "补丁入口已加载；是否应用以补丁状态为准" };
+    }
     const report = verifyStrong({ ...env, rowsPresent: (id) => Boolean(activeRow(id)) });
     const caps = activeRow(CAPABILITIES_ROW);
     const state = readCapabilities();

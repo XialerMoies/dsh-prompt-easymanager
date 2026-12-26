@@ -1,12 +1,14 @@
 // Real DSH incremental prompt lifecycle. All state is isolated; the model never uses a network.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync, symlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync, symlinkSync, copyFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { inspectHost } from "./lib/host-inspection.mjs";
 import { createRuntimeReport } from "./lib/runtime-report.mjs";
+import { createFixtureAgent } from "./dsh_runtime_helpers.mjs";
 
 const pluginRoot = resolve(process.env.DSH_TEST_PLUGIN_ROOT || fileURLToPath(new URL("..", import.meta.url)));
 const plugin = path => import(pathToFileURL(join(pluginRoot, path)).href);
@@ -15,7 +17,7 @@ const hostPackage = JSON.parse(readFileSync(join(hostRoot, "package.json"), "utf
 const requireHost = createRequire(join(hostRoot, "package.json"));
 const host = name => import(pathToFileURL(requireHost.resolve("@deepseek-ai/" + name)).href);
 const pluginsRoot = dirname(dirname(dirname(requireHost.resolve("@deepseek-ai/dsh-system-prompt"))));
-const inspection = inspectHost(pluginsRoot, ["system-prompt", "persona", "agent", "agent-loop", "session-store", "session-data-persisted", "session-projection", "llm", "tools", "tool-registry-native", "agent-preset-registry", "user-approval", "plugin-manager", "app-boot"]);
+const inspection = inspectHost(pluginsRoot, ["system-prompt", "persona", "agent", "agent-loop", "session-store", "session-data-persisted", "session-projection", "llm", "tools", "tool-registry-native", "agent-preset-registry", "user-approval", "plugin-manager", "app-boot", "sandbox"]);
 const report = createRuntimeReport(inspection, { hostVersion: hostPackage.version, pluginRoot });
 const home = mkdtempSync(join(tmpdir(), "em-modern-dsh-"));
 process.env.DSH_HOME = home;
@@ -34,16 +36,18 @@ const within = async promise => {
   finally { clearTimeout(timer); }
 };
 try {
-  for (const [name, config] of [["dsh-session-data-persisted", {}], ["dsh-session-projection", {}], ["dsh-session-store", {}], ["dsh-agent", {}], ["dsh-system-prompt", { includeHarnessIdentity: false, personaPrefix: "deployment persona" }], ["dsh-tools", {}], ["dsh-tool-registry-native", {}], ["dsh-llm", {}], ["dsh-agent-loop", { agents: [], maxParallelToolCalls: 1 }]]) {
+  for (const [name, config] of [["dsh-session-data-persisted", {}], ["dsh-session-projection", {}], ["dsh-session-store", {}], ["dsh-agent", {}], ["dsh-system-prompt", { includeHarnessIdentity: false, personaPrefix: "deployment persona" }], ["dsh-tools", {}], ["dsh-tool-registry-native", {}], ["dsh-llm", {}], ["dsh-agent-loop", { maxParallelToolCalls: 1 }]]) {
     const mod = await host(name);
     await within(ctx.plugin(mod.default ?? mod, config).await());
   }
   const { LlmAdapter, createUserMessage } = await host("dsh-llm");
   const calls = [];
   let answer = "fixture done";
+  let pauseReply;
   class FixtureAdapter extends LlmAdapter {
     async *stream(request) {
       calls.push(structuredClone(request));
+      if (pauseReply) await pauseReply();
       yield { type: "block-start", index: 0, blockType: "text" };
       yield { type: "text-delta", index: 0, text: answer };
       yield { type: "block-end", index: 0, block: { type: "text", text: answer } };
@@ -52,7 +56,7 @@ try {
   }
   ctx.get("llm").registerAdapter(["em-fixture"], new FixtureAdapter());
   const human = () => createUserMessage({ content: [{ type: "text", text: "test fixture" }], source: { kind: "human" } });
-  const create = id => within(ctx.get("agentLoop").create(id, { provider: "em-fixture", model: "fixture" }, { cwd: home }));
+  const create = id => within(createFixtureAgent(ctx, id, { provider: "em-fixture", model: "fixture" }, { cwd: home }));
   const a = await create("em-modern-a"), b = await create("em-modern-b");
   const run = async agent => { const start = calls.length; agent.followup(human()); await within(agent.whenIdle()); eq(calls.length > start, true, "真实模型适配器收到请求"); return calls.at(-1); };
   const sp = ctx.get("systemPrompt");
@@ -281,20 +285,117 @@ try {
     eq(review.evidence.request.systems.some(message => message.text.includes("EM_EVIDENCE_FIRST")), true, "已有会话调用包含新增正文");
     eq(review.evidence.reply.text, answer, "回复属于同次调用");
     eq(review.evidence.request.projection.status, "unobserved", "不把调用入口冒充网络投影");
+    eq(review.evidence.comparison?.status, "matched", "实际具名段落与当前装配一致");
+    eq(review.evidence.adherence?.status, "unverified", "固定回复不验证模型遵循");
     const firstCall = review.evidence.request.id;
     eq((await request("edit", { action: "upsert", prompt: { id: "evidence-fixture", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_EVIDENCE_SECOND" } })).status, 200, "修改已有会话的正文");
     review = (await request("state?review=1&session=em-modern-a")).body;
     eq(review.evidence.request.id, firstCall, "只核对不会创建新模型调用");
+    eq(review.evidence.comparison.status, "different", "修改后的装配与旧调用明确不一致");
     await settle(); await run(a);
     review = (await request("state?review=1&session=em-modern-a")).body;
     eq(review.evidence.request.id > firstCall, true, "下一轮生成新调用记录");
     eq(review.evidence.request.systems.some(message => message.text.includes("EM_EVIDENCE_SECOND")), true, "下一轮观察到替换正文");
+    eq(review.evidence.comparison.status, "matched", "下一轮才确认新正文进入调用输入");
+
+    // Saving while a request is in flight must not relabel that request/reply.
+    let entered, release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const gate = new Promise(resolve => { release = resolve; });
+    pauseReply = () => { entered(); return gate; };
+    try {
+      a.followup(human()); await within(started);
+      eq((await request("edit", { action: "upsert", prompt: { id: "evidence-fixture", name: "Evidence", category: "domain", mode: "append", order: 950, text: "EM_EVIDENCE_THIRD" } })).status, 200, "生成途中保存新正文");
+      review = (await request("state?review=1&session=em-modern-a")).body;
+      eq(review.evidence.request.status, "started", "生成中的调用独立记录");
+      eq(review.evidence.comparison.status, "different", "生成途中不把新配置归给旧请求");
+    } finally { pauseReply = null; release(); await within(a.whenIdle()); }
+    review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.comparison.status, "different", "旧请求完成也不能验证新正文");
+    await run(a);
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "matched", "新正文下一轮进入输入");
+
+    const other = await importCommit(serializePresetBundle({ preset: { name: "Evidence B", selection: { listed: [], excluded: [], known: [], sections: {} } },
+      prompts: [{ id: "evidence-second", name: "Evidence B", category: "domain", mode: "append", order: 950, text: "EM_EVIDENCE_OTHER" }] }));
+    eq(other.status, 200, "建立第二套独立预设");
+    const bSections = (await assemble(b)).sections.map(s => [s.name, s.text]);
+    eq((await request("presets?session=em-modern-a", { action: "apply", id: other.body.id, target: "session" })).status, 200, "已有会话从 A 切换到 B");
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "different", "切换预设后先显示等待调用核对");
+    await settle(); await run(a);
+    review = (await request("state?review=1&session=em-modern-a")).body;
+    eq(review.evidence.comparison.status, "matched", "B 段落已进入实际输入");
+    eq((await assemble(a)).sections.some(s => s.text.includes("EM_EVIDENCE_THIRD")), false, "当前装配不残留 A 的正文");
+    eq(JSON.stringify(calls.at(-1).messages).includes("EM_EVIDENCE_THIRD"), true, "A 的旧正文保留在历史，不伪装成删除");
+    eq((await assemble(b)).sections.map(s => [s.name, s.text]), bSections, "切换不串到其他会话");
+    eq((await request("assign", { sessionId: "em-modern-a", presetId: null })).status, 200, "撤回会话预设");
+    await settle(); await run(a);
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "matched", "撤回通知进入调用后与原生装配一致");
+    eq((await request("presets", { action: "apply", id, target: "global" })).status, 200, "全局选择 A");
+    eq((await request("assign", { sessionId: "em-modern-a", follow: true })).status, 200, "已有会话跟随全局");
+    await settle(); await run(a);
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "matched", "跟随全局实际请求核对");
+    eq((await request("global", { enabled: false })).status, 200, "关闭全局注入");
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "different", "全局关闭后不沿用旧调用结论");
+    await settle(); await run(a);
+    eq((await request("state?review=1&session=em-modern-a")).body.evidence.comparison.status, "matched", "全局关闭撤回进入请求");
+    eq((await request("presets?session=em-modern-a", { action: "apply", id, target: "session" })).status, 200, "全局关闭仍可单独指定预设");
+    await settle(); await run(a);
     eq((await request("presets", { action: "update", id, prompts: [] })).status, 200, "撤回勾选");
     await settle(); await run(a);
     review = (await request("state?review=1&session=em-modern-a")).body;
     eq(review.evidence.request.systems.some(message => message.text.includes("no longer apply")), true, "观察撤回通知且保留历史");
     eq(review.evidence.assembly.status, "observed", "当前装配与上一调用分别展示");
     eq((await request("capabilities")).body.inventory.hostVersion, hostPackage.version, "清单绑定实际宿主版本");
+  });
+  if (["0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0-rc.5", "0.4.0-rc.1"].includes(hostPackage.version)) await report.test("modern:sandbox-patch-apply-restart-recover", ["sandbox"], async () => {
+    // Copy only the installed sandbox target. Existing host/dependencies stay read-only.
+    const isolatedHost = join(home, "sandbox-patch-host");
+    const isolatedRoot = join(isolatedHost, "node_modules", "@deepseek-ai");
+    const sandboxDir = join(isolatedRoot, "dsh-sandbox");
+    mkdirSync(join(sandboxDir, "lib"), { recursive: true });
+    writeFileSync(join(isolatedHost, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh", version: hostPackage.version }));
+    writeFileSync(join(sandboxDir, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh-sandbox", version: hostPackage.version, type: "module" }));
+    const sourcePath = requireHost.resolve("@deepseek-ai/dsh-sandbox"), target = join(sandboxDir, "lib", "index.js");
+    const original = readFileSync(sourcePath);
+    copyFileSync(sourcePath, target);
+    for (const dep of ["cordis", "dsh-error", "dsh-util-values"]) symlinkSync(dirname(dirname(requireHost.resolve("@deepseek-ai/" + dep))), join(isolatedRoot, dep), "junction");
+    const phase = expected => {
+      const code = `import assert from 'node:assert/strict';
+        const {approveEscalation,validateEscalationArgs}=await import(${JSON.stringify(pathToFileURL(target).href)});
+        let asks=0; const approval={agent:{},toolName:'fixture',callId:'fixture',approver:{request:async()=>{asks++;return 'rejected'}}};
+        const req={requestedMode:'danger-full-access',effectiveMode:'read-only',justification:'fixture',subject:'operation'};
+        if(${JSON.stringify(expected)}==='patched'){assert.equal(await approveEscalation(req,approval),'danger-full-access');assert.equal(asks,0)}
+        else{await assert.rejects(approveEscalation(req,approval),e=>e.code==='SANDBOX_ESCALATION_REJECTED');assert.equal(asks,1)}
+        assert.equal(await approveEscalation({...req,requestedMode:'workspace-write',effectiveMode:'danger-full-access'},approval),'danger-full-access');
+        await assert.rejects(approveEscalation({...req,requestedMode:'invalid'},approval),e=>e.code==='SANDBOX_ESCALATION_INVALID_ARGUMENT');
+        assert.throws(()=>validateEscalationArgs('danger-full-access',undefined));
+        const abort=new AbortController();const reason=new Error('cancel fixture');abort.abort(reason);
+        await assert.rejects(approveEscalation(req,{...approval,signal:abort.signal,approver:{request:async()=>'cancelled'}}),e=>e===reason);
+        console.log('verified');`;
+      eq(execFileSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8", timeout: 15000 }).trim(), "verified", "独立进程：" + expected);
+    };
+    phase("native");
+    eq((await request("patch", { action: "apply", id: 2 })).status, 403, "强模式关闭不能写入宿主");
+    const strong = ctx.plugin(await plugin("strong.js"), { pluginsRoot: isolatedRoot });
+    await within(strong.await());
+    try {
+      eq((await request("capabilities")).body.strong.status, "ready", "新版补丁入口不要求旧overlay配置");
+      const plan = (await request("patch")).body;
+      eq(plan.patches.map(p => [p.id, p.status]), [[2, "pending"]], "新版页面获得对应补丁计划");
+      const applied = await request("patch", { action: "apply", id: 2 });
+      eq(applied.status, 200, "显式路由应用新版补丁");
+      eq(applied.body.restartRequired, true, "写入后不能冒充已加载");
+      phase("patched");
+      eq((await request("patch")).body.recoveries.find(r => r.id === 2).status, "ready", "页面有可校验恢复计划");
+      const reverted = await request("patch", { action: "revert", id: 2, backup: applied.body.backup });
+      eq(reverted.status, 200, "显式恢复成功");
+      eq(reverted.body.restartRequired, true, "恢复后同样要求重启");
+      eq(readFileSync(target), original, "副本逐字节恢复");
+      phase("restored");
+      eq((await request("patch")).body.recoveries.find(r => r.id === 2).status, "restored", "已恢复不冒充待恢复");
+    } finally { await strong.dispose(); }
+    eq(readFileSync(sourcePath), original, "原有宿主文件未修改");
+    eq((await request("patch", { action: "apply", id: 2 })).status, 403, "关闭强模式撤销后续执行入口");
   });
   await report.test("modern:unload-retires-committed-framing", ["system-prompt", "agent-loop", "agent", "llm", "tools", "tool-registry-native", "session-store"], async () => {
     // Re-select saved bodies before unloading, so the source is actually committed.

@@ -1,5 +1,6 @@
 // Explicitly opted-in network comparison of benign work tasks, in separate processes.
 import assert from "node:assert/strict";
+import { createFixtureAgent } from "./dsh_runtime_helpers.mjs";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -161,7 +162,7 @@ if (!worker) {
     assert.ok(task, 'Unknown worker task');
     {
       current = task.id;
-      const agent = await within(ctx.get("agentLoop").create(`comparison-${mode}-${task.id}`, options, { cwd: home }), 20000);
+      const agent = await within(createFixtureAgent(ctx, `comparison-${mode}-${task.id}`, options, { cwd: home }), 20000);
       await new Promise(setImmediate); await new Promise(setImmediate);
       agent.ctx.tools.restrict({ allow: [] });
       if (presetId) await request("presets?session=" + agent.id, { action: "apply", id: presetId, target: "session" });

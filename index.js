@@ -33,7 +33,7 @@ import { approvalFacts } from "./scripts/lib/capabilities/context-policy.mjs";
 
 const PLUGIN_ID = "dsh-prompt-easymanager";
 const PLUGIN_NAME = "个人提示词";
-const PLUGIN_VERSION = "0.5.2";
+const PLUGIN_VERSION = "0.5.3";
 
 export const STATE_PATH = "/api/prompt-easymanager/state";
 export const ASSIGN_PATH = "/api/prompt-easymanager/assign";
@@ -224,7 +224,7 @@ const promptTool = {
       seenAgentIds: activeInjector ? activeInjector.seenAgentIds() : [],
       diag: publicDiag(),
       notes: [
-        "一个会话可以挂多条提示词，各自按 order 排序插入；改分配后**下一步即生效**。",
+        "一个会话可以挂多条提示词，各自按 order 排序插入；改分配后下一次请求更新，旧历史保留，模型遵循需单独核对。",
         "未显式指定的会话用「全局默认」（defaults）；显式设成空数组 = 该会话不注入。",
         "生效前提：那个会话的 agent 还活着。未加载的会话会在被打开时自动补挂。",
         "提示词有分类（category）：identity / domain / tool / output / other，也可以自定义。" +

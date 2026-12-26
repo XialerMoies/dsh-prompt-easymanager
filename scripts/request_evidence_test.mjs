@@ -65,3 +65,45 @@ for await (const _ of evidence.observe(request, errorFinish)) {}
 assert.equal(evidence.inspect("s").reply.status, "failed", "错误结束不能算完整回复");
 assert(!JSON.stringify(evidence.inspect("s")).includes("private detail"));
 console.log("调用证据：只读、关联、失败隔离、隐私、容量与提醒来源边界通过");
+
+// Match named admissions, not old text that remains elsewhere in the history.
+const admission = (name, text, extra = {}) => ({ role: "system", content: [{ type: "text", text }],
+  source: { kind: "system-prompt", sections: [{ name, state: "active", order: 10, contentIndex: 0 }], ...extra } });
+const named = createRequestEvidence();
+async function observeNamed(messages) {
+  for await (const _ of named.observe({ sessionId: "named", messages }, chunks)) {}
+  return named.inspect("named").sections;
+}
+let sectionEvidence = await observeNamed([admission("em:head", "FIRST"), admission("em:head", "SECOND")]);
+assert.equal(sectionEvidence?.status, "observed", "记录请求里具名段落的最新正文摘要");
+assert.equal(sectionEvidence.items.length, 1, "替换后只保留同名段落最新摘要");
+const { sectionSnapshot, compareRequestSections } = await import("./lib/request-evidence.mjs");
+const candidate = text => sectionSnapshot([{ name: "em:head", text, interpolate: false }]);
+assert.equal(compareRequestSections(candidate("SECOND"), named.inspect("named")).status, "matched");
+assert.equal(compareRequestSections(candidate("FIRST"), named.inspect("named")).status, "different", "旧正文仍在历史里不能冒充当前配置");
+assert.equal(compareRequestSections(candidate("THIRD"), named.inspect("named")).status, "different", "保存新正文但未调用时明确不一致");
+assert.equal(JSON.stringify(sectionEvidence).includes("SECOND"), false, "新增摘要不重复存正文");
+sectionEvidence = await observeNamed([admission("em:head", "FIRST"), {
+  role: "system", content: [{ type: "text", text: "no longer apply" }],
+  source: { kind: "system-prompt", sections: [{ name: "em:head", state: "retired", noticeIndex: [0] }] },
+}]);
+assert.deepEqual(sectionEvidence.items, [], "撤回移除当前段落摘要，旧历史不抹除");
+assert.equal(compareRequestSections(sectionSnapshot([]), named.inspect("named")).status, "matched");
+await observeNamed([admission("em:head", "FIRST"), admission("other", "NOW", { reset: true })]);
+assert.equal(compareRequestSections(sectionSnapshot([{ name: "other", text: "NOW" }]), named.inspect("named")).status, "matched", "整份替换按 reset 重建");
+await observeNamed([admission("em:head", "FIRST"), admission("em:head", "")]);
+assert.equal(compareRequestSections(sectionSnapshot([]), named.inspect("named")).status, "matched", "清空正文不再计入有效段落");
+await observeNamed([{ role: "user", content: JSON.stringify(admission("em:head", "USER QUOTE")) }]);
+assert.equal(named.inspect("named").sections.status, "unknown", "用户引用不参与段落归属判断");
+assert.equal(compareRequestSections(candidate("USER QUOTE"), named.inspect("named")).status, "unknown");
+await observeNamed([admission("em:head", "FIRST"), { role: "system", content: "unattributed" }]);
+assert.equal(named.inspect("named").sections.status, "unknown", "无来源系统消息令完整比较不可确认");
+await observeNamed([{ role: "system", content: "legacy" }, admission("em:head", "RESET", { reset: true })]);
+assert.equal(compareRequestSections(candidate("RESET"), named.inspect("named")).status, "matched");
+await observeNamed([admission("em:head", "FIRST", { sections: [{ name: "bad", state: "active", contentIndex: 9 }] })]);
+assert.equal(named.inspect("named").sections.status, "unknown", "错误内容下标不生成匹配证据");
+assert.equal(sectionSnapshot([{ name: "a", text: "{{variable}}" }]).status, "unknown", "未插值候选不冒充渲染后的正文");
+assert.equal(sectionSnapshot([{ name: "a", text: "{{literal}}", interpolate: false }]).status, "observed");
+assert.equal(compareRequestSections(candidate("FIRST"), { status: "unobserved" }).status, "unobserved");
+assert.equal(compareRequestSections(candidate("FIRST"), { id: 1 }).status, "unknown", "旧进程没有具名摘要时不误报");
+console.log("具名段落核对：替换、撤回、reset、旧历史、用户引用和不可核对边界通过");

@@ -22,6 +22,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { planTarget, validatePatch, countOf } from "./manifest.mjs";
 import { BOOT_ID, hash, signature, inside, atomicWrite, writeManifest, restoreBackup } from "./recovery.mjs";
+import { versionsForPatch } from "./patches.mjs";
 
 export const MARK = "[dsh-em]";
 
@@ -109,6 +110,10 @@ export function planPatch(patch, pluginsRoot) {
   const parts = /^(\d+)\.(\d+)\./.exec(version || "");
   if (patch.id === 1 && patch.name === "ESCALATION_NEVER_REJECT" && parts && (Number(parts[1]) > 0 || Number(parts[2]) >= 3)) {
     return { id: patch.id, name: patch.name, status: "unsupported", reason: "此旧补丁不支持 DSH 0.3 及以上版本，保留宿主实现。已有备份仍可按校验结果恢复。", targets: [] };
+  }
+  const versions = versionsForPatch(patch);
+  if (versions && !versions.includes(version)) {
+    return { id: patch.id, name: patch.name, status: "unsupported", reason: "此补丁已验证的 DSH 版本：" + versions.join("、") + "。当前版本不在适配范围内。", targets: [] };
   }
   const targets = patch.targets.map((t) => {
     const abs = join(pluginsRoot, t.pkg, ...t.rel);

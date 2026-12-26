@@ -67,6 +67,8 @@ jobs:
       - run: npm install --ignore-scripts
       - name: Verify installed artifact on the exact official DSH release
         env:
+          # 3.1.2 metadata is published but its official tarball returns 404.
+          DSH_TEST_DEPENDENCY_SNAPSHOT: eventsource-parser-3.1.1
           DSH_RELEASE_VERSION: ${{ matrix.dsh-version }}
           DSH_RELEASE_REPORT_DIR: ${{ runner.temp }}/em-compat-report
         run: npm run release:check

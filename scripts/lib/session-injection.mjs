@@ -6,6 +6,7 @@ import { isFraming, framingMode, describeFraming } from "./prompt-framing.mjs";
 export { sessionKey } from "./session-identity.mjs";
 import { previewSession } from "./session-preview.mjs";
 import { inspectSessionSystemUpdate } from "./system-prompt-update.mjs";
+import { sectionSnapshot } from "./request-evidence.mjs";
 
 import { listSectionsForAgent } from "./session-sections.mjs";
 
@@ -412,7 +413,7 @@ export function createSessionInjector({
         if (typeof sp?.assemble !== "function") return { outcome: "unavailable", reason: "宿主未提供该会话的装配接口。" };
         const assembly = await sp.assemble({ agent, scope: agent });
         if (!Array.isArray(assembly?.sections)) return { outcome: "unavailable", reason: "宿主未返回可核对的段落。" };
-        return { outcome: "ok", sessionId: sessionIdOf(agent), mode: framingMode(sp, agent), update: await inspectSessionSystemUpdate(agent),
+        return { outcome: "ok", sessionId: sessionIdOf(agent), mode: framingMode(sp, agent), update: await inspectSessionSystemUpdate(agent), sectionSnapshot: sectionSnapshot(assembly.sections),
           sections: assembly.sections.map((s) => ({ name: s.name, text: s.text ?? "" })) };
       } catch (error) { return { outcome: "unavailable", reason: "装配核对失败：" + error.message }; }
     },

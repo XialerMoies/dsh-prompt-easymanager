@@ -1,5 +1,6 @@
 import { presetForSession } from "../presets.mjs";
 import { editorRevision } from "../editor-revision.mjs";
+import { sectionSnapshot, compareRequestSections } from "../request-evidence.mjs";
 
 // Inspect only the explicitly selected session. No model request or history edit.
 export async function handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag, requestEvidence }) {
@@ -46,13 +47,21 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
       assembly: { status: actual.outcome === "ok" ? "observed" : "unobserved", source: "systemPrompt.assemble", note: "当前保存内容的装配候选；未发送，不保证等于下一次请求。" },
       request: evidence,
       reply: evidence.reply ?? { status: "unobserved", text: "" },
+      adherence: { status: "unverified", note: "模型遵循：未验证。" },
+      comparison: compareRequestSections(actual.outcome === "ok" ? actual.sectionSnapshot ?? sectionSnapshot(actual.sections) : null, evidence),
       update: actual.update ?? null,
     } };
+  if (evidence.id && actual.update?.provider && actual.update?.model &&
+    (evidence.provider !== actual.update.provider || evidence.model !== actual.update.model)) {
+    selected.evidence.comparison = { status: "different-model", note: "模型已切换，当前模型尚无对应调用记录。" };
+  }
   if (actual.outcome !== "ok") return jsonOf({ ...base, ...selected, status: "unverified", reason: actual.reason, rows: [] });
   library.reload();
   const now = readState();
   if (snapshot !== editorRevision({ global: now.global, assignments: now.assignments, presets: now.presets, sectionOverrides: now.sectionOverrides }) ||
     promptSnapshot !== editorRevision(prompts.map(({ id }) => ({ id, prompt: library.resolve(id) })))) {
+    selected.evidence.assembly.status = "unobserved";
+    selected.evidence.comparison = { status: "unknown", note: "核对期间内容发生变化，请重新核对。" };
     return jsonOf({ ...base, ...selected, status: "unverified", reason: "核对期间保存内容发生变化，请重新核对。", rows: [] });
   }
   const sections = actual.sections;

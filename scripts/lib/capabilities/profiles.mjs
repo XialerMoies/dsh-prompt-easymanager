@@ -24,7 +24,7 @@ export const CAPABILITY_PROFILES = [
   {
     id: "full",
     name: "工作增强＋补丁入口",
-    description: "开启工作增强及旧版补丁入口；DSH 0.3 不支持旧补丁，其他能力也须逐项核对。",
+    description: "开启工作增强及补丁入口；补丁需按当前宿主规划，单独应用后重启。",
     settings: { guard: { retryMax: 2 }, approvalGrant: true, toolText: false, contextPolicy: false },
     entries: { capabilities: true, strong: true },
     templates: ["behavior", "environment"],

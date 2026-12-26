@@ -293,6 +293,7 @@ window.__ModuleLoader__.load({
         var setSessionId = sessionState[1];
         var sessionMenu = react.useState(false);
         var exemptMenu = react.useState(false);
+        var patchState = react.useState(null), patchIntent = patchState[0], setPatchIntent = patchState[1];
         var mounted = react.useRef(true);
         var lock = react.useRef(false);
         var sequence = react.useRef(0);
@@ -333,6 +334,22 @@ window.__ModuleLoader__.load({
             }
             return null;
           }).then(function (result) { lock.current = false; if (mounted.current) setBusy(false); return result; });
+        }
+        function executePatch() {
+          if (lock.current || !patchIntent) return Promise.resolve(null);
+          var body = patchIntent;
+          lock.current = true; setBusy(true); setErr(null); setMessage(""); setPatchIntent(null); ++sequence.current;
+          return fetchJson(routes.patch, body).then(function (reply) {
+            if (mounted.current) setMessage(reply.restartRequired ? "宿主文件已更新，请重启 DSH。" : "操作已完成。");
+          }).catch(function (error) {
+            if (mounted.current) setErr((error.body && error.body.changed ? "宿主文件已部分变化；" : "") + String(error.message || error));
+          }).then(function () {
+            return fetchJson(routes.patch, undefined, true).then(function (next) {
+              if (mounted.current) setData(function (previous) { return Object.assign({}, previous, { patch: next }); });
+            }).catch(function (error) {
+              if (mounted.current) { setData(function (previous) { return Object.assign({}, previous, { patch: { ok: false, reason: "请刷新后核对补丁状态" } }); }); setErr(function (previous) { return (previous ? previous + "；" : "") + "状态读取失败：" + String(error.message || error); }); }
+            });
+          }).then(function () { lock.current = false; if (mounted.current) setBusy(false); });
         }
         // Settings and the host entry are separate writes. Keep only the unfinished intent on failure.
         function saveAll() {
@@ -411,7 +428,6 @@ window.__ModuleLoader__.load({
         var behavior = rows.find(function (row) { return row.id === "dsh-prompt-easymanager-capabilities"; });
         var management = data && data.capabilities.management || [];
         var behaviorControl = management.find(function (item) { return behavior && item.id === behavior.id; });
-        var patchSupport = data && data.capabilities.inventory && data.capabilities.inventory.items.find(function (item) { return item.id === "host-patch"; });
         var hasDraft = Object.keys(draft).length > 0;
         function changeEntry(id, enabled) { return save({ action: "entry", id: id, enabled: enabled }, false); }
         function stageEntry(id, enabled) {
@@ -466,17 +482,32 @@ window.__ModuleLoader__.load({
             })),
             ]),
           ]) : null;
+        var executablePlan = (patch.patches || []).some(function (item) { return item.status === "pending" || item.status === "applied"; }) || (patch.recoveries || []).some(function (item) { return item.status === "ready"; });
         controlsProps.legacy = h("details", { key: "entries", className: "dpe-runtime-details dpe-runtime-subdetails" }, [
-            h("summary", { key: "title" }, "旧版补丁入口"),
+            h("summary", { key: "title" }, "宿主补丁"),
             h("div", { key: "body", className: "dpe-runtime-section-body" }, [
-            h("div", { key: "purpose", className: "dpe-runtime-note" }, "用于修改旧版 DSH 的程序文件；关闭入口不会撤销已打补丁。"),
-            patchSupport && patchSupport.support === "legacy-only" ? h("div", { key: "unsupported", className: "dpe-runtime-note" }, patchSupport.boundary) : null,
+            h("div", { key: "purpose", className: "dpe-runtime-note" }, "修改宿主程序文件；关闭入口不会恢复原文件。"),
+            patch.hostVersion ? h("div", { key: "host", className: "dpe-runtime-note" }, "DSH " + patch.hostVersion + " · 应用与恢复后需重启") : null,
             rows.filter(function (row) { return row.id === "dsh-prompt-easymanager-strong"; }).map(function (row) {
               var control = management.find(function (item) { return item.id === row.id; });
               var configured = control && control.configuredEnabled === true || row.configuration && row.configuration.enabled === true;
-              return rowLine(row, control && patchSupport && patchSupport.support === "legacy-only" && !configured && !row.present ? Object.assign({}, control, { editable: false, reason: "当前 DSH 不支持旧版补丁。" }) : control, busy || hasDraft, changeEntry);
+              return rowLine(row, control && !executablePlan && !configured && !row.present ? Object.assign({}, control, { editable: false, reason: "当前没有可应用或恢复的补丁。" }) : control, busy || hasDraft, changeEntry);
             }),
-            h("div", { key: "scope", className: "dpe-runtime-note" }, "开关立即保存；不会自动应用或回滚补丁。"),
+            h("div", { key: "scope", className: "dpe-runtime-note" }, "入口开关立即保存；补丁需单独应用。"),
+            patch.ok === false ? h("div", { key: "unavailable", className: "dpe-runtime-alert" }, patch.reason || "补丁状态读取失败") : null,
+            (patch.patches || []).map(function (item) { return h("div", { key: "patch-" + item.id, className: "dpe-runtime-option" }, [
+              h("div", { key: "text" }, [h("div", { key: "name" }, item.id === 2 ? "沙箱权限升级自动批准" : item.id === 1 ? "旧版沙箱权限升级" : item.name),
+                h("div", { key: "status", className: "dpe-runtime-note" }, (patchLabels[item.status] || "待核对") + (item.reason ? " · " + item.reason : "")),
+                item.status === "pending" && !patch.writable ? h("div", { key: "enable", className: "dpe-runtime-note" }, "先启用强模式入口。") : null]),
+              item.status === "pending" ? h(ActionButton, { key: "apply", variant: "outline", disabled: busy || hasDraft || !patch.writable, onClick: function () { if (!busy && !hasDraft && patch.writable) setPatchIntent({ action: "apply", id: item.id }); } }, "应用补丁") : null,
+            ]); }),
+            (patch.recoveries || []).length ? h("details", { key: "recoveries", className: "dpe-runtime-details dpe-runtime-subdetails" }, [h("summary", { key: "title" }, "备份恢复"),
+              (patch.recoveries || []).map(function (item) { return h("div", { key: item.name, className: "dpe-runtime-option" }, [
+                h("div", { key: "text" }, [h("div", { key: "name", title: item.name }, "#" + (item.id || "?") + " · " + (item.at ? new Date(item.at).toLocaleString() : item.name)),
+                  h("div", { key: "state", className: "dpe-runtime-note" }, item.status === "ready" ? "备份校验通过" : item.status === "restored" ? "已恢复" : "不可恢复：" + item.reason)]),
+                item.status === "ready" ? h(ActionButton, { key: "restore", variant: "outline", disabled: busy || hasDraft || !patch.writable, onClick: function () { if (!busy && !hasDraft && patch.writable) setPatchIntent({ action: "revert", id: item.id, backup: item.backup }); } }, "恢复原文件") : null,
+              ]); }),
+            ]) : null,
             ]),
           ]);
         controlsProps.compatibilityDetails = h("details", { key: "compatibility-technical", className: "dpe-runtime-details dpe-runtime-subdetails" }, [
@@ -486,17 +517,11 @@ window.__ModuleLoader__.load({
                 var labels = { active: "已挂载", disabled: "已关闭", conflict: "功能冲突", unavailable: "不可用", unsupported: "不支持", unknown: "待核对" };
                 return h("div", { key: feature.id + index, className: "dpe-runtime-diagnostic" }, [h(Tag, { key: "tag", tone: feature.status === "conflict" ? "warning" : "neutral" }, feature.name + " · " + (labels[feature.status] || "未知")), h("span", { key: "reason", className: "dpe-runtime-note" }, feature.reason)]);
               })]) : null,
-              h("section", { key: "patch" }, [
-                h("h4", { key: "title" }, "强模式与宿主补丁"),
-                h("div", { key: "boundary", className: "dpe-runtime-note" }, "强模式入口的启停不会自动应用或回滚补丁。"),
+              failedChecks.length ? h("section", { key: "strong-checks" }, [
+                h("h4", { key: "title" }, "需要调整配置"),
                 strong ? h("div", { key: "strong", className: "dpe-runtime-note" }, strong.message) : null,
-                patch.ok === false ? h("div", { key: "unavailable", className: "dpe-runtime-note" }, "宿主补丁暂不可用：" + (patch.reason || "无法生成补丁计划。")) : null,
-                patch.hostVersion ? h("div", { key: "host", className: "dpe-runtime-note" }, "宿主版本：" + patch.hostVersion) : null,
-                (patch.patches || []).filter(function (item) { return item.reason; }).map(function (item) { return h("div", { key: "patch-reason-" + item.id, className: "dpe-runtime-note" }, "#" + item.id + " · " + item.reason); }),
-                Object.keys(patch.tally || {}).length ? h("div", { key: "tally", className: "dpe-runtime-note" }, Object.keys(patch.tally).map(function (key) { return (patchLabels[key] || key) + " " + patch.tally[key]; }).join(" · ")) : null,
-                failedChecks.length ? h("div", { key: "check-heading", className: "dpe-runtime-note" }, "需要调整配置") : null,
                 failedChecks.map(function (check, index) { return h("div", { key: "check" + index, className: "dpe-runtime-note" }, check.why); }),
-              ]),
+              ]) : strong ? h("div", { key: "strong", className: "dpe-runtime-note" }, strong.message) : null,
             ]),
           ]);
         controlsProps.sessionDetails = selectedReport ? h("details", { key: "session-technical", className: "dpe-runtime-details dpe-runtime-subdetails" }, [
@@ -516,6 +541,11 @@ window.__ModuleLoader__.load({
           h("div", { key: "scope", className: "dpe-runtime-note" }, "修改后点击保存；不影响提示词预设。"),
           pending ? h("div", { key: "pending", className: "dpe-runtime-note", role: "status" }, pending.configurationNote) : null,
           data ? renderControls(controlsProps) : null,
+          patchIntent ? h(api.ui.Modal, { key: "patch-confirm", open: true, title: patchIntent.action === "apply" ? "应用沙箱补丁" : "恢复宿主原文件", closeLabel: "关闭", onClose: function () { if (!busy) setPatchIntent(null); } }, [
+            h("p", { key: "scope" }, patchIntent.action === "apply" ? "将自动批准合法的沙箱权限升级请求，影响使用同一份 DSH 安装的实例。写入前会备份原文件。" : "校验备份、宿主版本和目标文件后恢复。其他插件已修改的文件不会被覆盖。"),
+            h("p", { key: "restart", className: "dpe-runtime-note" }, "完成后需重启 DSH；关闭入口不会恢复原文件。"),
+            h("div", { key: "actions", className: "dpe-runtime-actions" }, [h(ActionButton, { key: "patch-confirm-submit", disabled: busy, variant: "primary", onClick: executePatch }, patchIntent.action === "apply" ? "确认应用" : "确认恢复"), h(ActionButton, { key: "patch-cancel", disabled: busy, variant: "outline", onClick: function () { setPatchIntent(null); } }, "取消")]),
+          ]) : null,
         ]);
       }
 

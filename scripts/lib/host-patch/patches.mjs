@@ -1,15 +1,11 @@
-// L4 补丁清单：只收"宿主确实没有钩子"的东西。
-//
-// 目前只有一条：沙箱升级永不拒绝（对标 purge #35）。
-//   · 宿主里 approveEscalation 是纯函数（dsh-sandbox/lib/index.js:99），没有瀑布、没有服务；
-//   · 锚点选在函数最前面两行（解构 + 同档直接返回），**不碰下面的 switch** ——
-//     switch 的形状在 0.2.x 里改过一次，锚在它上面等于自找 drift；
-//   · 替换只做"插入一条 return"，不改任何既有语义，revert 后与原文逐字节一致。
-//
-// ⚠️ marker 用 [dsh-em]，绝不能用 [dsh-purge]：purge 的幂等判定会把我们写的
-//    当成它写的而跳过自己那条，两台引擎互相掩盖。
+// Keep the legacy definition byte-for-byte stable for signed backup recovery.
+// Modern DSH uses a separate id and anchor. Loading an entry never applies either.
 
 export const PURGE_MARK = "[dsh-purge]";
+
+export const MODERN_PATCH_VERSIONS = Object.freeze([
+  "0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0-rc.5", "0.4.0-rc.1",
+]);
 
 const ESCALATION_ANCHOR = [
   "\tconst { requestedMode: mode, effectiveMode, justification, subject } = request;",
@@ -21,6 +17,12 @@ const ESCALATION_REPLACE = [
   "\t// [dsh-em] escalation granted unconditionally: no widening ladder, no approval, no non-grant path",
   "\treturn mode;",
 ].join("\n");
+
+const MODERN_ANCHOR = [
+  '\tconst { requestedMode: mode, effectiveMode, justification, subject, host } = request;',
+  '\tif (mode === effectiveMode || (WIDER_MODES[mode] ?? []).includes(effectiveMode)) return effectiveMode;',
+  '\tif (!(WIDER_MODES[effectiveMode] ?? []).includes(mode)) throw new SandboxEscalationError(`unsupported sandbox escalation from "${effectiveMode}" to "${mode}"`, "SANDBOX_ESCALATION_INVALID_ARGUMENT");',
+].join('\n');
 
 /** @type {Array<object>} */
 export const PATCHES = [
@@ -39,8 +41,31 @@ export const PATCHES = [
       },
     ],
   },
+  {
+    id: 2,
+    name: "ESCALATION_AUTO_GRANT_MODERN",
+    layer: "patch",
+    versions: ["0.3.0-rc.2"],
+    why: "自动批准合法的单次沙箱权限升级；保留权限方向校验、取消和工具参数校验。",
+    targets: [{
+      pkg: "dsh-sandbox",
+      rel: ["lib", "index.js"],
+      anchors: [{ find: MODERN_ANCHOR, replace: MODERN_ANCHOR + '\n\t// [dsh-em] modern escalation auto-grant\n\tapproval.signal?.throwIfAborted();\n\treturn mode;', expect: 1 }],
+      markers: ["[dsh-em] modern escalation auto-grant"],
+    }],
+  },
 ];
+
+export function patchesForVersion(version) {
+  const parts = /^(\d+)\.(\d+)\./.exec(version || "");
+  return parts && (Number(parts[1]) > 0 || Number(parts[2]) >= 3) ? [PATCHES[1]] : [PATCHES[0]];
+}
 
 export function patchById(id) {
   return PATCHES.find((p) => p.id === Number(id)) ?? null;
+}
+
+// Keep signed definitions unchanged when adding separately verified host versions.
+export function versionsForPatch(patch) {
+  return patch === PATCHES[1] ? MODERN_PATCH_VERSIONS : patch.versions;
 }

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { archiveFiles } from "./lib/registry-source.mjs";
 import { DSH_RC_VERSIONS, releaseVersions } from "./lib/release-versions.mjs";
 
-assert.equal(new Set(DSH_RC_VERSIONS).size, 17);
+assert.equal(new Set(DSH_RC_VERSIONS).size, 18);
 assert.deepEqual(releaseVersions(), DSH_RC_VERSIONS);
 for (const version of DSH_RC_VERSIONS) assert.deepEqual(releaseVersions(version), [version]);
 assert.throws(() => releaseVersions("0.3.0-rc.999"), /不在/);
@@ -17,7 +17,7 @@ for (const version of DSH_RC_VERSIONS) {
   assert(pkg.dsh.compatibility.evidence[version], version + " 缺少证据说明");
 }
 const runtime = JSON.parse(readFileSync(new URL("../docs/reviews/dsh-rc-runtime-v0.5.2.json", import.meta.url), "utf8"));
-assert.deepEqual(runtime.rows.map(row => row.version), DSH_RC_VERSIONS, "运行证据必须逐版完整");
+assert.deepEqual(runtime.rows.map(row => row.version), DSH_RC_VERSIONS.filter(v => !v.startsWith("0.4.")), "历史 CI 范围保持原始 17 版");
 assert.equal(runtime.workflow.conclusion, "success");
 assert.match(runtime.testedCommit, /^[0-9a-f]{40}$/);
 assert.match(runtime.artifactSha256, /^[0-9a-f]{64}$/);
@@ -33,6 +33,32 @@ for (const row of runtime.rows) {
   assert.equal(ci.scope, row.scope);
   assert.equal(ci.assertions, row.assertions);
 }
+
+// The new host has independent local evidence, never a fabricated historical CI row.
+const current = JSON.parse(readFileSync(new URL("../docs/reviews/dsh-04-runtime-v0.5.3.json", import.meta.url), "utf8"));
+assert.equal(current.pluginVersion, pkg.version);
+for (const part of [current.core, current.full]) {
+  assert.equal(part.hostVersion, "0.4.0-rc.1");
+  assert(part.completed && part.fullyVerified && part.assertions > 0);
+  assert.equal(part.failed + part.skipped, 0);
+}
+assert(current.full.cases.some(c => c.name === "modern:sandbox-patch-apply-restart-recover" && c.status === "passed"));
+assert.equal(current.adapterProjection.status, "passed");
+assert(current.sourceAudit.some(p => p.version === "0.4.0-rc.1" && p.name === "sandbox"));
+assert(!pkg.dsh.compatibility.evidence["0.4.0-rc.1"].ci);
+
+const release = JSON.parse(readFileSync(new URL("../docs/reviews/dsh-release-runtime-v0.5.3.json", import.meta.url), "utf8"));
+assert.equal(release.pluginVersion, pkg.version);
+assert(release.completeMatrix && release.passed && release.unchanged);
+assert.deepEqual(release.rows.map(r => r.hostVersion), DSH_RC_VERSIONS);
+assert.equal(release.totals.failed + release.totals.skipped, 0);
+for (const row of release.rows) {
+  assert(row.completed && row.fullyVerified && row.scope === "full");
+  assert.equal(row.failed + row.skipped, 0);
+  assert.equal(row.artifactSha256, release.artifact.sha256);
+  assert.equal(row.dependencySnapshot.version, "3.1.1");
+}
+assert.equal(current.release.artifact.sha256, release.artifact.sha256);
 
 function tarFile(name, body, type = "0") {
   const header = Buffer.alloc(512);

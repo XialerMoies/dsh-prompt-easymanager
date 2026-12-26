@@ -781,7 +781,7 @@ const readme = readFileSync(at("README.md"), "utf8");
   for (const v of ["0.1.7-rc.2", "0.2.1-alpha.1", ...rcTargets]) {
     eq(satisfies(v, range), true, "  engines.dsh 覆盖了 " + v);
   }
-  for (const v of ["0.1.7-rc.1", "0.2.0-rc.3", "0.2.1-rc.6", "0.2.2-rc.6", "0.3.0-rc.6", "0.3.0", "0.4.0-alpha.1", "0.0.9"]) {
+  for (const v of ["0.1.7-rc.1", "0.2.0-rc.3", "0.2.1-rc.6", "0.2.2-rc.6", "0.3.0-rc.6", "0.3.0", "0.4.0-alpha.1", "0.4.0-rc.2", "0.0.9"]) {
     eq(satisfies(v, range), false, "  engines.dsh **没有**放行没测过的 " + v);
   }
 

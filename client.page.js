@@ -392,6 +392,7 @@ window.__ModuleLoader__.load({
               button("指定会话", function () { setApply(Object.assign({}, apply, { scope: "session", error: null })); }, { key: "session", disabled: apply.busy, "aria-pressed": apply.scope === "session", variant: apply.scope === "session" ? "outline" : "ghost" }),
             ]),
             apply.scope === "global" ? h("p", { key: "global-help", style: HINT }, "用于跟随全局的会话；已单独指定预设的会话保持自己的选择。") : null,
+            apply.scope ? h("p", { key: "update-help", style: HINT }, "新会话从首次请求使用；已有会话从下一次请求更新，旧历史保留。") : null,
             apply.scope === "session" ? h("label", { key: "session-picker", className: "dpe-preset-name" }, ["会话", h("select", { key: "select", value: apply.session, "aria-label": "应用到会话", disabled: apply.busy || apply.loading, style: { padding: 8, color: "var(--dsw-alias-label-primary)", background: "var(--dsw-alias-interactive-bg-hover)", border: "1px solid var(--dsw-alias-border-l2)", borderRadius: 6, maxWidth: "100%" },
               onChange: function (event) { setApply(Object.assign({}, apply, { session: event.target.value })); } }, [h("option", { key: "empty", value: "" }, apply.loading ? "正在读取会话…" : "选择已打开的会话")].concat(apply.sessions.map(function (s) { return h("option", { key: s.id, value: s.id }, (s.name || "未命名会话") + " · " + s.id.replace(/^session-/, "").slice(0, 8)); }))),
               !apply.loading && !apply.sessions.length ? h("span", { key: "empty", style: HINT }, "暂无可选会话，请先打开一个会话。") : null]) : null,
