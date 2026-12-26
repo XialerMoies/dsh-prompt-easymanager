@@ -646,8 +646,8 @@
     "report": "docs/reviews/dsh-release-runtime-v0.5.3.json",
     "artifact": {
       "filename": "dsh-prompt-easymanager-0.5.3.tgz",
-      "sha256": "00623aa5ba24896e75b0a3147183009bb71761b3a0fed21b6d8a8f69e4a39b1f",
-      "bytes": 306385
+      "sha256": "d9253da05b2878446c9c7e785f0c1aab86b45499bd38cd3a3400b5b6d8840682",
+      "bytes": 306489
     },
     "totals": {
       "versions": 18,
