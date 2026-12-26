@@ -284,10 +284,10 @@ function applyInner(ctx) {
     saveState: writeState,
     topLevelOnly: true,
     isEnabled: () => true,
-    getToolText: (sessionId) => {
+    getToolText: (sessionId, agent) => {
       if (!activeRow(CAPABILITIES_ROW) || readState().capabilities?.toolText !== true) return false;
-      const agent = liveRootAgents(ctx.get?.("agents")).find((a) => String(a.session?.id ?? a.id).replace(/^session-/, "").toLowerCase() === String(sessionId).replace(/^session-/, "").toLowerCase());
-      return factsFor(agent).toolTextEnabled;
+      const target = agent ?? liveRootAgents(ctx.get?.("agents")).find((a) => String(a.session?.id ?? a.id).replace(/^session-/, "").toLowerCase() === String(sessionId).replace(/^session-/, "").toLowerCase());
+      return factsFor(target).toolTextEnabled;
     },
     getApprovalFacts: factsFor,
     contextEnabled: () => Boolean(activeRow(CAPABILITIES_ROW)) && readState().capabilities?.contextPolicy === true,

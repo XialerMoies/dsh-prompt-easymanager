@@ -1,5 +1,5 @@
 // Data-only Markdown. V2 keeps editable bodies outside metadata; V1 remains readable.
-import { validateControls } from "./preset-controls.mjs";
+import { validateControls, supportsControls } from "./preset-controls.mjs";
 export const MAX_BYTES = 1024 * 1024;
 const FORMAT = "dsh-prompt-preset";
 const FORBIDDEN = new Set(["__proto__", "prototype", "constructor"]);
@@ -33,7 +33,7 @@ export function validateBundle(data) {
   if (p.controls != null) {
     if (data.version < 4) throw new Error("常用设置需要格式版本 4");
     validateControls(p.controls);
-    if (p.controls.version === 1 && p.controls.generatorVersion === 1 && Object.values(p.controls.bindings).some((ref) => !validPromptId(ref.id))) throw new Error("常用设置正文 id 不正确");
+    if (supportsControls(p.controls) && Object.values(p.controls.bindings).some((ref) => !validPromptId(ref.id))) throw new Error("常用设置正文 id 不正确");
   }
   if (p.prompts.length > 256 || Object.keys(p.sectionOverrides).length > 512) throw new Error("预设条目过多");
   const ids = new Set();

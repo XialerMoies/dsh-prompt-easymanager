@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { approvalSupplement, APPROVAL_SUPPLEMENT } from "./lib/capabilities/modern-presentation.mjs";
+const facts = { checked: true, policy: "ask", autoGrant: true, contextEnabled: true, toolTextEnabled: true, support: { incremental: true } };
+const native = [{ name: "approval:policy", text: "native approval" }];
+assert.match(approvalSupplement(facts, native), /ask/);
+assert.equal(approvalSupplement(facts, []), "", "不创建被宿主省略的审批事实");
+assert.equal(approvalSupplement({ ...facts, contextEnabled: false }, native), "");
+assert.equal(approvalSupplement({ ...facts, checked: false }, native), "");
+assert.match(approvalSupplement({ ...facts, policy: "never", autoGrant: false }, native), /会被拒绝/);
+assert.equal(APPROVAL_SUPPLEMENT, "em:approval-policy");
+console.log("新版审批说明：动态事实生成与原生 context 保留通过");

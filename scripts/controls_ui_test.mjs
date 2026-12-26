@@ -50,13 +50,14 @@ eq(find(tree, (el) => el.type === Checkbox).props.disabled, true, "未知版本�
 // Request races are tested against the actual stable action module.
 let actionsFactory;
 const waiting = [], calls = [];
-const s = { mountedRef: { current: true }, controlsDraft: null, editingPresetId: "a", presetEditRevision: "preset-base", presetBaselineRef: { current: { controlsView: { revision: "body-base", options: {}, text: { head: "", tail: "" }, status: "generated" } } }, presetsData: { presets: [] } };
+const s = { mountedRef: { current: true }, controlsDraft: null, editingPresetId: "a", presetEditRevision: "preset-base", presetBaselineRef: { current: { controlsView: { revision: "body-base", generatorVersion: 2, options: {}, text: { head: "", tail: "" }, status: "generated" } } }, presetsData: { presets: [] } };
 for (const field of ["ControlsDraft", "Err", "PresetsBusy", "EditingPresetId", "PresetEditRevision", "PresetDraft", "PresetSelection", "PresetName", "Renaming", "RenameDraft"]) s["set" + field] = (v) => { s[field[0].toLowerCase() + field.slice(1)] = v; };
 runInNewContext(readFileSync(new URL("../client.editor.actions.js", import.meta.url), "utf8"), {
   window: { __ModuleLoader__: { load(reg) { actionsFactory = reg.factory; } } },
   fetch(url, options) { calls.push(JSON.parse(options.body)); return new Promise((resolve) => waiting.push((body, status = 200) => resolve({ ok: status < 400, status, json: async () => body }))); },
 });
 const actions = actionsFactory().create({ route: { ROUTE_PRESETS: "/presets" } }).createActions(() => s);
+eq(actions.controlsValue().generatorVersion, 2, "页面使用服务端给出的生成器版本");
 const first = actions.stageControls({ options: { role: "old" } });
 const second = actions.stageControls({ options: { role: "latest" } });
 eq(calls.every((c) => c.action === "controls-preview"), true, "选项变化只有预览无保存");
@@ -91,4 +92,10 @@ eq(JSON.stringify(onlyManaged).includes("个人提示词（未选择）"), true,
 eq(flatten(onlyManaged).some(el => el.props.label === "受管正文"), false, "常用设置正文不在普通清单中反复勾选");
 cursor = 0;
 eq(JSON.stringify(combo.ComboBlock({ ...selectionProps, presetDraft: ["managed", "ordinary"] })).includes("个人提示词（已选择 1 条）"), true, "普通清单只统计可见的所选条目");
+const currentProps = structuredClone(selectionProps);
+currentProps.presetsData.presets[0].controls.generatorVersion = 2;
+cursor = 0;
+const currentManaged = combo.ComboBlock(currentProps);
+eq(flatten(currentManaged).some(el => el.props.label === "受管正文"), false, "新版受管正文仍不进入普通清单");
+eq(JSON.stringify(currentManaged).includes("个人提示词（未选择）"), true, "新版设置正文不影响个人提示词计数");
 console.log(`常用设置界面与请求：${count} assertions passed`);

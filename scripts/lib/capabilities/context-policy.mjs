@@ -43,18 +43,20 @@ export function applyContextPolicy(assembly, facts) {
 
 export function contextReport(original, actual, facts, agentId) {
   const raw = original?.contexts?.find((context) => context.name === "approval:policy");
-  const effective = actual?.contexts?.find((context) => context.name === "approval:policy");
+  const modern = facts?.support?.contextPolicy.mode === "supplement";
+  const effective = actual?.contexts?.find((context) => context.name === (modern ? "em:approval-policy" : "approval:policy"));
   const intended = facts?.contextEnabled ? contextStatement(facts) : null;
   const status = facts?.support?.contextPolicy.supported === false ? "unsupported" : !raw ? "absent" : !facts?.contextEnabled ? "native" : !intended ? "blocked" : effective?.text === intended ? "managed" : "not-applied";
   const originalTools = Array.isArray(original?.tools) ? original.tools : [];
   const expectedTools = neutralizeTools(originalTools);
   const eligible = facts?.toolTextEnabled === true;
   const matches = eligible ? expectedTools.filter((tool, index) => JSON.stringify(tool) !== JSON.stringify(originalTools[index]) && JSON.stringify(actual?.tools?.find(item => item.name === tool.name)) === JSON.stringify(tool)).map(tool => tool.name) : [];
-  return { name: "approval:policy", agentId, source: facts?.source ?? "dsh-user-approval", status,
-    original: raw?.text ?? "", effective: effective?.text ?? "", policy: facts?.policy ?? null,
+  return { name: modern ? "em:approval-policy" : "approval:policy", agentId, source: facts?.source ?? "dsh-user-approval", status,
+    original: raw?.text ?? "", effective: modern ? [actual?.contexts?.find(context => context.name === "approval:policy")?.text, effective?.text].filter(Boolean).join("\n\n") : effective?.text ?? "", policy: facts?.policy ?? null,
     reason: facts?.support?.contextPolicy.reason ?? facts?.reason ?? (!raw ? "当前模式未提供此 context，不会额外创建" : null),
     note: "只影响后续装配；已经进入消息历史的内容不会自动删除。仅按实际策略生成说明，不开放任意替换审批事实。",
-    toolText: { configured: facts?.toolTextConfigured === true, eligible, effective: matches.length > 0, matchedTools: matches,
-      reason: facts?.support?.toolText.reason ?? (eligible ? (matches.length ? "本次核对有 " + matches.length + " 个工具说明与处理结果一致，审批规则和参数结构不变" : "满足处理条件，但本次未发现需要调整且可核对的工具说明") : "当前未满足已加载、未豁免、策略为 ask、审批处理开启及宿主实现可确认的条件，保留工具原文") },
+    toolText: { configured: facts?.toolTextConfigured === true, eligible, effective: !modern && matches.length > 0, matchedTools: modern ? [] : matches,
+      observation: null,
+      reason: facts?.support?.toolText.reason ?? (modern ? "当前宿主尚无经验证的工具说明调整接口，保留工具原文。" : eligible ? (matches.length ? "本次核对有 " + matches.length + " 个工具说明与处理结果一致，审批规则和参数结构不变" : "满足处理条件，但本次未发现需要调整且可核对的工具说明") : "当前未满足已加载、未豁免、策略为 ask、审批处理开启及宿主实现可确认的条件，保留工具原文") },
   };
 }

@@ -164,7 +164,7 @@ window.__ModuleLoader__.load({
     : (globalPreset && Array.isArray(globalPreset.prompts) ? globalPreset.prompts : []).slice();
 
         var controls = globalPreset && globalPreset.controls;
-        var managedIds = controls && controls.version === 1 && controls.generatorVersion === 1
+        var managedIds = controls && controls.version === 1 && [1, 2].indexOf(controls.generatorVersion) >= 0
           ? Object.values(controls.bindings || {}).filter(function (ref) { return ref && typeof ref.id === "string"; }).map(function (ref) { return ref.id; }) : [];
         var usable = [];
         for (var pi = 0; pi < props.prompts.length; pi++) {
@@ -412,9 +412,9 @@ window.__ModuleLoader__.load({
         var matched = globalPresetOf(props);
         var allPresets = (props.presetsData && props.presetsData.presets) || [];
         // 原生入口是选择器的固定项，不属于用户预设列表。
-        var nativeMatched = isNativePreset(matched);
+        var nativeMatched = !props.onSelectPreset && isNativePreset(matched);
         // Editing must retain separately saved copies, even with identical content.
-        var userPresets = allPresets.filter(function (p) { return !isNativePreset(p); });
+        var userPresets = props.onSelectPreset ? allPresets : allPresets.filter(function (p) { return !isNativePreset(p); });
         var list = props.onSelectPreset ? userPresets : mergeEquivalentPresets(
           userPresets,
           nativeMatched ? null : matched && matched.id,
@@ -470,8 +470,10 @@ window.__ModuleLoader__.load({
           : null;
 
         // ── 第 2 段：当前预设 + 常用动作 ────────────────────────────────────
-        var simple = props.layout === "manager";
-        var presetControl = props.renaming && !simple
+        var simple = props.layout === "manager" || props.layout === "manager-actions";
+        var presetControl = props.hidePresetSelector
+          ? null
+          : props.renaming && !simple
           ? react.createElement(
               "div",
               { key: "rename-wrap", style: { flex: "1 1 180px", minWidth: "0" } },
@@ -500,7 +502,7 @@ window.__ModuleLoader__.load({
                 label: currentName,
                 variant: "ghost",
                 disabled: bus,
-                title: list.length === 0 ? "还没有预设 —— 勾好之后点「保存」存一套" : "切换当前预设",
+                title: list.length === 0 ? "可创建基础预设或新建空白预设" : "切换当前预设",
                 "aria-label": "选择提示词预设",
                 items: [
                   { id: "__native", label: "系统提示词（原生）" },
@@ -525,15 +527,20 @@ window.__ModuleLoader__.load({
             );
 
         var moreItems = [
+          { type: "label", id: "__create-label", text: "创建" },
+          ...(!props.onSelectPreset ? [{ id: "__template-base", label: "创建基础预设", disabled: bus || !props.previewTemplate }] : []),
           { id: "__copy", label: "复制当前预设", disabled: bus || !matched || !props.onCopyPreset },
           { id: "__template", label: "从交付模板创建预设", disabled: bus },
           { id: "__template-behavior", label: "从工作行为增强模板创建预设", disabled: bus },
           { id: "__template-identity", label: "从角色与表达模板创建预设", disabled: bus },
           { id: "__template-environment", label: "从环境核对模板创建预设", disabled: bus },
+          { type: "separator", id: "__create-separator" },
+          { type: "label", id: "__file-label", text: "文件" },
           { id: "__import", label: "导入预设（Markdown）", disabled: bus },
-          { id: "__export-compat", label: "导出正文与组合（不含常用设置）", disabled: bus || !matched || !matched.controls },
           { id: "__export", label: "导出当前预设（Markdown）", disabled: bus || !currentId || currentId === "__native" },
+          { id: "__export-compat", label: "导出正文与组合（不含常用设置）", disabled: bus || !matched || !matched.controls },
           { type: "separator", id: "__transfer-separator" },
+          { type: "label", id: "__manage-label", text: "管理" },
           { id: "__reload", label: "重新读取", disabled: bus },
         ].concat(
           currentId && currentId !== "__native"
@@ -558,6 +565,14 @@ window.__ModuleLoader__.load({
           },
           [
             presetControl,
+            !props.onSelectPreset && props.presetsData && userPresets.length === 0 && props.previewTemplate
+              ? react.createElement(ActionButton, {
+                  key: "base", type: "button", variant: "outline", disabled: bus,
+                  onClick: function () {
+                    if (props.onBeforeTransfer && props.onBeforeTransfer(function () { handleTransfer("__template-base"); })) return;
+                    handleTransfer("__template-base");
+                  },
+                }, "创建基础预设") : null,
             // 改名：只有当前选择了用户预设时才显示。
             !simple && currentId && currentId !== "__native" && !props.renaming
               ? react.createElement(
@@ -676,7 +691,7 @@ window.__ModuleLoader__.load({
                         items: moreItems,
                         onSelect: function (id) {
                           setMenuTarget(null);
-                          if (props.onBeforeTransfer && ["__template", "__template-behavior", "__template-identity", "__template-environment", "__import"].indexOf(id) >= 0 && props.onBeforeTransfer(function () { handleTransfer(id); })) return;
+                          if (props.onBeforeTransfer && ["__template-base", "__template", "__template-behavior", "__template-identity", "__template-environment", "__import"].indexOf(id) >= 0 && props.onBeforeTransfer(function () { handleTransfer(id); })) return;
                           handleTransfer(id);
                         },
                         onClose: function () { setMenuTarget(null); },
@@ -692,6 +707,7 @@ window.__ModuleLoader__.load({
         );
         function handleTransfer(id) {
           if (id === "__copy" && props.onCopyPreset) props.onCopyPreset();
+          if (id === "__template-base" && props.previewTemplate) props.previewTemplate("base");
           if (id === "__template" && props.previewTemplate) props.previewTemplate();
           if (id === "__template-behavior" && props.previewTemplate) props.previewTemplate("behavior");
           if (id === "__template-identity" && props.previewTemplate) props.previewTemplate("identity");

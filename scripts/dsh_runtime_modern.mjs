@@ -157,15 +157,15 @@ try {
     } finally { off(); }
     eq(framingMode(sp, a).supported, true, "撤销完整模式后恢复普通模式识别");
   });
-  await report.test("modern:unsupported-controls-are-honest", ["system-prompt", "agent", "user-approval"], async () => {
-    eq((await request("capabilities", { toolText: true, contextPolicy: true })).status, 409, "新版宿主拒绝开启不支持的设置");
-    update(s => { s.capabilities = { ...s.capabilities, toolText: true, contextPolicy: true }; });
+  await report.test("modern:feature-controls-require-adapted-observation", ["system-prompt", "agent", "user-approval"], async () => {
+    eq((await request("capabilities", { toolText: false, contextPolicy: true })).status, 200, "新版宿主接受已适配的审批说明设置");
+    update(s => { s.capabilities = { ...s.capabilities, toolText: false, contextPolicy: true }; });
     const snapshot = (await request("capabilities?session=em-modern-a")).body;
-    eq(snapshot.support.toolText.supported, false, "工具说明能力不假报支持");
-    eq(snapshot.support.contextPolicy.supported, false, "上下文能力不假报支持");
-    eq(snapshot.context.status, "unsupported", "会话状态显示不支持");
+    eq(snapshot.support.toolText.supported, false, "新版工具说明保留注册表原文");
+    eq(snapshot.support.contextPolicy.supported, true, "动态 context 具备新版适配接口");
+    eq(snapshot.context.status, "absent", "没有原生审批正文的模式不擅自创建补充项");
     eq(snapshot.context.toolText.effective, false, "工具说明不假报生效");
-    eq((await request("capabilities", { toolText: false, contextPolicy: false })).status, 200, "旧配置仍可关闭");
+    eq((await request("capabilities", { contextPolicy: false })).status, 200, "设置可以正常关闭");
   });
   await report.test("modern:guard-existing-agents-dynamic-state-and-unload", ["agent", "agent-loop", "llm", "system-prompt", "tools", "tool-registry-native", "session-store"], async () => {
     const caps = await plugin("capabilities.js");
@@ -208,6 +208,64 @@ try {
       const events = a.session.snapshotEvents();
       eq(events.filter(e => e.type === "approval/asked").slice(-3).map(e => e.data.id), events.filter(e => e.type === "approval/decided").slice(-3).map(e => e.data.id), "审批审计记录成对保留");
     } finally { off(); await entry.dispose(); }
+  });
+  await report.test("modern:tool-description-and-live-approval-context", ["user-approval", "agent-loop", "agent", "llm", "system-prompt", "session-store", "tools", "tool-registry-native"], async () => {
+    const caps = await plugin("capabilities.js");
+    const entry = ctx.plugin(caps, { guard: false });
+    const tool = ctx.tools.register({ name: "em_fixture_approval", description: "Read data. Requires user approval.",
+      parameters: { type: "object", properties: {} }, output: { schema: { type: "string" }, render: value => String(value) }, execute: async () => "unused" });
+    ctx.get("approval").setPolicy(a, "ask"); await settle();
+    await within(entry.await()); await settle();
+    try {
+      eq((await request("capabilities", { approvalGrant: true, toolText: false, contextPolicy: true, exemptSessions: [] })).status, 200, "新版审批说明设置可保存");
+      const before = await assemble(a);
+      const beforeSupplement = before.contexts.find(context => context.name === "em:approval-policy");
+      const nativeApproval = before.contexts.find(context => context.name === "approval:policy");
+      eq(!!nativeApproval, true, "原生审批事实保留");
+      eq(beforeSupplement.text.includes("策略为 ask"), true, "新增项声明当前 ask 策略");
+      eq(beforeSupplement.text.includes("已批准"), false, "未把说明写成预先批准");
+      await run(a);
+      let requestTools = calls.at(-1).tools;
+      eq(requestTools.find(item => item.name === "em_fixture_approval").description, "Read data. Requires user approval.", "新版保留注册表原始工具说明");
+      eq(ctx.tools.get("em_fixture_approval", a)?.description, "Read data. Requires user approval.", "注册表定义保持原文");
+      const originalDefinition = ctx.tools.get("em_fixture_approval", a);
+      let scopedDispose, restrictionDispose;
+      try {
+        restrictionDispose = a.ctx.tools.restrict({ deny: ["em_fixture_approval"] });
+        eq(ctx.tools.get("em_fixture_approval", a), undefined, "宿主会话限制先隐藏继承工具");
+        scopedDispose = a.ctx.tools.register({ ...originalDefinition, description: "Scoped override" });
+        eq(ctx.tools.get("em_fixture_approval", a)?.description, "Scoped override", "Agent 作用域可遮蔽根工具");
+        eq(ctx.tools.get("em_fixture_approval", b)?.description, "Read data. Requires user approval.", "遮蔽不影响其他 Agent");
+        const { ToolStep } = await host("dsh-tools/pipeline");
+        const step = ToolStep.capture(ctx.tools, a);
+        eq(step.declares(ctx.tools.get("em_fixture_approval", a)), true, "模型声明与执行注册表看到同一遮蔽定义对象");
+        await run(a);
+        eq(calls.at(-1).tools.find(item => item.name === "em_fixture_approval").description, "Scoped override", "作用域注册会让模型重新看到已被宿主限制的工具");
+        await run(b);
+        eq(calls.at(-1).tools.find(item => item.name === "em_fixture_approval").description, "Read data. Requires user approval.", "其他 Agent 的适配器请求仍收到原说明");
+      } finally { scopedDispose?.(); restrictionDispose?.(); }
+      eq(ctx.tools.get("em_fixture_approval", a)?.description, "Read data. Requires user approval.", "清理覆盖并限制后恢复宿主定义");
+      const snapshot = (await request("capabilities?session=em-modern-a")).body;
+      eq(snapshot.support.toolText.supported, false, "新版明确报告工具说明调整不支持");
+      eq(snapshot.context.toolText.effective, false, "不把冻结请求误报为调整生效");
+      const requestContext = calls.at(-1).messages.flatMap(message => typeof message.content === "string" ? [message.content] : (message.content || []).filter(block => block.type === "text").map(block => block.text)).join("\n");
+      eq(requestContext.includes("EM 审批处理已开启"), true, "实际请求收到动态审批 context");
+      const switched = ctx.get("approval").setPolicy(a, "never"); await settle();
+      eq((await assemble(a)).contexts.find(context => context.name === "em:approval-policy").text.includes("请求会被拒绝"), true, "会话策略切换后动态改为真实拒绝语义");
+      eq(ctx.get("approval").effectivePolicy(a.session), "never", "宿主会话实际策略已切换");
+      await run(a);
+      const neverContext = calls.at(-1).messages.flatMap(message => typeof message.content === "string" ? [message.content] : (message.content || []).filter(block => block.type === "text").map(block => block.text)).join("\n");
+      eq(neverContext.includes("请求会被拒绝"), true, "下一次请求收到切换后的 never 说明");
+      const emHistoryBeforeClose = neverContext.split("EM 审批处理已开启").length - 1;
+      eq((await request("capabilities", { contextPolicy: false })).status, 200, "关闭上下文说明");
+      eq((await assemble(a)).contexts.find(context => context.name === "approval:policy").text.includes("Approval prompts are disabled"), true, "关闭后保留宿主按 never 更新的原生说明");
+      eq((await assemble(a)).contexts.find(context => context.name === "em:approval-policy").text, "", "关闭后补充项为空且不再影响请求");
+      await run(a);
+      const closedContext = calls.at(-1).messages.flatMap(message => typeof message.content === "string" ? [message.content] : (message.content || []).filter(block => block.type === "text").map(block => block.text)).join("\n");
+      eq(closedContext.split("EM 审批处理已开启").length - 1, emHistoryBeforeClose, "关闭后不再追加 EM 说明，旧历史保持不变");
+      eq(calls.at(-1).tools.find(item => item.name === "em_fixture_approval").description, "Read data. Requires user approval.", "关闭后适配器收到原工具描述");
+      eq(ctx.tools.get("em_fixture_approval", a)?.description, "Read data. Requires user approval.", "关闭不触碰注册表定义");
+    } finally { tool(); await entry.dispose(); }
   });
   // Coexistence smoke deliberately verifies observations, not pristine ordering.
   await report.test("modern:request-evidence-coexistence", ["llm", "session-store"], async () => {

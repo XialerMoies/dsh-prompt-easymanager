@@ -3,7 +3,7 @@ import { planPresetImport, commitPresetImport, validateImportStorage } from "../
 import { presetTemplate } from "../prompt-templates.mjs";
 import { presetRevision, editConflict, editorRevision } from "../editor-revision.mjs";
 import { controlsView, planControls } from "../managed-controls.mjs";
-import { generatedBodies, controlOptions } from "../preset-controls.mjs";
+import { generatedBodies, controlOptions, supportsControls, CONTROL_VERSION, GENERATOR_VERSION } from "../preset-controls.mjs";
 
 // Preset CRUD and application to the global or session scope.
 async function handlePresetsRequest(request, url, deps) {
@@ -39,14 +39,14 @@ async function handlePresetsRequest(request, url, deps) {
     const template = presetTemplate(url.searchParams.get("template"));
     if (!template) return jsonOf({ error: "没有这个模板" }, 404);
     const templateId = url.searchParams.get("template");
-    if (["delivery", "identity"].includes(templateId)) {
-      const options = controlOptions(templateId === "delivery" ? { proactive: true, resultFirst: true, resolveObstacles: true, continuity: true, verify: true, concise: true, extra: "待确认的信息可标为 {{待确认事项}}，确认后及时更新。" } : { concise: true, reduceIntro: true });
+    if (["base", "delivery", "identity"].includes(templateId)) {
+      const options = controlOptions(templateId === "identity" ? { concise: true, reduceIntro: true } : { proactive: true, resultFirst: true, resolveObstacles: true, continuity: true, verify: true, concise: true, extra: "待确认的信息可标为 {{待确认事项}}，确认后及时更新。" });
       const text = generatedBodies(options), bindings = {};
       template.prompts = template.prompts.filter((p) => text[p.position]).map((p) => {
         bindings[p.position] = { id: p.id, hash: editorRevision(text[p.position]) };
         return { ...p, text: text[p.position] };
       });
-      template.preset.controls = { version: 1, generatorVersion: 1, mode: "generated", options, bindings };
+      template.preset.controls = { version: CONTROL_VERSION, generatorVersion: GENERATOR_VERSION, mode: "generated", options, bindings };
     }
     template.preset.prompts = template.prompts.map((p) => p.id);
     return jsonOf({ markdown: serializePresetBundle({ ...template, dshVersion: dshVersion?.() }) });
@@ -60,10 +60,10 @@ async function handlePresetsRequest(request, url, deps) {
     const library = libraryOf(ctx);
     library.reload();
     let prompts;
-    const exportPreset = !url.searchParams.has("compat") && preset.controls?.version === 1 && preset.controls?.generatorVersion === 1
+    const exportPreset = !url.searchParams.has("compat") && supportsControls(preset.controls)
       ? { ...preset, controls: { ...preset.controls, enabled: controlsView(preset, library).enabled,
         bindings: Object.fromEntries(Object.entries(preset.controls.bindings).map(([position, ref]) => [position, { ...ref, selected: (preset.prompts || []).includes(ref.id) }])) } } : preset;
-    const bound = !url.searchParams.has("compat") && exportPreset.controls?.version === 1 && exportPreset.controls?.generatorVersion === 1
+    const bound = !url.searchParams.has("compat") && supportsControls(exportPreset.controls)
       ? Object.values(exportPreset.controls.bindings).map((ref) => ref.id) : [];
     try { prompts = [...new Set([...(preset.prompts || []), ...bound])].map((pid) => library.portable(pid)); }
     catch (error) { return jsonOf({ error: error.message }, 409); }
@@ -106,6 +106,12 @@ signature: presetSignature(p),
     return jsonOf({
       presets: presetList(s),
       emptyControls: controlsView(null, libraryOf(ctx)),
+      basePreset: (() => {
+        const options = controlOptions({ proactive: true, resultFirst: true, resolveObstacles: true, continuity: true, verify: true, concise: true, extra: "待确认的信息可标为 {{待确认事项}}，确认后及时更新。" });
+        return { name: presetTemplate("base").preset.name, prompts: [], selection: normalizeSelection(null),
+          controls: { version: CONTROL_VERSION, generatorVersion: GENERATOR_VERSION, enabled: true, mode: "generated", options,
+            text: generatedBodies(options), expectedRevision: controlsView(null, libraryOf(ctx)).revision } };
+      })(),
       global: s.global,
       assignments: s.assignments,
       session: hasSession

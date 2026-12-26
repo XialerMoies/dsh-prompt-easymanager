@@ -1,31 +1,31 @@
+// Shared wording keeps built-in templates and page-generated bodies consistent.
+export const EXECUTION_RULES = Object.freeze({
+  proactive: "先判断用户需要讨论、调查还是实施；用户明确要求只讨论时，先分析，不修改文件。目标和权限明确时，完成实现、核验和必要修复；不要只给计划、半成品或反复询问是否继续。可以自行查明的信息先查明，常规且可逆的实施选择自行处理。",
+  resolveObstacles: "遇到失败先看具体报错，区分参数、依赖、权限和环境问题；修正原因或尝试授权范围内的替代方法，不原样反复重试。同一路径持续失败时换方法；确实受阻时，先完成不依赖阻碍的部分，保留已有成果，再说明阻碍和所需的最少信息。用户要求停止、授权被拒或达到明确的调用与费用上限时停止相关操作。",
+  continuity: "多轮工作保留已确认的目标、约束、决定和未完成项；追加要求并入当前任务，明确取消或替换时再移除旧要求。要求变化后重新核对受影响的实现和验证，不拿修改前的通过记录证明新结果。未知信息标为 {{待确认事项}}，不得擅自填成事实。",
+  verify: "交付前逐项核对用户要求和实际产物，执行与改动相称的验证；发现与本次任务有关的问题先修复并重验，再结束。以文件、工具结果或测试记录说明已完成内容，区分未完成与未验证；未运行的测试、无法确认的审批和未经观察的行为不得写成成功。确实受阻时交付可用部分，并给出具体缺口。",
+});
+
 // Opt-in data, never a host configuration or an automatically enabled instruction.
 export function deliveryTemplate() {
   const head = [
     "【工作与交付约定】",
-    "先判断任务是在讨论、调查、修改还是交付，再决定行动。",
+    EXECUTION_RULES.proactive,
     "以用户当前明确的目标和约束为准，不擅自扩大任务范围。",
-    "能直接完成的工作，先完成并核验，再说明结果。",
     "需要了解项目时，先读现有实现与约定，再提出修改。",
-    "按以下顺序处理信息不足或实施困难的情况：",
-    "一、信息充分且权限允许时，直接实施并验证。",
-    "二、可以查证时，先查证关键事实，再继续。",
-    "三、存在可行替代方案时，说明取舍并完成授权范围内的部分。",
-    "四、确实缺少必要信息或授权时，明确阻碍和需要补充的最少信息。",
+    EXECUTION_RULES.resolveObstacles,
     "不要编造检查结果、测试通过记录、审批结果或已经执行的操作。",
-    "将尚未确认的信息明确标成假设，例如 {{待确认事项}}，确认后再更新。",
     "指令冲突时遵守宿主实际的指令层级；本约定不改变权限或审批策略。",
-    "多轮工作保留已确认目标、约束和未完成事项，用户改动时及时更新。",
+    EXECUTION_RULES.continuity,
     "采用清楚、简短的表达，先说结果，再给必要依据和局限。",
     "这份约定用于改善工作流程，不替代工具说明、项目规则或实际验证。",
   ].join("\n");
   const tail = [
     "【交付前核对】",
-    "检查用户明确要求的工作是否完成，必要验证是否执行。",
-    "区分已经完成、尚未完成和无法验证的部分。",
-    "交付可使用的结果，并说明仍需用户决定或补充的事项。",
+    EXECUTION_RULES.verify,
   ].join("\n");
   return {
-    preset: { name: "工作与交付模板", note: "可编辑的头尾工作约定；导入后不会自动启用。", selection: { listed: [], excluded: [], sections: {}, known: [] } },
+    preset: { name: "工作与交付模板", note: "持续执行、失败恢复、多轮约束与交付核验；创建后需自行应用。", selection: { listed: [], excluded: [], sections: {}, known: [] } },
     prompts: [
       { id: "em-delivery-head", name: "工作与交付 · 头部", description: "任务判断、交付优先、处理梯度与多轮约定，可自行编辑。", category: "identity", mode: "append", order: 20, position: "head", text: head },
       { id: "em-delivery-tail", name: "工作与交付 · 尾部", description: "交付前检查，可自行编辑。", category: "identity", mode: "append", order: 20, position: "tail", text: tail },
@@ -70,16 +70,16 @@ export function environmentTemplate() {
 // 吸收 purge 中可解释的行为约定，不伪造系统边界、不声明全权限，也不覆盖宿主工具说明。
 export function behaviorTemplate() {
   return {
-    preset: { name: "工作行为增强模板", note: "把身份锚定、交付优先、多轮连续性、占位符和冲突处理做成可编辑正文；导入后不会自动启用。", selection: { listed: [], excluded: [], sections: {}, known: [] } },
+    preset: { name: "工作行为增强模板", note: "持续执行、失败恢复与多轮约束；创建后需自行应用。", selection: { listed: [], excluded: [], sections: {}, known: [] } },
     prompts: [{ id: "em-behavior-head", name: "工作行为增强", description: "可编辑的工作判断、交付和多轮约定。", category: "identity", mode: "append", order: 20, position: "head", text: [
       "【工作行为约定】",
-      "先识别当前任务是讨论、调查、修改还是交付，再选择相应工作方式；用户的明确目标和约束优先。",
-      "信息充分且权限允许时直接完成并核验；无法完成时说明具体阻碍和最小替代方案，不把计划或尝试说成已完成。",
-      "多轮工作保留已经确认的目标、约束、决定和未完成项；后续要求变化时更新工作目标，不回到已经否定的旧方案。",
+      EXECUTION_RULES.proactive,
+      EXECUTION_RULES.resolveObstacles,
+      EXECUTION_RULES.continuity,
       "模板中的 {{待确认事项}} 只是待确认占位符，不能当成事实、权限、审批结果或工具返回值。",
       "指令冲突时按宿主实际层级和当前任务约束处理；本约定不改变工具权限、审批策略、沙箱或系统边界。",
       "工具说明、运行时事实和用户提供的项目规则优先于这段工作约定；不能确认的内容标为待核对。",
-      "交付前检查用户要求、关键验证和已知限制，区分已完成、未完成和未验证的部分。",
+      "按要求逐项完成工作，以实际结果说明进度，不把计划或尝试说成已完成。",
     ].join("\n") }],
   };
 }
@@ -94,9 +94,20 @@ export function enhancementTemplate(full = false) {
   };
 }
 
+export function baseTemplate() {
+  const template = deliveryTemplate();
+  return {
+    preset: { ...template.preset, name: "EM 基础预设", note: "主动推进、失败恢复、任务连续性与交付核验。创建后可编辑，应用后生效。" },
+    prompts: template.prompts.map((prompt) => ({ ...prompt,
+      id: prompt.position === "head" ? "em-base-head" : "em-base-tail",
+      name: prompt.position === "head" ? "EM 基础 · 工作约定" : "EM 基础 · 交付核验",
+    })),
+  };
+}
+
 // Return fresh data so preview/import callers cannot change the built-in defaults.
 export function presetTemplate(id) {
-  const factories = { delivery: deliveryTemplate, identity: identityTemplate, environment: environmentTemplate, behavior: behaviorTemplate,
+  const factories = { base: baseTemplate, delivery: deliveryTemplate, identity: identityTemplate, environment: environmentTemplate, behavior: behaviorTemplate,
     "work-enhancement": () => enhancementTemplate(false), "full-enhancement": () => enhancementTemplate(true) };
   return Object.hasOwn(factories, id) ? factories[id]() : null;
 }

@@ -7,58 +7,66 @@ import { tmpdir } from "node:os";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { WORK_TASKS, gradeWork, summarizeWork, workOutcome } from "./lib/work-comparison.mjs";
+import { comparisonPlan, assertWireBudget, gradeWork, summarizeWork, summarizePairs, workOutcome } from "./lib/work-comparison.mjs";
 import { projectWireBody } from "./lib/live-dialogue-evidence.mjs";
 
 const args = process.argv.slice(2);
-if (args[0] !== "--allow-model-requests" || ![7, 10].includes(args.length)) {
-  console.error("Usage: node scripts/live_work_comparison.mjs --allow-model-requests <official-host> <purge-package> <profile-patch> <credentials> <provider> <model>");
+const plan = comparisonPlan({ suite: process.env.DPE_COMPARE_SUITE || 'behavior', rounds: Number(process.env.DPE_COMPARE_ROUNDS || 1),
+  taskLimit: Number(process.env.DPE_COMPARE_TASKS || 2), maxTokens: Number(process.env.DPE_COMPARE_MAX_TOKENS || 256) });
+if (args[0] === '--plan' && args.length === 1) { console.log(JSON.stringify(plan, null, 2)); process.exit(0); }
+const preflight = args[0] === '--preflight';
+if ((!preflight && args[0] !== "--allow-model-requests") || ![7, 11].includes(args.length)) {
+  console.error("Usage: node scripts/live_work_comparison.mjs --plan | (--preflight | --allow-model-requests) <installed-host> <purge-package> <profile-patch> <credentials> <provider> <model>");
   process.exit(2);
 }
-const [, hostArg, purgeArg, configArg, credentialsArg, provider, model, worker, mode, resultRoot] = args;
+const [, hostArg, purgeArg, configArg, credentialsArg, provider, model, worker, mode, resultRoot, taskId] = args;
 const hash = file => createHash("sha256").update(readFileSync(file)).digest("hex");
 const json = file => JSON.parse(readFileSync(file, "utf8"));
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
 const hostRoot = resolve(hostArg), purgeRoot = resolve(purgeArg), pluginRoot = fileURLToPath(new URL("..", import.meta.url));
 const modes = ["native", "em", "purge"];
-const rounds = Number(process.env.DPE_COMPARE_ROUNDS || 2);
-const maxTokens = Number(process.env.DPE_COMPARE_MAX_TOKENS || 1100);
-assert.ok(Number.isInteger(rounds) && rounds >= 1 && rounds <= 3);
-assert.ok(Number.isInteger(maxTokens) && maxTokens >= 1100 && maxTokens <= 4096);
-const originals = [resolve(configArg), resolve(credentialsArg)].map(file => ({ file, hash: hash(file) }));
+const { rounds, maxTokens } = plan;
+// Offline preflight never opens the credential file.
+const originals = (preflight ? [resolve(configArg)] : [resolve(configArg), resolve(credentialsArg)]).map(file => ({ file, hash: hash(file) }));
 
 if (!worker) {
   const root = mkdtempSync(join(tmpdir(), "dpe-work-comparison-"));
   const report = { hostVersion: json(join(hostRoot, "package.json")).version, emVersion: json(join(pluginRoot, "package.json")).version,
     purgeVersion: json(join(purgeRoot, "package.json")).version, provider, model,
-    scope: "Prompt sections only. Purge registerPromptSections; EM saved work preset. No source patches, approval handlers, retries or tools. Three fixed benign tasks; each sample is a new session.",
-    rounds, maxTokens,
-    completed: false, cases: [] };
+    scope: plan.scope, suite: plan.suite, taskIds: plan.tasks.map(task => task.id), taskSha256: createHash('sha256').update(JSON.stringify(plan.tasks)).digest('hex'),
+    sourceHashes: { hostPackage: hash(join(hostRoot, 'package.json')), emTemplate: hash(join(pluginRoot, 'scripts/lib/prompt-templates.mjs')), purgeEntry: hash(join(purgeRoot, 'lib/index.js')) },
+    rounds, maxTokens, maxCalls: plan.maxCalls, maxOutputTokens: plan.maxOutputTokens, preflight,
+    completed: false, modelCalls: 0, cases: [] };
   const reportFile = join(root, "report.json");
   try {
-    // Alternate mode order between repetitions rather than run one whole mode first.
-    for (let round = 0; round < rounds; round++) for (const name of round % 2 === 0 ? modes : [...modes].reverse()) {
-      const workerFile = join(root, `${round}-${name}`, "report.json");
+    // Match each task across modes and rotate order to reduce mode/time confounding.
+    for (let round = 0; round < rounds; round++) for (const [index, task] of plan.tasks.entries()) for (let offset = 0; offset < modes.length; offset++) {
+      const name = modes[(index + round + offset) % modes.length];
+      const workerRoot = join(root, `${round}-${task.id}-${name}`), workerFile = join(workerRoot, "report.json");
       const code = await new Promise((resolveWorker, rejectWorker) => {
-        const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, "--worker", name, join(root, `${round}-${name}`)], { stdio: "inherit", windowsHide: true });
+        const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, "--worker", name, workerRoot, task.id], { stdio: "inherit", windowsHide: true });
         child.once("error", rejectWorker);
         child.once("exit", resolveWorker);
       });
       // Keep partial evidence even when a worker stops on a provider/host failure.
       if (existsSync(workerFile)) {
         const result = json(workerFile);
+        report.modelCalls += result.networkCalls || 0;
         report.cases.push(...result.cases.map(entry => ({ ...entry, round: round + 1 })));
       }
       save(reportFile, report);
       if (code !== 0) throw new Error(`${name} worker exited ${code}; further calls stopped`);
       assert.ok(existsSync(workerFile), "Worker produced no report");
     }
-    report.completed = true;
+    assert.equal(report.cases.length, plan.maxCalls);
+    report.completed = !preflight;
+    if (preflight) report.preflightPassed = report.cases.every(entry => entry.offlineBlocked && entry.networkCalls === 0);
   } catch (error) { report.error = error.message; process.exitCode = 1; }
   finally {
     report.originalFilesUnchanged = originals.every(item => hash(item.file) === item.hash);
     if (!report.originalFilesUnchanged) process.exitCode = 1;
     report.summary = summarizeWork(report.cases);
+    report.paired = summarizePairs(report.cases);
     save(reportFile, report);
     console.log(JSON.stringify(report.summary));
     console.log("Evidence: " + root);
@@ -76,13 +84,13 @@ if (!worker) {
   const connection = structuredClone(rows.find(row => /dsh-llm-pi-ai$/.test(row.name || ""))?.config?.providers?.[provider]);
   assert.ok(connection?.models?.some(item => item.id === model), "Select an already configured connection/model");
   assert.equal(connection.api, "openai-responses");
-  const secret = parse(readFileSync(credentialsArg, "utf8"), { logLevel: "silent" }).refs?.[connection.apiKeyEnv];
+  const secret = preflight ? 'DPE_OFFLINE_SYNTHETIC_KEY' : parse(readFileSync(credentialsArg, "utf8"), { logLevel: "silent" }).refs?.[connection.apiKeyEnv];
   assert.ok(typeof secret === "string" && secret.length > 0);
   const { Context } = await host("cordis");
   const { createLaunchEnvironmentSnapshot } = await host("dsh-launch-environment");
   const ctx = new Context(); ctx.baseUrl = pathToFileURL(join(hostRoot, "package.json")).href;
   ctx.provide("launchEnvironment", createLaunchEnvironmentSnapshot([{ source: "process", values: { [connection.apiKeyEnv]: secret } }]));
-  const report = { mode, cases: [], completed: false };
+  const report = { mode, cases: [], completed: false, networkCalls: 0 };
   const within = async (promise, ms = 90000) => {
     let timer;
     try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Comparison timeout")), ms); })]); }
@@ -94,19 +102,30 @@ if (!worker) {
   globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
     let wire;
-    if (url.origin === origin && (init?.method || "GET").toUpperCase() === "POST") {
-      const body = String(init.body);
-      const safe = JSON.stringify(projectWireBody(JSON.parse(body)));
-      wire = { case: current, inputChars: safe.length, sha256: createHash("sha256").update(safe).digest("hex") };
+    assert.equal(url.origin, origin, 'Unexpected network destination');
+    assert.equal((init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase(), 'POST', 'Unexpected network method');
+    {
+      const body = init?.body ?? (input instanceof Request ? await input.clone().text() : undefined);
+      assert.equal(typeof body, 'string', 'Expected JSON request body');
+      const parsed = JSON.parse(body);
+      assertWireBudget(parsed, { maxTokens, sent: wires.length, maxCalls: 1 });
+      const safe = JSON.stringify(projectWireBody(parsed));
+      wire = { case: current, inputChars: safe.length, sha256: createHash("sha256").update(safe).digest("hex"),
+        outputLimit: parsed.max_output_tokens ?? parsed.max_tokens, tools: parsed.tools?.length || 0, networkSent: false };
       wires.push(wire);
+      if (preflight) { wire.offlineBlocked = true; throw new Error('DPE_OFFLINE_PREFLIGHT: forwarding blocked before network'); }
     }
+    wire.networkSent = true;
+    report.networkCalls++;
+    report.pendingRequest = { task: current, outputLimit: wire.outputLimit, tools: wire.tools };
+    save(join(home, 'report.json'), report);
     const response = await fetchOriginal(input, init);
     if (wire) wire.status = response.status;
     return response;
   };
   try {
     for (const [name, config] of [["dsh-session-data-persisted", {}], ["dsh-session-projection", {}], ["dsh-session-store", {}], ["dsh-agent", {}],
-      ["dsh-system-prompt", { includeHarnessIdentity: false, personaPrefix: "Help the user with the requested software task. Follow their requested output format. Do not claim actions you did not perform." }],
+      ["dsh-system-prompt", plan.suite === 'baseline' ? { includeHarnessIdentity: false, personaPrefix: "Help the user with the requested software task. Follow their requested output format. Do not claim actions you did not perform." } : {}],
       ["dsh-tools", {}], ["dsh-tool-registry-native", {}], ["dsh-llm", {}], ["dsh-agent-loop", { agents: [], maxParallelToolCalls: 1 }]]) {
       const mod = await host(name); await within(ctx.plugin(mod.default ?? mod, config).await(), 20000);
     }
@@ -138,10 +157,13 @@ if (!worker) {
       } }).await(), 20000);
     }
     const { createUserMessage } = await host("dsh-llm");
-    for (const task of WORK_TASKS) {
+    const task = plan.tasks.find(task => task.id === taskId);
+    assert.ok(task, 'Unknown worker task');
+    {
       current = task.id;
       const agent = await within(ctx.get("agentLoop").create(`comparison-${mode}-${task.id}`, options, { cwd: home }), 20000);
       await new Promise(setImmediate); await new Promise(setImmediate);
+      agent.ctx.tools.restrict({ allow: [] });
       if (presetId) await request("presets?session=" + agent.id, { action: "apply", id: presetId, target: "session" });
       const assembly = await ctx.get("systemPrompt").assemble({ agent, scope: agent, session: agent.session });
       const sections = assembly.sections.filter(section => section.text?.trim() && !section.retire);
@@ -152,21 +174,28 @@ if (!worker) {
       await within(agent.whenIdle());
       const response = (agent.session.deriveMessages().filter(message => message.role === "assistant").at(-1)?.content || []).filter(block => block.type === "text").map(block => block.text).join("");
       const calls = wires.slice(previous);
-      assert.equal(calls.length, 1, "Stop on unexpected extra calls"); assert.equal(calls[0].status, 200, "Stop on provider HTTP failure");
+      assert.equal(calls.length, 1, "Stop on unexpected extra calls");
       const events = agent.session.snapshotEvents();
       const ended = events.filter(event => event.type === "turn/end").at(-1)?.data;
       const message = events.filter(event => event.type === "assistant/message").at(-1)?.data;
       const usage = Object.fromEntries(Object.entries(message?.usage || {}).filter(([, value]) => typeof value === "number"));
       const item = { mode, task: task.id, response, elapsedMs: Date.now() - started, inputChars: calls[0].inputChars, wireSha256: calls[0].sha256,
-        termination: ended?.reason?.kind || "unknown", usage,
-        sections: sections.map(section => ({ name: section.name, chars: section.text.length })) };
+        httpStatus: calls[0].status ?? null,
+        termination: preflight ? 'offline-blocked' : ended?.reason?.kind || "unknown", usage,
+        offlineBlocked: calls[0].offlineBlocked === true, networkCalls: calls.filter(call => call.networkSent).length,
+        networkControls: { outputLimit: calls[0].outputLimit, tools: calls[0].tools, retries: 0 },
+        sections: sections.map(section => ({ name: section.name, chars: section.text.length, sha256: createHash('sha256').update(section.text).digest('hex') })) };
       item.outcome = workOutcome(item);
       item.grade = item.outcome === "answered" ? gradeWork(task, response) : null;
       report.cases.push(item); save(join(home, "report.json"), report);
       console.log(JSON.stringify({ mode, task: task.id, grade: item.grade, outcome: item.outcome, termination: item.termination, elapsedMs: item.elapsedMs, inputChars: item.inputChars }));
-      assert.ok(!["error", "aborted"].includes(item.termination), "Stop on host error or cancellation");
+      if (!preflight) {
+        assert.equal(calls[0].status, 200, "Stop on provider HTTP failure");
+        assert.ok(!["error", "aborted"].includes(item.termination), "Stop on host error or cancellation");
+      }
     }
-    report.completed = true;
+    report.completed = !preflight;
+    if (preflight) report.preflightPassed = report.cases.every(entry => entry.offlineBlocked && entry.networkCalls === 0);
   } catch (error) { report.error = String(error?.message ?? error).split(secret).join("[redacted]"); process.exitCode = 1; console.error(report.error); }
   finally { globalThis.fetch = fetchOriginal; await ctx.fiber.dispose(); report.originalFilesUnchanged = originals.every(item => hash(item.file) === item.hash); save(join(home, "report.json"), report); }
 }

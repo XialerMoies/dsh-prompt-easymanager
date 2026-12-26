@@ -1287,6 +1287,14 @@ const renderEditor = (props = {}) =>
     ok(!!imported, "同内容的导入副本可以独立选择管理");
     if (imported) imported.props.onClick();
     eq(selected, "imported", "选择导入副本时按独立 ID 编辑");
+    const emptyTree = shims.render(comboBox.ComboBlock, comboProps({
+      layout: "manager-actions", hidePresetSelector: true, editingPresetId: "native", onSelectPreset() {},
+      presetsData: { presets: [{ id: "native", name: "系统提示词（原生）", prompts: [], selection: {}, isNative: true }], global: { enabled: false, presetId: null } },
+    }));
+    const emptyMenu = findEl(emptyTree, n => n.props && n.props["data-dsh-menu"] === "1");
+    const emptyItems = JSON.parse(emptyMenu.props["data-menu-items"]);
+    ok(emptyItems.some(item => item.id === "__delete" && !item.disabled), "同名空预设仍可删除");
+    ok(emptyItems.some(item => item.id === "__export" && !item.disabled), "同名空预设仍可导出");
     shims.setStates([]);
   }
 

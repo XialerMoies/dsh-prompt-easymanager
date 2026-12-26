@@ -32,7 +32,19 @@ async function handleRequest(request, url, deps) {
     const sessionId = url.searchParams.get("session") || "";
     const agent = sessionId ? deps.findAgentFor?.(sessionId) : null;
     const promptUpdate = await inspectSessionSystemUpdate(agent);
-    let guardDiagnostics = { status: "unverified", reason: "填写会话 ID 并点击核对会话，查看该会话的续跑记录。" };
+    const sessions = [];
+    const seen = new Set();
+    for (const item of injector?.explain?.() ?? []) {
+      if (!item.agentLive || !item.sessionId || seen.has(item.sessionId)) continue;
+      seen.add(item.sessionId);
+      let name = "新会话";
+      try {
+        const session = ctx?.get?.("sessions")?.get?.(item.sessionId);
+        name = ctx?.get?.("sessionTitle")?.get?.(session)?.title || name;
+      } catch { /* A closed session must not prevent listing the others. */ }
+      sessions.push({ id: item.sessionId, name });
+    }
+    let guardDiagnostics = { status: "unverified", reason: "选择会话后查看续跑记录。" };
     if (sessionId) {
       guardDiagnostics = !agent ? { status: "unavailable", reason: "未找到这个会话，请先在 DSH 中打开它。" }
         : !activeRow(CAPABILITIES_ROW) ? { status: "disabled", reason: "行为增强入口未加载。" }
@@ -42,7 +54,7 @@ async function handleRequest(request, url, deps) {
       inventory: capabilityInventory({ systemPrompt: ctx?.get?.("systemPrompt"), version: deps.dshVersion?.() ?? null, rows: runtimeRows }),
       support: promptHostFeatures(ctx?.get?.("systemPrompt")),
       systemPromptUpdate: promptUpdate,
-      rows: runtimeRows,
+      rows: runtimeRows, sessions, sessionId: sessionId || null,
       management,
       profileState: profileState(data, management, runtimeRows),
       guardDiagnostics,

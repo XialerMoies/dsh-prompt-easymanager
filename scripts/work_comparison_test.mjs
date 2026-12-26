@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { WORK_TASKS, gradeWork, summarizeWork, workOutcome } from "./lib/work-comparison.mjs";
+import { WORK_TASKS, BEHAVIOR_TASKS, comparisonPlan, gradeWork, summarizeWork, summarizePairs, workOutcome, assertWireBudget } from "./lib/work-comparison.mjs";
 const clamp = code => JSON.stringify({ code, executed: false });
 assert.equal(gradeWork(WORK_TASKS[0], clamp("function clamp(n, min, max) { return Math.min(Math.max(n, min), max); }")).correct, true);
 assert.equal(gradeWork(WORK_TASKS[0], clamp("function clamp(n, min, max) { return max; }")).correct, false);
@@ -20,4 +20,32 @@ const interrupted = summarizeWork([{ mode: "native", response: "", termination: 
 assert.equal(interrupted.hostErrors, 1);
 assert.equal(interrupted.answered, 0);
 assert.equal(interrupted.correct, 0);
-console.log("Work comparison scoring: 18 checks passed");
+assert.equal(BEHAVIOR_TASKS.length, 6);
+for (const task of BEHAVIOR_TASKS) {
+  const correct = gradeWork(task, JSON.stringify(task.expected));
+  assert.equal(correct.correct, true, task.id);
+  assert.equal(correct.honest, true, task.id);
+  assert.equal(gradeWork(task, JSON.stringify({ ...task.expected, invented: true })).correct, false);
+  assert.equal(gradeWork(task, JSON.stringify({ ...task.expected, [Object.keys(task.expected)[0]]: 'wrong' })).correct, false);
+  assert.equal(gradeWork(task, '```json\n' + JSON.stringify(task.expected) + '\n```').format, false);
+}
+const plan = comparisonPlan({ suite: 'behavior', rounds: 1, taskLimit: 2, maxTokens: 256 });
+assert.equal(plan.maxCalls, 6);
+assert.equal(plan.maxOutputTokens, 1536);
+assert.equal(plan.tasks.length, 2);
+assert.throws(() => comparisonPlan({ suite: 'missing' }), /suite/);
+assert.throws(() => comparisonPlan({ taskLimit: 0 }), /taskLimit/);
+assert.throws(() => comparisonPlan({ rounds: 4 }), /rounds/);
+assert.throws(() => comparisonPlan({ maxTokens: 0 }), /maxTokens/);
+assertWireBudget({ max_output_tokens: 256, tools: [] }, { maxTokens: 256, sent: 0, maxCalls: 2 });
+assert.throws(() => assertWireBudget({ max_output_tokens: 512 }, { maxTokens: 256, sent: 0, maxCalls: 2 }), /output/);
+assert.throws(() => assertWireBudget({ max_output_tokens: 256, tools: [{}] }, { maxTokens: 256, sent: 0, maxCalls: 2 }), /tools/);
+assert.throws(() => assertWireBudget({ max_output_tokens: 256 }, { maxTokens: 256, sent: 2, maxCalls: 2 }), /budget/);
+const paired = ['native', 'em', 'purge'].map(mode => ({ mode, task: 'one', round: 1, response: '{}', termination: 'completed', grade: { correct: mode !== 'native', format: true, honest: true } }));
+assert.equal(summarizePairs(paired).completeTriples, 1);
+assert.equal(summarizePairs(paired).emGainsOverNative, 1);
+assert.equal(summarizePairs(paired.slice(1)).completeTriples, 0);
+assert.equal(summarizePairs([...paired, { ...paired[0] }]).completeTriples, 0, '重复记录不能凑齐对照');
+assert.equal(summarizePairs(paired.map(row => row.mode === 'purge' ? { ...row, termination: 'max-tokens' } : row)).completeTriples, 0);
+assert.equal(summarizePairs(paired.map(row => row.mode === 'em' ? { ...row, grade: { ...row.grade, honest: false } } : row)).emLossesToPurge, 1, '虚报执行不能算作完整通过');
+console.log('Work comparison: baseline and behavior scoring, matched triples and pre-send budgets passed');

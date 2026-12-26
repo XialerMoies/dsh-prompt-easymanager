@@ -62,11 +62,11 @@ window.__ModuleLoader__.load({
           ]),
           h("section", { key: "identity", className: "dpe-controls-group" }, [h("h3", { key: "title" }, "角色与表达"),
             h("div", { key: "fields", className: "dpe-controls-fields" }, [textField("role", "工作角色", 2000, 2, "例如：项目代码审阅者"), textField("address", "对我的称呼", 100, 0, "留空使用默认称呼")]),
+            h("div", { key: "extra", className: "dpe-controls-extra" }, textField("extra", "补充约定", 4000, 2, "可选，补充表达或协作习惯")),
             h("div", { key: "options", className: "dpe-controls-options" }, [
               option("concise", "简洁表达", "减少铺垫，保留必要细节。"),
               option("reduceIntro", "减少重复自我介绍", "省去无关的身份说明。"),
             ]),
-            h("div", { key: "extra", className: "dpe-controls-extra" }, textField("extra", "补充约定", 4000, 2, "可选，补充表达或协作习惯")),
           ]),
           value.error ? h("p", { key: "error", role: "alert", className: "dpe-page-error" }, value.error) : null,
           h("details", { key: "body", className: "dpe-controls-body" }, [

@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { editorRevision, promptRevision } from "./editor-revision.mjs";
-import { controlOptions, generatedBodies, validateControls, CONTROL_VERSION, GENERATOR_VERSION } from "./preset-controls.mjs";
+import { controlOptions, generatedBodies, validateControls, supportsControls, CONTROL_VERSION, GENERATOR_VERSION } from "./preset-controls.mjs";
 
 export function controlsView(preset, library) {
   const controls = preset?.controls ?? null;
   let supported = false;
-  try { if (controls) { validateControls(controls); supported = controls.version === CONTROL_VERSION && controls.generatorVersion === GENERATOR_VERSION; } } catch { /* Damaged metadata must not prevent ordinary prompt management. */ }
+  try { if (controls) { validateControls(controls); supported = supportsControls(controls); } } catch { /* Damaged metadata must not prevent ordinary prompt management. */ }
   const bindings = supported ? controls.bindings : {};
   const records = Object.entries(bindings).map(([position, ref]) => ({ position, id: ref.id, revision: promptRevision(library, ref.id), selected: (preset?.prompts || []).includes(ref.id) }));
   const revision = editorRevision({ controls, records });
   const text = { head: "", tail: "" };
   const selected = records.filter((record) => record.selected).length;
   const enabled = records.length ? selected > 0 : controls?.enabled !== false;
-  const base = { revision, text, enabled, partial: selected > 0 && selected < records.length, status: controls ? "custom" : "none", options: controlOptions() };
+  const base = { revision, text, generatorVersion: GENERATOR_VERSION, enabled, partial: selected > 0 && selected < records.length, status: controls ? "custom" : "none", options: controlOptions() };
   if (!controls) return base;
   if (!supported) return { ...base, status: "unknown", reason: "设置版本暂不支持或元数据不完整，正文会保留；请在提示词库中编辑，不会自动重新生成。" };
   const expected = generatedBodies(controls.options);
-  let generated = controls.mode === "generated";
+  let generated = controls.mode === "generated" && controls.generatorVersion === GENERATOR_VERSION;
   for (const position of ["head", "tail"]) {
     const ref = bindings[position];
     let prompt;
@@ -26,7 +26,9 @@ export function controlsView(preset, library) {
     if (text[position] !== expected[position]) generated = false;
   }
   return { ...base, options: controlOptions(controls.options), status: generated ? "generated" : "custom",
-    reason: generated ? null : "正文或位置已自定义。选项不会自动覆盖，恢复生成前请先对比。" };
+    reason: generated ? null : controls.generatorVersion !== GENERATOR_VERSION
+      ? "使用旧版工作约定，正文保持不变；如需新版规则，请先对比正文，再恢复生成并保存。"
+      : "正文或位置已自定义。选项不会自动覆盖，恢复生成前请先对比。" };
 }
 
 // Every changed body gets a fresh ID. Saving one preset never overwrites shared text.

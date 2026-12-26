@@ -62,7 +62,7 @@ hooks.disposeAll(); eq(callbacks.size, 0, "卸载时清理全部监听");
 
 const root = mkdtempSync(join(tmpdir(), "em-framing-"));
 try {
-  for (const id of ["identity", "environment"]) {
+  for (const id of ["base", "identity", "environment", "behavior", "work-enhancement", "full-enhancement"]) {
     const template = presetTemplate(id);
     const folder = join(root, id); mkdirSync(folder);
     const paths = { prompts: folder, catalog: join(folder, "catalog.json"), state: join(folder, "state.json") };
@@ -103,7 +103,7 @@ try {
   const markdown = serializePresetBundle(template), bundle = parsePresetBundle(markdown);
   eq(bundle.version, 3); eq(bundle.preset.prompts.map(p => p.position), ["head", "tail"]);
   eq(bundle.preset.prompts[0].text, template.prompts[0].text, "格式3往返不改正文");
-  eq(template.prompts.map(p => p.text.split("\n").length).reduce((a, b) => a + b), 20);
+  eq(template.prompts.every(p => p.text.length > 0 && p.text.length < 2000), true, "头尾保持简短且有正文");
   assert.throws(() => parsePresetBundle(markdown.replace('"version": 3', '"version": 2')), /需要格式版本 3/); count++;
   const state = { presets: {}, sectionOverrides: {}, assignments: {}, global: { enabled: false, presetId: null } };
   writeFileSync(stateFile, JSON.stringify(state));

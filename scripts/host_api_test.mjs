@@ -18,6 +18,11 @@ assert.equal(promptHostFeatures(null).toolText.supported, false, "缺少宿主�
 assert.equal(promptHostFeatures({}).contextPolicy.supported, false, "未知服务不能宣称支持");
 assert.equal(promptHostFeatures({ assemble() {}, refreshContext() {} }).toolText.supported, false, "按公开新版接口检测所有权边界");
 assert.equal(promptHostFeatures({ assemble() {}, refreshContext() {} }).contextPolicy.supported, false);
+const modern = { assemble() {}, refreshContext() {}, tools() {}, context() {}, layers: { merge() {} } };
+assert.equal(promptHostFeatures(modern).toolText.mode, "unavailable");
+assert.equal(promptHostFeatures(modern).contextPolicy.mode, "supplement");
+assert.equal(promptHostFeatures(modern).toolText.supported, false, "新版作用域覆盖会绕过会话工具限制，不能用于只改说明");
+assert.equal(promptHostFeatures(modern).contextPolicy.supported, true);
 let activate, listener;
 const scope = { systemPrompt: { systemUpdates() {}, section: () => () => {}, layers: { merge: () => new Map() } },
   on: (_name, handler) => { listener = handler; return () => {}; } };

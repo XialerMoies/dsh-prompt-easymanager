@@ -163,7 +163,7 @@ window.__ModuleLoader__.load({
         function controlsValue() {
           var s = getState(), base = s.presetBaselineRef && s.presetBaselineRef.current;
           var view = base && base.controlsView || (s.presetsData || {}).emptyControls;
-          return s.controlsDraft || (view ? { version: 1, generatorVersion: 1, enabled: view.enabled !== false, partial: view.partial, mode: view.status === "custom" ? "custom" : "generated", options: view.options, text: view.text, expectedRevision: view.revision, unknown: view.status === "unknown", reason: view.reason, legacy: view.status === "none" && !!(base && base.prompts && base.prompts.length) } : null);
+          return s.controlsDraft || (view ? { version: 1, generatorVersion: view.generatorVersion || 1, enabled: view.enabled !== false, partial: view.partial, mode: view.status === "custom" ? "custom" : "generated", options: view.options, text: view.text, expectedRevision: view.revision, unknown: view.status === "unknown", reason: view.reason, legacy: view.status === "none" && !!(base && base.prompts && base.prompts.length) } : null);
         }
         function stageControls(patch) {
           var s = getState(), value = controlsValue();
@@ -318,7 +318,7 @@ window.__ModuleLoader__.load({
 
         function doPreset(payload) {
           if (presetWriting) return Promise.resolve(null);
-          var check = getState().controlsDraft;
+          var check = payload.controls || getState().controlsDraft;
           if (["save", "update"].indexOf(payload.action) >= 0 && check && (check.pending || check.error)) {
             getState().setErr(check.pending ? "正文预览正在更新，请稍后保存。" : "正文预览失败，请重新调整选项后保存：" + check.error);
             return Promise.resolve(null);
@@ -332,8 +332,8 @@ window.__ModuleLoader__.load({
 
           var body = Object.assign({}, payload);
           if (payload.action === "save" || payload.action === "update") {
-            if (state.controlsDraft) body.controls = state.controlsDraft;
-            if (payload.action === "save" && state.editingPresetId && state.presetBaselineRef && state.presetBaselineRef.current && (state.controlsDraft || state.presetBaselineRef.current.controls)) {
+            if (!body.controls && state.controlsDraft) body.controls = state.controlsDraft;
+            if (payload.action === "save" && !payload.controls && state.editingPresetId && state.presetBaselineRef && state.presetBaselineRef.current && (state.controlsDraft || state.presetBaselineRef.current.controls)) {
               var baseline = state.presetBaselineRef.current;
               body.controlsSource = state.editingPresetId;
               body.sourceRevision = state.presetEditRevision;
@@ -369,7 +369,8 @@ window.__ModuleLoader__.load({
               loadSections();
               setErr(null);
               return loadPresets().then(function (fresh) {
-                if (fresh && (payload.action === "save" || payload.action === "update" || payload.action === "delete")) {
+                if (fresh && (payload.action === "save" || payload.action === "update" ||
+                    (payload.action === "delete" && payload.id === getState().editingPresetId))) {
                   selectPreset(payload.action === "delete" ? null : d.id, fresh);
                 }
                 return d || null;

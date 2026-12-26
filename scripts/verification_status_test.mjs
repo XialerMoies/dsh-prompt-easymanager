@@ -58,6 +58,13 @@ try {
   const rows = (strong) => capabilityRows({ definitions: ROWS, ctx, host: inspect(), state: { guard: { retryMax: 2 }, approvalGrant: true }, strong });
   disposers.push(activateRow("dsh-prompt-easymanager"));
   eq(rows().find(r => r.id === CAPABILITIES_ROW).displayStatus, "disabled", "配置关闭且未加载才显示未启用");
+  eq(rows().find(r => r.id === CAPABILITIES_ROW).configuration.guardDefaults, { retryMax: 2, enabled: true }, "入口未加载也可读取默认次数");
+  const capEntry = entries.find(e => e.options.name === ROWS.find(r => r.id === CAPABILITIES_ROW).name);
+  capEntry.options.config = { retryMax: 4, guardConfig: { retryMax: 1, enabled: false } };
+  eq(rows().find(r => r.id === CAPABILITIES_ROW).configuration.guardDefaults, { retryMax: 4, enabled: false }, "默认次数遵循入口优先级，并区分硬关闭");
+  capEntry.options.config = { retryMax: { __jsExpr: "runtimeValue" } };
+  eq(rows().find(r => r.id === CAPABILITIES_ROW).configuration.guardDefaults.retryMax, null, "动态配置不可解析时不猜测次数");
+  delete capEntry.options.config;
   enabled = true;
   eq(rows().find(r => r.id === CAPABILITIES_ROW).displayStatus, "restart-required", "配置开启不冒充已经运行");
   disposers.push(activateRow(CAPABILITIES_ROW, { guard: true, approval: true }));

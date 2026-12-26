@@ -33,7 +33,7 @@ const react = {
 let factory;
 runInNewContext(readFileSync(new URL("../client.editor.transfer.js", import.meta.url), "utf8"), { window: { __ModuleLoader__: { load: (r) => { factory = r.factory; } } } });
 const box = factory(() => react).create({ ui: {
-  Input: "dsh-input", Menu: "dsh-menu", ActionButton: "dsh-button", Checkbox: "dsh-checkbox",
+  Modal: "dsh-modal", Input: "dsh-input", Menu: "dsh-menu", ActionButton: "dsh-button", Checkbox: "dsh-checkbox",
   DisclosureRow: (props) => react.createElement("dsh-disclosure", { ...props, onToggle: props.expandable && props.expandOnRowClick ? props.onToggle : () => {} }, props.open ? props.children : []),
 }, style: { PRE: {}, STATUS_LINE: {}, CARD_DETAILS: {} } });
 const nodes = (tree, type) => [tree, ...(tree?.children || []).flatMap((child) => child && typeof child === "object" ? nodes(child, type) : [])].filter((node) => node?.type === type);
@@ -48,12 +48,25 @@ const render = (over = {}) => renderComponent(box.ImportPanel, { ...props(), ...
 const button = (tree, label) => nodes(tree, "dsh-button").find((node) => text(node) === label);
 
 let tree = render();
+check(tree.type, "dsh-modal", "预览放在宿主浮窗，不撑开工具栏");
+check(tree.props.open, true, "导入预览打开浮窗");
+render({ busy: true }).props.onClose(); check(cancelled, 0, "写入中不关闭预览");
 check(nodes(tree, "details")[0].props.open, undefined, "兼容性与非冲突正文默认折叠");
 check(nodes(tree, "dsh-menu").length, 2, "两种冲突分别选择");
 check(text(tree).includes("导入后不自动启用"), true, "明确不自动启用");
 const counted = render({ preview: { ...preview, data: { ...preview.data, prompts: 2, personalPrompts: 1, managedBodies: 1, hasControls: true } } });
 check(text(counted).includes("1 条个人提示词"), true, "概览按个人正文计数而非总正文计数");
 check(text(counted).includes("常用设置（1 段配套正文）"), true, "常用设置正文单独说明");
+const templateData = { ...preview.data, planToken: "template", personalPrompts: 0, rewrites: 0, hasControls: true, managedBodies: 1,
+  promptRows: preview.data.promptRows.map(row => ({ ...row, conflict: false })), sectionRows: [] };
+const templateTree = render({ preview: { ...preview, source: "template", data: templateData } });
+check(templateTree.props.title, "模板预览", "模板标题由宿主浮窗提供");
+check(text(templateTree).includes("将创建「"), false, "不重复名称和长句摘要");
+check(text(templateTree).includes("0 条个人提示词"), false, "隐藏空内容计数");
+check(text(templateTree).includes("内容冲突：0 项"), false, "无冲突时不显示空提醒");
+check(nodes(templateTree, "dsh-menu").length, 0, "模板无冲突时仅查看正文，无需选择处理方式");
+check(nodes(templateTree, "dsh-disclosure")[0].props.title, prompt.name, "模板正文用名称展示，省略内部ID与处理状态");
+check(text(templateTree).includes("兼容信息"), true, "兼容信息仍可按需展开");
 const disclosures = nodes(tree, "dsh-disclosure");
 disclosures[0].props.onToggle();
 disclosures[1].props.onToggle();

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, unlinkS
 import { join, resolve, relative, isAbsolute, dirname } from "node:path";
 import { validateBundle, validPromptId } from "./preset-transfer.mjs";
 import { withDataLockSync } from "./data-lock.mjs";
+import { supportsControls } from "./preset-controls.mjs";
 
 const PROMPT_CHOICES = ["new", "rename", "reuse", "skip", "overwrite"];
 const SECTION_CHOICES = ["new", "reuse", "skip", "overwrite"];
@@ -90,7 +91,7 @@ export function planPresetImport(bundle, state, library, options = {}) {
   const warnings = [];
   let controls = incoming.controls ? structuredClone(incoming.controls) : undefined;
   if (controls) {
-    if (controls.version === 1 && controls.generatorVersion === 1) {
+    if (supportsControls(controls)) {
       for (const [position, ref] of Object.entries(controls.bindings)) {
         const row = promptRows.find((row) => row.id === ref.id);
         if (!row || row.action === "skip") { delete controls.bindings[position]; controls.mode = "custom"; }
@@ -106,7 +107,7 @@ export function planPresetImport(bundle, state, library, options = {}) {
   const requiresAcknowledgement = promptRows.concat(sectionRows).some((r) => r.action === "overwrite" || (r.action === "new" && r.affectedPresets.length > 0));
   if (promptRows.concat(sectionRows).some((r) => r.action === "new" && r.affectedPresets.length > 0)) warnings.push("已有预设引用了即将新增的提示词或改写 tag；新增共享正文也可能改变这些预设的实际效果。");
   // Categorize the source file, including disabled or skipped managed bodies.
-  const managedIds = new Set(incoming.controls?.version === 1 && incoming.controls?.generatorVersion === 1
+  const managedIds = new Set(supportsControls(incoming.controls)
     ? Object.values(incoming.controls.bindings).map((ref) => ref.id) : []);
   const managedBodies = promptRows.filter((row) => managedIds.has(row.id)).length;
   const preview = {
@@ -124,7 +125,7 @@ export function planPresetImport(bundle, state, library, options = {}) {
     prompts: promptRows.map(({ id, targetId, name, action }) => ({ id, targetId, name, action })),
     sections: sectionRows.map(({ name, action }) => ({ name, action })),
   };
-  const disabledBodies = new Set(controls?.version === 1 && controls?.generatorVersion === 1
+  const disabledBodies = new Set(supportsControls(controls)
     ? Object.values(controls.bindings).filter((ref) => controls.enabled === false || ref.selected === false).map((ref) => ref.id) : []);
   return { preview, writes, sectionWrites, selection, controls, promptIds: promptRows.filter((r) => r.action !== "skip" && !disabledBodies.has(r.targetId)).map((r) => r.targetId), result };
 }

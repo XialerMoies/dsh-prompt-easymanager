@@ -40,6 +40,19 @@ function fixture() {
 
 {
   const f = fixture();
+  f.state.editingPresetId = "editing";
+  f.state.presetDraft = ["unsaved-body"];
+  f.state.renameDraft = "未保存名称";
+  f.state.controlsDraft = { unsaved: true };
+  const deletion = f.actions.doPreset({ action: "delete", id: "other" });
+  f.respond({ ok: true, id: "other" }); await f.settleReads(); await deletion;
+  eq(f.state.presetDraft, ["unsaved-body"], "删除另一行预设保留当前编辑草稿");
+  eq(f.state.renameDraft, "未保存名称", "删除另一行不清空未保存名称");
+  eq(f.state.controlsDraft, { unsaved: true }, "删除另一行不清空常用设置修改");
+}
+
+{
+  const f = fixture();
   const oldRead = f.actions.loadSections();
   const write = f.actions.applySection("section", "replace", "saved");
   f.waiting[1].respond({ outcome: "ok", pending: [{ name: "section", text: "saved" }] });
@@ -127,7 +140,7 @@ function fixture() {
   eq(f.state.transferBusyRef.current, false, "模板读取失败后恢复操作能力");
   eq(f.calls.length, 1, "获取失败时没有追加创建请求");
 }
-for (const id of ["identity", "environment"]) {
+for (const id of ["base", "identity", "environment"]) {
   const f = fixture();
   const pending = f.actions.previewTemplate(id);
   eq(f.calls[0].url, "/presets?template=" + id);

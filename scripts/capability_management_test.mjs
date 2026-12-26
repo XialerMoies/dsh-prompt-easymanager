@@ -57,6 +57,12 @@ const selected = await handleCapabilities({ method: "GET" }, new URL("http://loc
 eq(selected.body.systemPromptUpdate.mode, "in-history", "路由按明确选择的会话查询模型能力");
 eq(selected.body.systemPromptUpdate.model, "selected-model");
 eq(initial.body.systemPromptUpdate.mode, "unknown", "未选择会话不猜测其他会话的模型");
+const sessionList = await handleCapabilities({ method: "GET" }, new URL("http://local/caps"), { ...deps,
+  injector: { explain: () => [{ sessionId: "a", agentLive: true }, { sessionId: "a", agentLive: true }, { sessionId: "closed", agentLive: false }, { sessionId: "b", agentLive: true }] },
+  ctx: { get: key => key === "sessions" ? { get: id => { if (id === "b") throw new Error("closed while reading"); return { id }; } } : key === "sessionTitle" ? { get: session => ({ title: "项目 " + session.id }) } : null },
+});
+eq(sessionList.body.sessions, [{ id: "a", name: "项目 a" }, { id: "b", name: "新会话" }], "会话选择列表去重，单项读取失败不阻断列表");
+eq(selected.body.sessionId, "selected", "结果携带明确的会话身份，避免错配旧结果");
 const bridgePost = (origin, host = "127.0.0.1:3196", extra = {}) => handleCapabilities({ method: "POST", headers: new Headers({ origin, host, ...extra }), json: async () => ({ approvalGrant: false }) }, new URL("http://dsh.internal/caps"), deps);
 eq((await bridgePost("http://127.0.0.1:3196")).status, 200, "原生 HTTP 桥保留的 Host 与浏览器来源一致时允许保存");
 eq((await bridgePost("http://127.0.0.1:3197")).status, 403, "不同端口仍拒绝");
@@ -77,6 +83,11 @@ eq(JSON.stringify(stored), beforeUnsupported, "拒绝操作不能部分写入其
 eq((await modernPost({ toolText: false, contextPolicy: false })).status, 200, "允许关闭旧配置");
 eq(stored.capabilities.toolText, false);
 eq(stored.capabilities.contextPolicy, false);
+const adaptedDeps = { ...deps, ctx: { get: () => ({ assemble() {}, refreshContext() {}, tools() {}, context() {}, layers: { merge() {} } }) } };
+const adapted = await handleCapabilities({ method: "POST", json: async () => ({ toolText: false, contextPolicy: true }) }, new URL("http://local/caps"), adaptedDeps);
+eq(adapted.status, 200, "新版允许动态审批上下文设置并关闭旧工具说明设置");
+eq(adapted.body.support.contextPolicy.mode, "supplement", "返回新增补充项边界");
+eq(adapted.body.support.toolText.supported, false, "新版工具说明能力如实标为不支持");
 stored = JSON.parse(beforeUnsupported);
 eq((await post({ revision: initial.body.settingsRevision, approvalGrant: false })).status, 409, "旧设置不能覆盖新状态");
 eq(stored.capabilities.approvalGrant, true, "拒绝过期写入后原值保留");

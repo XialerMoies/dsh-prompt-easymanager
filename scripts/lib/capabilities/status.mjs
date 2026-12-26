@@ -26,6 +26,14 @@ export function loaderConfiguration(ctx, definitions) {
       rows[row.id] = { source: "loaded-tree", enabled: typeof disabled === "boolean" ? !disabled : null,
         error: entry.fiber?.state === 3 ? "宿主报告插件加载失败，请查看 DSH 日志" :
           entry.fiber?.error ? String(entry.fiber.error?.message ?? entry.fiber.error) : null };
+      if (row.id === CAPABILITIES_ROW) {
+        const cfg = entry.options.config ?? {};
+        const retry = cfg.retryMax ?? cfg.guardConfig?.retryMax ?? 2;
+        rows[row.id].guardDefaults = {
+          retryMax: typeof retry === "number" ? Math.max(0, Math.min(5, Number.isInteger(retry) ? retry : 2)) : null,
+          enabled: cfg.guard !== false && cfg.guardConfig?.enabled !== false,
+        };
+      }
       let current = entry;
       const seen = new Set();
       while (current && !seen.has(current)) {
@@ -64,8 +72,8 @@ export function capabilityRows({ definitions, ctx, history = [], host, state = {
       approval?.status !== "unmarked" ? "宿主审批源码被修改或不可读，实际决策需单独验证" : caps.approval === true ? "审批监听已挂载；是否执行仍取决于当前会话审批策略" : "审批监听未挂载或宿主服务不可用");
   }
   const support = promptHostFeatures(ctx?.get?.("systemPrompt"));
-  if (state.toolText === true) add("tool-text", "工具描述调整", !support.toolText.supported ? "unsupported" : caps ? "unknown" : "unavailable", support.toolText.reason ?? "已保存开启请求；是否实际调整以所选会话的审批策略和豁免检查为准");
-  if (state.contextPolicy === true) add("context-policy", "审批 context 说明", !support.contextPolicy.supported ? "unsupported" : caps ? "unknown" : "unavailable", support.contextPolicy.reason ?? "已保存开启请求；只在宿主审批实现可确认且本会话未豁免时按实际策略生成");
+  if (state.toolText === true) add("tool-text", "工具描述调整", !support.toolText.supported ? "unsupported" : caps ? "unknown" : "unavailable", support.toolText.reason ?? (!caps ? "行为增强入口未启用" : "已保存开启请求；是否实际调整以所选会话的审批策略和豁免检查为准"));
+  if (state.contextPolicy === true) add("context-policy", "审批 context 说明", !support.contextPolicy.supported ? "unsupported" : caps ? "unknown" : "unavailable", support.contextPolicy.reason ?? (!caps ? "行为增强入口未启用" : "已保存开启请求；只在宿主审批实现可确认且本会话未豁免时按实际策略生成"));
   return runtimeRows(definitions, history).map((row) => {
     const configuration = config.rows[row.id] ?? { enabled: null, reason: config.reason };
     const rowFeatures = row.id === CAPABILITIES_ROW ? features : [];

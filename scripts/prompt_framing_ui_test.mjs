@@ -63,9 +63,20 @@ const combo = load("client.editor.combo.js");
 let selectedTemplate;
 tree = combo.ComboBlock({ presetsData: { presets: [], global: {} }, prompts: [], presetDraft: [], previewTemplate: id => { selectedTemplate = id || "delivery"; } });
 const menu = nodes(tree).find(node => node.type === "Menu" && node.props.items?.some(item => item.id === "__template"));
-for (const [itemId, templateId] of [["__template", "delivery"], ["__template-identity", "identity"], ["__template-environment", "environment"]]) {
+for (const [itemId, templateId] of [["__template-base", "base"], ["__template", "delivery"], ["__template-identity", "identity"], ["__template-environment", "environment"]]) {
   eq(menu.props.items.some(item => item.id === itemId && !item.disabled), true, "可用模板出现在原生更多菜单中");
   menu.props.onSelect(itemId);
   eq(selectedTemplate, templateId, "菜单把对应模板标识传给预览动作");
 }
+const baseButton = nodes(tree).find(node => node.type === "ActionButton" && node.props.children.includes("创建基础预设"));
+eq(Boolean(baseButton), true, "无预设时直接提供基础预设入口");
+baseButton.props.onClick(); eq(selectedTemplate, "base", "快捷入口先预览基础预设");
+let deferredBase;
+selectedTemplate = null;
+tree = combo.ComboBlock({ layout: "manager", presetsData: { presets: [], global: {} }, prompts: [], presetDraft: [], previewTemplate: id => { selectedTemplate = id; }, onBeforeTransfer: action => { deferredBase = action; return true; } });
+nodes(tree).find(node => node.type === "ActionButton" && node.props.children.includes("创建基础预设")).props.onClick();
+eq(selectedTemplate, null, "基础预设快捷入口遵守未保存草稿保护");
+deferredBase(); eq(selectedTemplate, "base", "处理草稿后才进入预览");
+tree = combo.ComboBlock({ layout: "manager", presetsData: { presets: [{ id: "mine", name: "已有预设", prompts: ["p"] }], global: {} }, prompts: [], presetDraft: [], previewTemplate() {} });
+eq(nodes(tree).some(node => node.type === "ActionButton" && node.props.children.includes("创建基础预设")), false, "已有预设时仅保留菜单入口");
 console.log(`头尾与模板界面测试：${count} 通过`);

@@ -14,10 +14,14 @@ export function visibleSectionDefinitions(systemPrompt, scope) {
 export function promptHostFeatures(systemPrompt) {
   const incremental = typeof systemPrompt?.refreshContext === "function" || typeof systemPrompt?.systemUpdates === "function";
   const legacy = typeof systemPrompt?.assemble === "function" && !incremental;
+  const modernContext = incremental && typeof systemPrompt?.refreshContext === "function" && typeof systemPrompt?.context === "function" && typeof systemPrompt?.layers?.merge === "function";
   const unavailable = "未识别到支持此功能的宿主接口，保留宿主原文。";
   return {
     incremental,
-    toolText: { supported: legacy, reason: incremental ? "当前 DSH 的工具声明由工具注册表提供，装配钩子不能修改工具描述；保留宿主原文。" : legacy ? null : unavailable },
-    contextPolicy: { supported: legacy, reason: incremental ? "当前 DSH 会在请求准入时刷新运行上下文，本版本暂不管理审批说明；保留宿主原文。" : legacy ? null : unavailable },
+    // DSH 0.3 can shadow an inherited tool in an Agent scope, but its own
+    // registrations are exempt from inherited allow/deny restrictions. Using
+    // that mechanism for description-only changes could expose a host-denied tool.
+    toolText: { supported: legacy, reason: legacy ? null : "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。", mode: legacy ? "assembly" : "unavailable" },
+    contextPolicy: { supported: legacy || modernContext, reason: legacy || modernContext ? null : unavailable, mode: modernContext ? "supplement" : legacy ? "assembly" : "unavailable" },
   };
 }
