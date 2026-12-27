@@ -1,6 +1,19 @@
 import { promptHostFeatures } from "../host-api.mjs";
 import { MODERN_PATCH_VERSIONS } from "../host-patch/patches.mjs";
 
+const CHECKS = {
+  presets: ["scripts/host_integration_test.mjs", "scripts/prompt_selection_test.mjs"],
+  framing: ["scripts/prompt_framing_test.mjs"],
+  "session-update": ["scripts/system_prompt_update_test.mjs", "scripts/dsh_adapter_projection_test.mjs"],
+  guard: ["scripts/guard_test.mjs", "scripts/capability_probe_test.mjs", "scripts/capability_lifecycle_test.mjs"],
+  approval: ["scripts/capabilities_test.mjs", "scripts/capability_lifecycle_test.mjs"],
+  "tool-text": ["scripts/host_api_test.mjs", "scripts/capability_management_test.mjs"],
+  "context-policy": ["scripts/capabilities_test.mjs", "scripts/capability_lifecycle_test.mjs"],
+  "host-patch": ["scripts/host_patch_test.mjs", "scripts/host_recovery_test.mjs"],
+  "request-evidence": ["scripts/request_evidence_test.mjs", "scripts/dsh_adapter_projection_test.mjs"],
+  "reply-evidence": ["scripts/request_evidence_test.mjs", "scripts/review_test.mjs"],
+};
+
 // Support, evidence and conflicts are separate: a loaded entry is not a passed test.
 export function capabilityInventory({ systemPrompt, version = null, rows = [] } = {}) {
   const support = promptHostFeatures(systemPrompt);
@@ -11,10 +24,13 @@ export function capabilityInventory({ systemPrompt, version = null, rows = [] } 
   const modernVerified = MODERN_PATCH_VERSIONS.includes(version);
   const evidenceVersion = version === "0.4.0-rc.1" ? "v0.5.3" : "v0.5.2";
   const baseline = version === "0.2.0-rc.2" || modernVerified;
-  const runtimeSupport = id => features.some(feature => feature.id === id && ["active", "disabled", "conflict"].includes(feature.status)) ? "supported" : "unknown";
+  const runtimeSupport = id => features.some(feature => feature.id === id && ["active", "disabled", "conflict"].includes(feature.status)) || baseline && assembly ? "supported" : "unknown";
   const row = (id, name, supported, boundary, evidence, conflictIds = []) => ({ id, name,
     support: supported, verification: evidence ? "recorded" : "unverified", evidence: evidence || "未有此宿主的单项运行记录",
-    conflicts: conflicts(conflictIds), boundary });
+    conflicts: conflicts(conflictIds), boundary,
+    runtime: features.find(feature => feature.id === id)?.status ?? "not-loaded",
+    verificationScope: evidence ? "fixed-response" : "unverified", checks: CHECKS[id] ?? [],
+  });
   return { hostVersion: version, basis: "当前公开接口、加载状态和独立验收记录；不是模型效果评分", items: [
     row("presets", "提示词、改写与预设", assembly ? "supported" : "unknown", "保存与应用独立；完整提示词模式可能排除普通段落。", baseline ? evidenceVersion + "：此版本有核心固定响应运行记录；当前会话需另行核对。" : null, ["prompt-assembly"]),
     row("framing", "普通模式头尾", assembly ? "supported" : "unknown", "其他插件仍可在瀑布后重排；不保证占据绝对首尾。", baseline ? evidenceVersion + "：此版本完整增强基线含头尾排序；并存插件须单独验证。" : null, ["prompt-assembly"]),

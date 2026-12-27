@@ -34,9 +34,11 @@ for (const row of runtime.rows) {
   assert.equal(ci.assertions, row.assertions);
 }
 
-// The new host has independent local evidence, never a fabricated historical CI row.
+// Historical evidence keeps its original artifact version across future releases.
+// release:check separately validates the current tgz on the full pinned matrix.
+const historicalVersion = "0.5.3";
 const current = JSON.parse(readFileSync(new URL("../docs/reviews/dsh-04-runtime-v0.5.3.json", import.meta.url), "utf8"));
-assert.equal(current.pluginVersion, pkg.version);
+assert.equal(current.pluginVersion, historicalVersion);
 for (const part of [current.core, current.full]) {
   assert.equal(part.hostVersion, "0.4.0-rc.1");
   assert(part.completed && part.fullyVerified && part.assertions > 0);
@@ -48,17 +50,19 @@ assert(current.sourceAudit.some(p => p.version === "0.4.0-rc.1" && p.name === "s
 assert(!pkg.dsh.compatibility.evidence["0.4.0-rc.1"].ci);
 
 const release = JSON.parse(readFileSync(new URL("../docs/reviews/dsh-release-runtime-v0.5.3.json", import.meta.url), "utf8"));
-assert.equal(release.pluginVersion, pkg.version);
+assert.equal(release.pluginVersion, historicalVersion);
 assert(release.completeMatrix && release.passed && release.unchanged);
 assert.deepEqual(release.rows.map(r => r.hostVersion), DSH_RC_VERSIONS);
 assert.equal(release.totals.failed + release.totals.skipped, 0);
 for (const row of release.rows) {
+  assert.equal(row.pluginVersion, historicalVersion);
   assert(row.completed && row.fullyVerified && row.scope === "full");
   assert.equal(row.failed + row.skipped, 0);
   assert.equal(row.artifactSha256, release.artifact.sha256);
   assert.equal(row.dependencySnapshot.version, "3.1.1");
 }
 assert.equal(current.release.artifact.sha256, release.artifact.sha256);
+assert.equal(pkg.dsh.compatibility.currentRuntimeAudit.report, `docs/reviews/verification-v${pkg.version}.md`, "当前发行验证入口随版本更新，历史数据保持不变");
 
 function tarFile(name, body, type = "0") {
   const header = Buffer.alloc(512);

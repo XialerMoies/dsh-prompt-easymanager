@@ -371,6 +371,15 @@ let P2 = "";
     "**预设不带 scope**",
   );
 
+  const configPreview = await call(ctx, PRESETS_PATH, {
+    method: "POST",
+    body: { action: "config-preview", id: P1 },
+  });
+  eq(configPreview.status, 200, "预设配置预演路由正常返回");
+  eq(configPreview.json.ok, true, "预设配置预演成功");
+  ok(configPreview.json.preview.rows.some((row) => row.kind === "prompt" && row.id === "format-contract"), "配置预演包含已保存的个人提示词");
+  eq(configPreview.json.preview.tokenEstimateComplete, true, "有活动 agent 时读取原生段落并给出完整估算");
+
   const bad = await call(ctx, PRESETS_PATH, {
     method: "POST",
     body: { action: "save", name: "坏", prompts: ["不存在这条"] },

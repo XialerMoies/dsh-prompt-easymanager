@@ -274,13 +274,13 @@ function PromptPicker(props) {
           if (!mountedRef.current) return;
           setPreview(d);
           setErr(null);
-          if (d && d.error) flash("预览失败：" + d.error);
+          if (d && d.error) flash("检查失败：" + d.error);
         })
         .catch(function (e) {
           if (!mountedRef.current) return;
           var m = (e && e.message) || String(e);
           setErr(m);
-          flash("预览失败：" + m);
+          flash("检查失败：" + m);
         })
         .then(function () {
           if (mountedRef.current) setBusy(false);

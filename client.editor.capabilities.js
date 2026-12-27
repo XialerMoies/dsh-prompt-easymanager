@@ -26,6 +26,7 @@ window.__ModuleLoader__.load({
         style.textContent = `
           .dpe-runtime{display:flex;flex-direction:column;gap:0;font-size:13px;line-height:1.6;min-width:0;container-type:inline-size;container-name:dpe-runtime}
           .dpe-runtime>.dpe-page-block:first-child{border-top:0;padding-top:0}
+          .dpe-runtime-status{margin:-6px 0 14px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}
           .dpe-runtime-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
           .dpe-runtime-heading h3{margin:0}
           .dpe-runtime-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}
@@ -34,6 +35,7 @@ window.__ModuleLoader__.load({
           .dpe-runtime-entry-title{font-weight:500;margin-bottom:2px}
           .dpe-runtime-entry .dpe-runtime-note{margin-top:4px}
           .dpe-runtime-option{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--dsw-alias-border-l2)}
+          .dpe-runtime-option.is-inactive{opacity:.58}
           .dpe-runtime-option-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
           .dpe-runtime-settings-section{margin:0;padding:16px 0;border:0;border-bottom:1px solid var(--dsw-alias-border-l2);min-width:0}
           .dpe-runtime-settings-section>summary{min-height:24px}
@@ -129,6 +131,9 @@ window.__ModuleLoader__.load({
         var working = Object.assign({}, props.data.capabilities || {}, props.draft);
         var hasDraft = Object.keys(props.draft).length > 0;
         var behavior = (props.data.rows || []).find(function (row) { return row.id === "dsh-prompt-easymanager-capabilities"; });
+        var behaviorEnabled = props.draft.entryEnabled !== undefined
+          ? props.draft.entryEnabled === true
+          : !!(behavior && behavior.configuration && behavior.configuration.enabled === true);
         var defaults = behavior && behavior.configuration && behavior.configuration.guardDefaults;
         var retry = working.guard && working.guard.retryMax != null ? working.guard.retryMax : "default";
         var invalidRetry = retry !== "default" && (!Number.isInteger(Number(retry)) || Number(retry) < 0 || Number(retry) > 5);
@@ -146,11 +151,16 @@ window.__ModuleLoader__.load({
           if (unsupported !== !!compatibility) return null;
           var feature = (behavior && behavior.features || []).find(function (item) { return item.id === ({ approvalGrant: "approval", toolText: "tool-text", contextPolicy: "context-policy" }[key]); });
           var issue = feature && ["conflict", "unavailable", "unknown"].indexOf(feature.status) >= 0;
-          var inactive = feature && feature.status === "unavailable" && !behavior.present;
+          var featureInactive = feature && feature.status === "unavailable" && !behavior.present;
+          var inactive = !behaviorEnabled;
+          var helpText = unsupported ? support.reason : featureInactive ? help : issue ? feature.reason : help;
           return h("div", { key: key, className: "dpe-runtime-option" }, [
             h("div", { key: "text" }, [
-              h("div", { key: "title", className: "dpe-runtime-option-label" }, [h("span", { key: "label" }, label), unsupported ? h(Tag, { key: "support", tone: "neutral" }, "不支持") : issue ? h(Tag, { key: "issue", tone: inactive ? "neutral" : "warning" }, inactive ? "入口未启用" : feature.status === "conflict" ? "存在冲突" : "待核对") : null]),
-              h("div", { key: "help", className: "dpe-runtime-note" }, unsupported ? support.reason : inactive ? help : issue ? feature.reason : help),
+              h("div", { key: "title", className: "dpe-runtime-option-label" }, [
+                h("span", { key: "label" }, label),
+                unsupported ? h(Tag, { key: "support", tone: "neutral" }, "不支持") : issue && !featureInactive ? h(Tag, { key: "issue", tone: feature.status === "unknown" ? "neutral" : "warning" }, feature.status === "conflict" ? "存在冲突" : "待核对") : null,
+              ]),
+              h("div", { key: "help", className: "dpe-runtime-note" }, helpText),
             ]),
             unsupported ? (working[key] === true ? h(ActionButton, { key: "clear", variant: "outline", disabled: props.busy, onClick: function () { var patch = {}; patch[key] = false; props.change(patch); } }, "关闭旧设置") : null)
               : h(Switch, { key: "switch", label: label, checked: working[key] === true, disabled: props.busy,
@@ -158,7 +168,7 @@ window.__ModuleLoader__.load({
           ]);
         }
         return h("section", { key: "controls", className: "dpe-page-block" }, [
-          h("div", { key: "heading", className: "dpe-runtime-heading" }, [h("h3", { key: "title" }, "功能设置"), hasDraft ? h("span", { key: "state", className: "dpe-runtime-note", role: "status" }, "有未保存修改") : null]),
+          h("div", { key: "heading", className: "dpe-runtime-heading" }, [h("h3", { key: "title" }, "功能设置"), h("span", { key: "state", className: "dpe-runtime-note", role: "status" }, hasDraft ? "有未保存修改" : !behaviorEnabled ? "未运行 · 显示保存值" : null)]),
           toggle("approvalGrant", "自动处理工具审批", "遵循会话审批策略。"),
           toggle("toolText", "调整工具描述中的审批话术", "新版 DSH 保留注册表中的工具说明；该能力仅支持旧版。"),
           toggle("contextPolicy", "审批上下文说明", "按会话实际策略生成，不修改历史消息。"),
@@ -169,8 +179,8 @@ window.__ModuleLoader__.load({
             ]),
             h("select", { key: "input", id: "dpe-runtime-retry", className: "dpe-runtime-select", value: retry, disabled: props.busy, "aria-label": "自动继续尝试次数",
               onChange: function (event) { props.change({ guard: event.target.value === "default" ? null : { retryMax: Number(event.target.value) } }); } }, [
-              h("option", { key: "default", value: "default" }, defaults && defaults.retryMax != null ? "跟随配置（当前" + (defaults.retryMax === 0 ? "关闭" : " " + defaults.retryMax + " 次") + "）" : "跟随配置"),
-              [0, 1, 2, 3, 4, 5].map(function (n) { return h("option", { key: n, value: n }, n === 0 ? "关闭" : n + " 次"); }),
+              h("option", { key: "default", value: "default" }, defaults && defaults.retryMax != null ? "跟随配置（默认" + (defaults.retryMax === 0 ? "关闭" : " " + defaults.retryMax + " 次") + "）" : "跟随配置"),
+              [0, 1, 2, 3, 4, 5].map(function (n) { return h("option", { key: n, value: n }, n === 0 ? "关闭" : "固定 " + n + " 次"); }),
               invalidRetry ? h("option", { key: "invalid", value: retry }, "无效次数，请重新选择") : null,
             ]),
           ]),
@@ -531,14 +541,19 @@ window.__ModuleLoader__.load({
               contextDetails(controlsProps),
             ]),
           ]) : null;
+        var behaviorConfigured = behavior && behavior.configuration && behavior.configuration.enabled === true;
+        var behaviorLoaded = behavior && behavior.present && (behavior.displayStatus === "active" || behavior.status === "active");
+        var behaviorLabel = behaviorConfigured && behaviorLoaded ? "已启用" : behaviorConfigured ? "已配置，未加载" : "关闭";
+        var patchLabel = patchIssues ? "待核对" : patch && patch.patches && patch.patches.some(function (item) { return item.status === "applied"; }) ? "已应用" : "未应用";
         return h("div", { key: "capabilities", className: "dpe-runtime" }, [
           h("div", { key: "refresh", className: "dpe-runtime-heading" }, [h("h3", { key: "title" }, "行为增强"), h(Button, { key: "refresh", variant: "outline", size: "sm", disabled: busy, onClick: load }, busy ? "读取中…" : "刷新状态")]),
+          h("div", { key: "effective", className: "dpe-runtime-status", role: "status", "aria-label": "当前状态" }, "入口：" + behaviorLabel + " · 宿主补丁：" + patchLabel),
           err ? h("div", { key: "error", className: "dpe-runtime-alert dpe-runtime-feedback", role: "alert" }, "操作失败：" + err) : null,
           message ? h("div", { key: "message", className: "dpe-runtime-note dpe-runtime-feedback", role: "status" }, message) : null,
           patchFailed ? h("div", { key: "patch-failed", className: "dpe-runtime-alert", role: "alert" }, (patch.lastOperation.outcome === "partial" ? "补丁部分完成：" : "补丁操作未完成：") + (patch.lastOperation.reason || "请核对目标文件和备份。")) : null,
           patchRestart ? h("div", { key: "restart", className: "dpe-runtime-note", role: "status" }, patch.restartRequired ? "等待重启：宿主文件已变更，请重启 DSH 后核对。" : "已检测到重启，请核对补丁状态。") : null,
           behavior ? rowLine(behavior, behaviorControl, busy, stageEntry, true, draft.entryEnabled) : h("div", { key: "unknown", className: "dpe-runtime-note" }, data ? "无法确认行为增强状态，请刷新或检查宿主插件配置。" : "正在读取运行状态…"),
-          h("div", { key: "scope", className: "dpe-runtime-note" }, "修改后点击保存；不影响提示词预设。"),
+          h("div", { key: "scope", className: "dpe-runtime-note" }, "行为增强与预设分开保存。"),
           pending ? h("div", { key: "pending", className: "dpe-runtime-note", role: "status" }, pending.configurationNote) : null,
           data ? renderControls(controlsProps) : null,
           patchIntent ? h(api.ui.Modal, { key: "patch-confirm", open: true, title: patchIntent.action === "apply" ? "应用沙箱补丁" : "恢复宿主原文件", closeLabel: "关闭", onClose: function () { if (!busy) setPatchIntent(null); } }, [

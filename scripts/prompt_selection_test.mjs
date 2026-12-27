@@ -263,6 +263,13 @@ const THREE = native(
     "pending",
     "**未勾选时仍使用原生，但保留改写副本供界面展示**",
   );
+
+  const excludedWithPendingRewrite = projectSelection({
+    native: THREE,
+    selection: { listed: [], excluded: ["tool:bash"], sections: { "tool:bash": { text: "未启用改写" } } },
+  });
+  eq(excludedWithPendingRewrite.plan.find((r) => r.name === "tool:bash").mode, "dropped",
+    "排除原生段落时，未启用的改写记录不能让原生段落重新进入装配");
 }
 
 // ── 10. 换预设：清单里有、但当前装配没有的段 → 报 stale，**不硬塞回去** ────

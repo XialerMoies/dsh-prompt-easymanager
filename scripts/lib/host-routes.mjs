@@ -143,6 +143,7 @@ export function mountHostRoutes(ctx, deps) {
       const presetResponse = await handlePresets(request, url, {
         ctx,
         PRESETS_PATH,
+        injector,
         readState,
         writeState,
         syncInjector,

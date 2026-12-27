@@ -28,12 +28,12 @@ import { createStateStore } from "./scripts/lib/host-state.mjs";
 import { mountHostRoutes } from "./scripts/lib/host-routes.mjs";
 import { inspectHost } from "./scripts/lib/host-inspection.mjs";
 import { capabilityRows } from "./scripts/lib/capabilities/status.mjs";
-import { createRequestEvidence } from "./scripts/lib/request-evidence.mjs";
+import { createRequestEvidence, savedConfigurationRevision } from "./scripts/lib/request-evidence.mjs";
 import { approvalFacts } from "./scripts/lib/capabilities/context-policy.mjs";
 
 const PLUGIN_ID = "dsh-prompt-easymanager";
 const PLUGIN_NAME = "个人提示词";
-const PLUGIN_VERSION = "0.5.3";
+const PLUGIN_VERSION = "0.5.4";
 
 export const STATE_PATH = "/api/prompt-easymanager/state";
 export const ASSIGN_PATH = "/api/prompt-easymanager/assign";
@@ -250,7 +250,11 @@ function heartbeatCounts(library) {
 }
 
 function applyInner(ctx) {
-  const requestEvidence = createRequestEvidence();
+  const requestEvidence = createRequestEvidence({ configurationRevision(sessionId) {
+    const currentLibrary = libraryOf(ctx);
+    currentLibrary.reload();
+    return savedConfigurationRevision(readState(), currentLibrary, sessionId);
+  } });
   ctx.effect(() => {
     const dispose = ctx.on("llm/stream", (request, next) => requestEvidence.observe(request, next));
     return () => { dispose?.(); requestEvidence.clear(); };

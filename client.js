@@ -1,9 +1,10 @@
 // 个人提示词 (dsh-prompt-easymanager) · 客户端宿主
+// 资源版本标记：原生插件详情移除技术信息栏
 //
 // 这个文件只做三件事：注册两个槽位、渲染会话头部那一个按钮、按需拉下面的 chunk。
 //
 //   client.picker.js    多选面板 + 会话头部入口
-//   client.preview.js   最终系统提示词预览
+//   client.preview.js   会话生效检查
 //   client.editor.js    设置页「个人提示词」整栏（最大的一块）
 //   client.host-dom.js  新会话页 DOM 补丁与 picker 挂载
 //
@@ -189,6 +190,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
     var loadPickerSession = function () { return req.async("./client.picker.session.js"); };
     var loadPickerHero = function () { return req.async("./client.picker.hero.js"); };
     var loadHostDom = function () { return req.async("./client.host-dom.js"); };
+    var loadPluginDetails = function () { return req.async("./client.plugin-details.js"); };
     var loadPreview = function () { return req.async("./client.preview.js"); };
     var loadEditor = function () { return req.async("./client.editor.js"); };
     var loadManagementPage = function () { return req.async("./client.page.js"); };
@@ -913,6 +915,19 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
           );
         }
 
+        function OwnPluginDetails(props) {
+          var mod = useChunk(loadPluginDetails);
+          if (!mod) return null;
+          if (!mod.box) mod.box = mod.create();
+          return react.createElement(mod.box.PluginDetails, props);
+        }
+
+        function PluginDetailsSlot(props) {
+          var subject = props.subject;
+          if (!subject || subject.kind !== "bundle" || !subject.pkg || subject.pkg.name !== PLUGIN_ID) return null;
+          return react.createElement(OwnPluginDetails, props);
+        }
+
         /** 主导航中的独立管理页。 */
         function EditorSlot() {
           var m = useChunk(loadEditor);
@@ -998,11 +1013,18 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
         function apply(ctx) {
           var panelId = "dsh-prompt-easymanager";
           function PencilIcon() {
-            return react.createElement("svg", { viewBox: "0 0 16 16", width: 20, height: 20, fill: "none", "aria-hidden": true },
-              react.createElement("path", { d: "M11.2 2.3l2.5 2.5-8 8L3 13.4l.6-2.7 7.6-8.4z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round", strokeLinecap: "round" }));
+            return react.createElement("svg", { viewBox: "0 0 16 16", width: 18, height: 18, fill: "none", "aria-hidden": true },
+              react.createElement("path", { d: "M11.2 2.3l2.5 2.5-8 8L3 13.4l.6-2.7 7.6-8.4z", stroke: "currentColor", strokeWidth: 1.05, strokeLinejoin: "round", strokeLinecap: "round" }));
           }
           ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: panelId, order: 31, label: () => NAV_TITLE }, PencilIcon));
           ctx.slots.inject("main", () => ctx.slots.register({ name: "main", key: panelId }, EditorSlot));
+          // 可选的原生插件详情槽位；旧宿主保留默认展示。
+          try {
+            ctx.slots.inject("plugins.detail.section", () => {
+              try { return ctx.slots.register({ name: "plugins.detail.section", id: "em-technical-info", order: 40 }, PluginDetailsSlot); }
+              catch { /* Older hosts may not expose plugin detail contributions. */ }
+            });
+          } catch { /* No details slot on older hosts. */ }
           // 会话头部：每个会话的多选器
           ctx.slots.inject("conversation.session.header.actions", () =>
             ctx.slots.register(

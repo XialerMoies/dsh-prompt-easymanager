@@ -217,7 +217,7 @@ window.__ModuleLoader__.load({
               key: p.id,
               checked: on,
               disabled: props.presetsBusy,
-              label: (p.name || p.id) + (p.position === "head" ? "（头部）" : p.position === "tail" ? "（尾部）" : ""),
+              label: (p.name || p.id) + (p.position === "head" && !/头部[）)]?$/.test(p.name || "") ? "（头部）" : p.position === "tail" && !/尾部[）)]?$/.test(p.name || "") ? "（尾部）" : ""),
               title: p.description || p.id,
               onChange: toggle,
             }));
@@ -386,7 +386,7 @@ window.__ModuleLoader__.load({
       function renderFramingInfo(props) {
         var info = props.layout === "selection" ? null : props.sectionsData && props.sectionsData.framing;
         var lines = ["常用设置由「使用常用设置」控制；其他提示词在清单中选择。保存预设后生效。"];
-        if (props.layout === "selection") lines.push("实际使用情况请在「使用范围与装配核对」中选择会话查看。");
+        if (props.layout === "selection") lines.push("实际使用情况可在预设页点击「检查生效」查看。");
         else if (!info || info.status === "unknown") lines.push(info && info.reason || "尚未读取当前会话的模式与头尾顺序，保存正文不受影响。");
         else if (info.status === "unsupported") lines.push(info.reason);
         else if (info.status === "not-applied") lines.push("当前会话未保留已选择的头尾，请检查模式和其他插件的影响。");

@@ -106,12 +106,12 @@ window.__ModuleLoader__.load({
       };
 
       function sectionBadge(row) {
-        if (row.status === "stale") return { text: "已失效", tone: "danger" };
+        if (row.status === "stale") return { text: "本次未加载", tone: "quiet" };
         if (row.blockedByMode) return { text: "已保存，当前模式未应用", tone: "outline" };
         if (row.status === "pending") return { text: "已改写，未勾选", tone: "outline" };
-        if (row.status === "untouched") return { text: "官方原文", tone: "quiet" };
+        if (row.status === "untouched") return { text: "未改写", tone: "quiet" };
         if (row.action === "disable") return { text: "未勾选", tone: "outline" };
-        if (row.drifted && !row.driftAcknowledged) return { text: "官方已更新", tone: "warning" };
+        if (row.drifted && !row.driftAcknowledged) return { text: "原文有变化", tone: "warning" };
         return { text: "已改写", tone: "success" };
       }
 
@@ -221,13 +221,13 @@ window.__ModuleLoader__.load({
       function renderSectionCard(row, props) {
         var badge = sectionBadge(row);
         var isOpen = props.openSection === row.name;
-        // 显示什么：改写过的显示用户的，否则显示官方原文
-        var shown = (row.status === "apply" || row.status === "pending") && row.action === "replace"
+        // 缺席的段落仍展示已保存正文，不用空原文冒充用户数据。
+        var shown = (row.status === "apply" || row.status === "pending" || row.status === "stale") && row.action === "replace"
           ? row.text
           : row.original;
         var draft = props.sectionDrafts[row.name];
         var editing = typeof draft === "string";
-        var changed = row.status === "apply" || row.status === "pending";
+        var changed = row.status === "apply" || row.status === "pending" || row.status === "stale";
 
         var cardChildren = [
           react.createElement(
@@ -272,6 +272,7 @@ window.__ModuleLoader__.load({
                 row.name,
               ),
               react.createElement("span", { key: "sp", style: { flex: "1 1 auto" } }),
+              react.createElement("span", { key: "source", style: HINT_TEXT, title: row.provenance && row.provenance.detail }, row.provenance && row.provenance.label || "来源未确认"),
               react.createElement(Tag, { key: "b", tone: badge.tone }, badge.text),
               react.createElement(
                 "span",
@@ -288,8 +289,8 @@ window.__ModuleLoader__.load({
           cardChildren.push(
             react.createElement("div", { key: "drift", style: CARD_NOTICE }, [
               react.createElement("div", { style: NOTICE_ROW }, [
-                react.createElement(Tag, { key: "t", tone: "warning" }, "官方已更新"),
-                react.createElement("span", { key: "m" }, "你改的版本照旧生效。点「知道了」消掉这条提醒，或点「还原默认」改用官方新版。"),
+                react.createElement(Tag, { key: "t", tone: "warning" }, "原文有变化"),
+                react.createElement("span", { key: "m" }, "保留当前改写；还原默认后使用当前原文。"),
                 react.createElement(
                   ActionButton,
                   {
@@ -315,8 +316,8 @@ window.__ModuleLoader__.load({
                 "div",
                 { style: NOTICE_ROW },
                 [
-                  react.createElement(Tag, { key: "t", tone: "danger" }, "段落已失效"),
-                  react.createElement("span", { key: "m" }, "官方已经没有这一段了（删掉或改名了）。你的改写不会再生效，数据还留着；要清理就点「还原默认」。"),
+                  react.createElement(Tag, { key: "t", tone: "neutral" }, "本次未加载"),
+                  react.createElement("span", { key: "m" }, (row.availability && row.availability.state === "not-composed" ? "已注册，本次未参与装配。" : "当前会话未提供此段落。") + "改写已保留。"),
                 ],
               ),
             ]),
@@ -445,7 +446,7 @@ window.__ModuleLoader__.load({
               }),
               row.status === "apply" && row.drifted && row.basedOn
                 ? react.createElement("details", { key: "cmp", style: { marginTop: "6px" } }, [
-                    react.createElement("summary", { key: "s", style: HINT_TEXT }, "对照：你当初依据的官方版本"),
+                    react.createElement("summary", { key: "s", style: HINT_TEXT }, "对照：改写前的原文"),
                     react.createElement("pre", { key: "p", style: PRE }, row.basedOn),
                   ])
                 : null,
@@ -520,7 +521,7 @@ window.__ModuleLoader__.load({
             react.createElement("span", { key: "n", style: HEADING_TITLE }, "系统提示词"),
             // 两段说明并成一个「?」—— 详见 client.editor.switch.js
             props.helpIcon(
-              "管理 dsh 原生系统提示词段落，可改写或还原。\n" +
+              "管理当前会话装配的系统段落，可保存改写。\n" +
               "保存系统改写后，在预设中选用。",
             ),
             react.createElement(

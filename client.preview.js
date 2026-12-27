@@ -1,4 +1,4 @@
-// dsh-prompt-easymanager · 最终提示词预览（包内 chunk）
+// dsh-prompt-easymanager · 会话生效检查（包内 chunk）
 //
 // 由 client.js 用 require.async("./client.preview.js") 拉起；必须注册成
 // id "dsh-prompt-easymanager" + chunk 文件名，否则宿主报「loaded without registering」。
@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({
       function Overlay(props) {
         return react.createElement(
           api.ui.Modal,
-          { open: true, onClose: props.onClose, title: "最终系统提示词预览", closeLabel: "关闭" },
+          { open: true, onClose: props.onClose, title: "检查生效", closeLabel: "关闭" },
           props.children,
         );
       }
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
         var rows = [];
         if (data.error) {
           rows.push(react.createElement("div", { key: "err", style: NOTICE_ROW }, [
-            react.createElement(Tag, { key: "t", tone: "danger" }, "预览失败"),
+            react.createElement(Tag, { key: "t", tone: "danger" }, "检查失败"),
             react.createElement("span", { key: "m" }, data.error),
           ]));
           if (data.hint) {

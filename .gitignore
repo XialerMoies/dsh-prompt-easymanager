@@ -62,3 +62,7 @@ _*.js
 _*.txt
 browser-regression-snapshot.json
 browser-data-regression-snapshot.json
+
+# 本地实例同步备份与写入探针，保留在磁盘，不进入发行源码。
+.sync-3080*/
+.write-probe

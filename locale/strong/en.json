@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Host Patches",
+    "description": "Inspect, apply and restore host patches. Enabling this component alone does not modify the host."
+  }
+}

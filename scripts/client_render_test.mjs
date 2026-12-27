@@ -411,7 +411,7 @@ const { mod, id, sandbox } = loadFactory(shims);
   ok(typeof mod.apply === "function", "导出 apply");
 }
 
-// ── 2. 槽位注册（现在有三处：会话头部 + 设置页 tab + 预热）───────────────────
+// ── 2. 页面、会话入口与原生插件详情槽位 ──────────────────────────────────
 const regs = [];
 {
   const ctx = {
@@ -425,7 +425,7 @@ const regs = [];
     },
   };
   mod.apply(ctx);
-  ok(regs.length === 4, "注册会话入口、空白会话入口、主导航和独立管理页");
+  eq(regs.map(r => r.opts.name).sort(), ["conversation.hero.options", "conversation.session.header.actions", "main", "plugins.detail.section", "sidebar.panellist"].sort(), "注册页面、会话入口与原生插件详情槽位");
   ok(regs.some(r => r.opts.name === "conversation.hero.options"), "空白会话选择器使用宿主的会话作用域");
   const main = regs.find((r) => r.opts.name === "main");
   const sidebar = regs.find((r) => r.opts.name === "sidebar.panellist");
@@ -957,6 +957,13 @@ ok(typeof libraryBox.LibraryBlock === "function", "library chunk 导出了 Libra
   ok(text.includes("常用设置") && text.includes("关联预设"), "提示词库展示来自常用设置的正文及其关联预设");
   text = flattenText(shims.render(libraryBox.LibraryBlock, { ...props, presets: [], prompts: [{ ...props.prompts[0], id: "em-settings-head-user" }] })).join(" ");
   ok(!text.includes("常用设置"), "没有设置元数据时不凭文件名推断来源");
+  shims.setStates([]);
+  const simple = { ...props, presets: [], openId: null, prompts: [{ ...props.prompts[0], id: "private-internal-id", name: "工作与交付 · 头部" }] };
+  text = flattenText(shims.render(libraryBox.LibraryBlock, simple)).join(" ");
+  ok(!text.includes("头部（头部）"), "已有位置名称不再追加重复位置");
+  ok(!text.includes("private-internal-id"), "折叠的个人提示词不显示内部 ID");
+  text = flattenText(shims.render(libraryBox.LibraryBlock, { ...simple, openId: "private-internal-id" })).join(" ");
+  ok(text.includes("private-internal-id"), "展开详情后仍可读取内部 ID");
 }
 
 const EDITOR_PROPS = {
@@ -2111,7 +2118,7 @@ const renderEditor = (props = {}) =>
   //    要清得在**渲染之前**清（新会话页那个下拉框的用例里已经清了）。
   if (el) {
     const text = flattenText(el).join(" ");
-    ok(text.includes("最终系统提示词预览"), "弹窗标题在");
+    ok(text.includes("检查生效"), "会话弹窗使用检查生效标题");
     ok(text.includes("当前装配候选"), "装配候选块在");
     ok(text.includes("宿主已提交的系统提示词日志"), "日志与调用输入分开命名");
     ok(text.includes("不含下面的工具定义"), "明确说明这份不含工具定义");
@@ -2711,7 +2718,7 @@ const posts = tap("跟随全局", { s1: "写代码" }); // 当前是「写代码
     ok(text.includes("个人提示词"), "标题在");
     ok(text.includes("2 条"), "显示条数");
     ok(text.includes("格式契约"), "列出条目名");
-    ok(text.includes("format-contract"), "显示 id");
+    ok(!text.includes("format-contract"), "折叠列表不直接显示内部 ID");
     ok(text.includes("正向格式载荷"), "显示说明");
     ok(text.includes("新建"), "有新建按钮");
     ok(text.includes("重新读取"), "有重新读取按钮");
@@ -3626,11 +3633,12 @@ function makeSectionsData(over = {}) {
     ok(text.includes("harness:identity"), "列出了 harness:identity");
     ok(text.includes("tool:bash"), "列出了未改动的 tool:bash");
     ok(text.includes("已改写"), "改写的段落有「已改写」徽章");
-    ok(text.includes("官方原文"), "未改动的段落标为「官方原文」");
-    ok(text.includes("官方已更新"), "漂移的段落标为「官方已更新」");
+    ok(text.includes("未改写"), "未改写状态与段落来源分开");
+    ok(!text.includes("官方原文"), "没有来源证明时不标官方原文");
+    ok(text.includes("原文有变化"), "原文漂移不推断官方更新");
     ok(text.includes("知道了"), "漂移段落有「知道了」按钮");
-    ok(text.includes("官方已更新") && text.includes("知道了"), "漂移提醒使用原生 warning 标签并保留操作");
-    ok(text.includes("照旧生效"), "**说明覆盖照旧生效**（不是「已停用」）");
+    ok(text.includes("原文有变化") && text.includes("知道了"), "漂移提醒保留确认操作");
+    ok(text.includes("保留当前改写"), "说明原文变化不自动替换用户改写");
     ok(text.includes("重新读取"), "有「重新读取」按钮");
 
     // ── 标题中文化 ────────────────────────────────────────────────────────
@@ -3693,9 +3701,14 @@ function makeSectionsData(over = {}) {
     const text = flattenText(renderEditor({})).join(" ");
     ok(text.includes("未勾选"), "未勾选的段落有「未勾选」徽章");
     ok(text.includes("tool:旧名字"), "列出了失效的段落");
-    ok(text.includes("已失效"), "失效的段落有「已失效」徽章");
-    ok(text.includes("不会再生效"), "失效段落说明了「不会再生效」");
-    ok(text.includes("数据还留着"), "并且说明数据保留（不是被删了）");
+    ok(text.includes("本次未加载"), "当前缺席不能称为永久失效");
+    ok(!text.includes("不会再生效") && !text.includes("删掉或改名"), "不推断缺席原因");
+    ok(text.includes("改写已保留"), "当前缺席仍保留用户数据");
+    ok(text.includes("6 字"), "缺席段落的字数来自保存的改写，不能显示为空");
+    shims.setStates([...EDITOR_BASE, data, false, "tool:旧名字", {}]);
+    const expanded = renderEditor({});
+    ok(!!findEl(expanded, n => n.type === "textarea" && n.props.value === "我当年的改写"), "缺席段落展开仍可查看已保存正文");
+    ok(flattenText(expanded).includes("删除"), "缺席改写仍可管理，不丢失操作");
   } catch (e) {
     ok(false, "关掉/失效状态渲染不抛异常 —— 抛了 " + e.message);
   }
@@ -3942,7 +3955,7 @@ function makeSectionsData(over = {}) {
   const tip = collectTitles(el).find((t) => t.includes("保存系统改写后")) || "";
   ok(tip !== "", "**作用范围说明挂在「?」的 title 上**（不是丢了）");
   ok(tip.includes("在预设中选用"), "说明保存正文与预设选用分离");
-  ok(tip.includes("管理 dsh 原生系统提示词段落"), "title 里说清了这些段落是什么");
+  ok(tip.includes("当前会话装配的系统段落"), "title 不把所有段落称为 DSH 原生");
   ok(!tip.includes("全局默认"), "移除已经过时的改写作用范围说明");
   ok(!text.includes("官方以后新增段落会自动出现在这里"), "**屏幕上不再常驻这段长说明**");
 }

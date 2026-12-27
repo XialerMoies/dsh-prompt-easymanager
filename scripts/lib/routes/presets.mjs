@@ -4,6 +4,7 @@ import { presetTemplate } from "../prompt-templates.mjs";
 import { presetRevision, editConflict, editorRevision } from "../editor-revision.mjs";
 import { controlsView, planControls } from "../managed-controls.mjs";
 import { generatedBodies, controlOptions, supportsControls, CONTROL_VERSION, GENERATOR_VERSION } from "../preset-controls.mjs";
+import { buildConfigPreview } from "../config-preview.mjs";
 
 // Preset CRUD and application to the global or session scope.
 async function handlePresetsRequest(request, url, deps) {
@@ -155,6 +156,25 @@ signature: presetSignature(p),
       return jsonOf({ error: "请求体不是合法 JSON" }, 400);
     }
     const action = typeof body?.action === "string" ? body.action : "";
+    if (action === "config-preview") {
+      const id = typeof body.id === "string" ? body.id : "";
+      const state = readState();
+      const preset = Object.hasOwn(state.presets, id) ? state.presets[id] : null;
+      if (!preset) return jsonOf({ error: "没有这条预设" }, 404);
+      const library = libraryOf(ctx);
+      library.reload();
+      const prompts = (preset.prompts || []).map((pid) => {
+        const item = library.resolve(pid);
+        return item ? { id: item.id, name: item.name, mode: item.mode, text: item.text } : { id: pid };
+      });
+      let nativeSections = null;
+      try {
+        const native = await deps.injector?.listSections?.();
+        if (native?.outcome === "ok" && Array.isArray(native.sections)) nativeSections = native.sections;
+      } catch {}
+      return jsonOf({ ok: true, preview: buildConfigPreview({ preset: { ...preset, id }, prompts, sectionOverrides: state.sectionOverrides || {}, nativeSections }) });
+    }
+
     if (action === "controls-preview") {
       try { return jsonOf({ ok: true, text: generatedBodies(body.options) }); }
       catch (error) { return jsonOf({ error: error.message }, 400); }

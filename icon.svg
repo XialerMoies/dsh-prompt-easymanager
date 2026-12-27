@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <g transform="translate(3 4) scale(1.8)">
+    <path d="M11.2 2.3l2.5 2.5-8 8L3 13.4l.6-2.7 7.6-8.4z" stroke="url(#em-pencil)" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <defs>
+    <linearGradient id="em-pencil" x1="3" y1="13.4" x2="13.7" y2="2.3" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#658EFF"/>
+      <stop offset="1" stop-color="#45DDB0"/>
+    </linearGradient>
+  </defs>
+</svg>

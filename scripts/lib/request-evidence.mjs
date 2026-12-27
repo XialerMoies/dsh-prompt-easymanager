@@ -1,11 +1,26 @@
 import { createHash } from "node:crypto";
 import { sessionKey } from "./session-identity.mjs";
+import { editorRevision } from "./editor-revision.mjs";
+import { presetForSession } from "./presets.mjs";
 
 const textOf = content => typeof content === "string" ? content : Array.isArray(content)
   ? content.filter(block => block?.type === "text").map(block => block.text || "").join("\n") : "";
 const hash = text => createHash("sha256").update(text).digest("hex");
 const LIMIT = 128000;
 const SECTION_LIMIT = 512;
+
+// Saved EM configuration only; independent of assembly and transport evidence.
+export function savedConfigurationRevision(state, library, sessionId) {
+  const bindingId = Object.keys(state.assignments ?? {}).find(id => sessionKey(id) === sessionKey(sessionId)) ?? sessionId;
+  const effective = presetForSession({ sessionId: bindingId, assignments: state.assignments, global: state.global, presets: state.presets });
+  const preset = effective.preset;
+  const selection = preset?.selection ?? {};
+  return editorRevision({
+    id: effective.id, source: effective.source, selection,
+    prompts: (preset?.prompts ?? []).map(id => ({ id, prompt: library.resolve(id) ?? null })),
+    overrides: (selection.listed ?? []).map(name => ({ name, value: state.sectionOverrides?.[name] ?? null })),
+  });
+}
 
 // Text digests only. Empty slots are equivalent to absent sections; this does
 // not compare order, runtime contexts, tools or adapter/network projection.
@@ -57,7 +72,7 @@ export function compareRequestSections(candidate, request) {
 }
 
 // Read-only, bounded process memory. No user/tool/reasoning content or transport credentials.
-export function createRequestEvidence({ maxSessions = 32 } = {}) {
+export function createRequestEvidence({ maxSessions = 32, configurationRevision } = {}) {
   maxSessions = Number.isInteger(maxSessions) ? Math.max(1, Math.min(32, maxSessions)) : 32;
   const latest = new Map();
   let serial = 0;
@@ -78,7 +93,9 @@ export function createRequestEvidence({ maxSessions = 32 } = {}) {
       const excerpt = text.slice(0, Math.max(remaining, 0)); remaining -= excerpt.length;
       systems.push({ index: index - 1, text: excerpt, chars: text.length, sha256: hash(text), truncated: excerpt.length < text.length });
     }
-    const entry = { id: ++serial, at: new Date().toISOString(), provider: request.provider, model: request.model,
+    let savedRevision = null;
+    try { savedRevision = configurationRevision?.(request.sessionId) ?? null; } catch { /* Missing configuration evidence must not hide a real call. */ }
+    const entry = { id: ++serial, at: new Date().toISOString(), configurationRevision: savedRevision, provider: request.provider, model: request.model,
       boundary: "llm/stream", systems, systemDigest: hash(systems.map(message => message.sha256).join(":")),
       sections: admittedSections(request),
       messageRoles: (request.messages ?? []).slice(-200).map(message => message?.role),

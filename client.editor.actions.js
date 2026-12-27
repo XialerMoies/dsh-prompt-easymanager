@@ -80,8 +80,8 @@ window.__ModuleLoader__.load({
             });
         }
 
-        function loadApplySessions() {
-          return request(ROUTE_STATE + "?review=1", "GET");
+        function loadApplySessions(sessionId) {
+          return request(ROUTE_STATE + "?review=1" + (sessionId ? "&session=" + encodeURIComponent(sessionId) : ""), "GET");
         }
 
         // Save and assignment are separate writes. Never report a failed assignment as a failed save.
@@ -182,6 +182,7 @@ window.__ModuleLoader__.load({
           });
         }
         function previewControls(options) { return request(ROUTE_PRESETS, "POST", { action: "controls-preview", options: options }); }
+        function previewConfig(id) { return request(ROUTE_PRESETS, "POST", { action: "config-preview", id: id }); }
 
         function previewImport(markdown, name, choices, source) {
           var {
@@ -548,6 +549,7 @@ window.__ModuleLoader__.load({
           controlsValue,
           stageControls,
           previewControls,
+          previewConfig,
         };
       }
       return { createActions: createActions, presetById: presetById };

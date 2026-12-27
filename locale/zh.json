@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "提示词管理",
+    "description": "管理提示词、系统改写与预设，支持 Markdown 导入导出。"
+  }
+}

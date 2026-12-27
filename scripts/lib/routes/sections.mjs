@@ -1,5 +1,6 @@
 import { withStatePersistence } from "./persistence.mjs";
 import { editorRevision, editConflict } from "../editor-revision.mjs";
+import { sectionProvenance, sectionPresence } from "../section-provenance.mjs";
 
 // Read and mutate native system-prompt sections in the effective preset.
 function storedRewriteRows(overrides) {
@@ -104,6 +105,8 @@ async function handleSectionsRequest(request, url, deps) {
         name: row.name,
         index: found.sections.findIndex((s) => s.name === row.name),
         status,
+        provenance: sectionProvenance({ name: row.name }),
+        availability: sectionPresence(row.name, found),
         blockedByMode: !rewriteSupported && status === "pending",
         drifted: row.drifted === true,
         driftAcknowledged: ov?.acceptedDrift === true,
@@ -111,7 +114,7 @@ async function handleSectionsRequest(request, url, deps) {
         originalHash: "",
         basedOn: ov?.original ?? "",
         basedOnHash: "",
-        action: status === "apply" || status === "pending" ? "replace" : null,
+        action: status === "apply" || status === "pending" || status === "stale" ? "replace" : null,
         text: row.text ?? "",
         savedAt: ov?.savedAt ?? "",
       };
@@ -134,7 +137,7 @@ async function handleSectionsRequest(request, url, deps) {
         agentId: found.agentId ?? null,
         supportNote: rewriteSupported ? null : "当前会话使用完整系统提示词；已保存的段落改写和头尾不会应用。切回普通模式后可使用。",
         summary: !rewriteSupported ? "完整提示词模式（改写未应用）" :
-          appliedRows.length > 0 ? `改 ${appliedRows.length} 段` : "全部原生",
+          appliedRows.length > 0 ? `改 ${appliedRows.length} 段` : "未应用改写",
         applied: appliedRows,
         pending: pendingRows,
         drifted: appliedRows.filter((r) => r.drifted),
@@ -329,6 +332,8 @@ async function handleSectionsRequest(request, url, deps) {
         name: row.name,
         index: found2.sections.findIndex((s) => s.name === row.name),
         status,
+        provenance: sectionProvenance({ name: row.name }),
+        availability: sectionPresence(row.name, found2),
         blockedByMode: framing?.supported === false && status === "pending",
         drifted: row.drifted === true,
         driftAcknowledged: ov?.acceptedDrift === true,
@@ -336,7 +341,7 @@ async function handleSectionsRequest(request, url, deps) {
         originalHash: "",
         basedOn: ov?.original ?? "",
         basedOnHash: "",
-        action: status === "apply" || status === "pending" ? "replace" : null,
+        action: status === "apply" || status === "pending" || status === "stale" ? "replace" : null,
         text: row.text ?? "",
         savedAt: ov?.savedAt ?? "",
       };
@@ -369,7 +374,7 @@ async function handleSectionsRequest(request, url, deps) {
           allApplied.length > 0
             ? `改 ${allApplied.length} 段`
             : untouchedRows.length > 0
-              ? "全部原生"
+              ? "未应用改写"
               : "",
         applied: allApplied,
         pending: pendingRows,

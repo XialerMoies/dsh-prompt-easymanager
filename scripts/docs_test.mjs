@@ -210,6 +210,7 @@ const readme = readFileSync(at("README.md"), "utf8");
     "preset-transfer.md",
     "prompt-framing.md",
     "capability-controls.md",
+    "session-workbench.md",
   ]);
   const top = readdirSync(at("docs"), { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".md"))

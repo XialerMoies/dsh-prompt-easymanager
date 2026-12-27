@@ -130,14 +130,14 @@ DSH 0.3.0-rc.1～rc.5 使用独立补丁 #2，目标仍限于 `dsh-sandbox/lib/i
 
 ## 测试能保证什么、不能保证什么
 
-项目共有 **59 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
+项目共有 **63 个套件**。`npm test` 跑常规测试，真实 DSH、升级重启及真实模型套件单独运行。
 
 | 类别 | 套件 | 验证范围 |
 |---|---|---|
 | RC 矩阵与源码读取 | `rc_compatibility` | 目标版本覆盖、单版本选择限制、官方源码归档完整性与坏文件拒绝；不执行宿主 |
-| 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` · `capability_profiles` · `capability_probe` · `work_comparison` · `dev_preview` | 数据模型、校验、迁移、能力方案、离线续跑探针、工作任务评分、预览启动检查及错误边界 |
+| 纯逻辑 | `host_api` · `system_prompt_update` · `rows` · `guard` · `preset_model` · `presets` · `preset_adapter` · `preset_transfer` · `prompt_framing` · `section_slots` · `section_override` · `section_order` · `prompt_selection` · `config_preview` · `prompt_library` · `prompt_store` · `library_migration` · `heartbeat` · `capability_profiles` · `capability_probe` · `work_comparison` · `dev_preview` | 数据模型、校验、迁移、能力方案、离线续跑探针、预设投影预演、工作任务评分、预览启动检查及错误边界 |
 | 宿主集成 | `capabilities` · `capability_lifecycle` · `host_patch` · `host_recovery` · `preset_import` · `session_injection` · `host_integration` · `capability_management` · `editor_revision` · `persistence` · `review` · `preset_controls` | 路由、文件事务、版本冲突拒绝、明确会话实际装配、开关、生命周期及恢复；使用临时文件和服务替身 |
-| 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、错误区域和卸载保护 |
+| 界面与请求 | `client_render` · `preset_transfer_ui` · `editor_usability` · `editor_actions` · `editor_drafts` · `prompt_framing_ui` · `capability_management_ui` · `page_ui` · `host_dom` · `plugin_details_ui` · `controls_ui` | 组件衔接、未保存草稿及离开主面板后的恢复、独立页面编辑与应用分离、旧响应覆盖保护、导入重复提交、新旧 React 挂载、插件详情去重与清理、错误区域和卸载保护 |
 | 扫描覆盖 | `syntax_scan` | 新增入口、嵌套目录及 JS/MJS/CJS 文件发现 |
 | 浏览器连接与数据驱动 | `browser_preflight` · `browser_data_contract` | 本地 HTTP 服务验证调试端点错误、目标标签页筛选与共用页面测试导出；验证下载正文、导入夹具、定点清理和已有草稿保护。不启动浏览器或访问 DSH，真实点击回归通过 `test:browser:data` 单独执行 |
 | 核对页证据边界 | `review_evidence_ui` | 挂载真实核对页组件，验证提醒标记和当前 system 的展示；不根据标记推断适配器转换、首轮保留或模型遵循 |
@@ -146,7 +146,7 @@ DSH 0.3.0-rc.1～rc.5 使用独立补丁 #2，目标仍限于 `dsh-sandbox/lib/i
 | 升级与重启 | `upgrade_restart` | 使用解压后的两个发行包及官方宿主，在五个独立进程间核对数据、预设应用和实际装配；运行方法见 [安装文档](install.md) |
 | 真实模型与证据 | `live_dialogue` · `live_dialogue_evidence` | 前者显式开启后复用指定的已配置模型连接，分别检查装配、线上请求、跨回合更新及模型回复；后者离线检查替换、撤回、传输顺序和记录脱敏，不发送模型请求 |
 | 数据与调用证据 | `data_lock` · `request_evidence` · `capability_inventory` · `dsh_adapter_projection` | 真实子进程互斥、陈旧保存拒绝、诊断只读与容量、按项能力证据；适配器套件单独使用本机官方包和截获 HTTP 的固定回复，零外网 |
-| 新版审批说明 | `modern_presentation` | 实际请求收到审批补充说明、策略变更、关闭及旧历史保留；工具定义不可改写的限制 |
+| 新版审批说明 | `modern_presentation` · `section_provenance` · `session_workbench` | 实际请求收到审批补充说明、策略变更、关闭及旧历史保留；工具定义不可改写的限制；段落来源与本次缺失；多轮文件、CSV、工具调用和模型评分隔离 |
 | 文档 | `docs` | 版本、声明、路由、包白名单及文档链接一致性 |
 
 真实模型脚本须显式传入 `--allow-model-requests`；`--quick` 将场景缩为六次、每次最多 256 输出 token，测试会话禁用工具及自动重试。`DPE_LIVE_MAX_CALLS=5` 可在已有失败请求占用预算后缩为五次，省略第二个会话的原生对照。`DPE_LIVE_PREFLIGHT=1` 在 HTTP 转发前阻断，用于核对发送上限和工具关闭，不计为真实模型通过。原完整十四次验收不受该选项替代；调用前仍需确认额度。
@@ -189,3 +189,5 @@ npm run test:dsh:03 -- "$env:TEMP\em-03-matrix.json"
 0.5.3 新增的 0.4.0-rc.1 证据与发行包完整矩阵见 [本版验收](reviews/verification-v0.5.3.md)。历史 0.5.2 的 CI 记录保留原始范围；本地结果不冒充 CI。
 
 本次本地发行矩阵显式设置 `DSH_TEST_DEPENDENCY_SNAPSHOT=eventsource-parser-3.1.1`：官方 registry 的 3.1.2 tarball 返回 404，隔离安装固定到可用的 3.1.1，并核对满足每个直接使用方的依赖范围。报告记录实际完整性与使用方；没有修改宿主源码或日常实例，也不修改 EM 的安装依赖。未设置该变量时仍使用 npm 默认解析。
+
+已有会话多轮产物验收见 [验收说明](session-workbench.md)。`bench:session -- --plan` 不读连接，`--offline` 阻断全部网络；真实连接须显式选择并确认额度。固定工具仅操作隔离工作区，原 Profile 和凭据只读，默认最多 20 次请求、每次 768 输出 token。此开发工具不打入插件发行包。

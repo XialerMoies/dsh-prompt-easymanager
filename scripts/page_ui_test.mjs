@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 let count = 0;
 const eq = (a, b, why) => { assert.deepEqual(JSON.parse(JSON.stringify(a)), b, why); count++; };
-let cells = [], cursor = 0, factory;
+let cells = [], cursor = 0, factory, previewRequests = [];
 const React = {
   createElement: (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity) }),
   useState(initial) { const i = cursor++; if (!(i in cells)) cells[i] = initial; return [cells[i], next => { cells[i] = typeof next === "function" ? next(cells[i]) : next; }]; },
@@ -12,6 +12,10 @@ const React = {
 };
 runInNewContext(readFileSync(new URL("../client.page.js", import.meta.url), "utf8"), {
   window: { __ModuleLoader__: { load(reg) { factory = reg.factory; } } },
+  fetch: async (url, init) => {
+    previewRequests.push({ url, init: JSON.parse(JSON.stringify(init)) });
+    return { ok: true, json: async () => ({ preview: { title: "配置预演，非下一次线上请求", preset: { name: "A" }, rows: [{ label: "missing-section", status: "stale", text: "stored" }, { label: "chosen-section", status: "selected", text: "chosen" }], exclusions: [], conflicts: [], tokenEstimate: 0 } }) };
+  },
 });
 const Button = () => {}, Combo = () => {}, Modal = () => {}, Controls = () => {}, Review = () => {}, Input = () => {};
 const api = { ui: { ActionButton: Button, Modal, Input }, style: { STATUS_LINE: {} } };
@@ -39,6 +43,18 @@ const settle = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(
 const text = tree => nodes(tree).flatMap(el => el.children.filter(c => typeof c === "string")).join(" ");
 eq(box.isDirty(m), false);
 let tree = render();
+button(tree, "查看内容").props.onClick(); await settle(); tree = render();
+eq(previewRequests.length, 1, "没有 previewConfig 时预演仍调用兼容接口");
+eq(JSON.parse(previewRequests[0].init.body), { action: "config-preview", id: "a" });
+eq(!!find(tree, el => el.type === Modal && el.props.title === "预设内容"), true, "兼容旧接口标题，查看内容窗口使用明确的新名称");
+eq(text(tree).includes("本次未加载") && text(tree).includes("已选用"), true, "内容状态使用用户能懂的名称");
+eq(text(tree).includes("stale") || text(tree).includes("selected"), false, "不露出内部状态码");
+button(tree, "关闭").props.onClick(); tree = render();
+m.previewConfig = () => { throw new Error("测试同步错误"); };
+button(tree, "查看内容").props.onClick(); await settle(); tree = render();
+eq(!!find(tree, el => el.type === Modal && text(el).includes("测试同步错误")), true, "预演模型同步抛错也显示错误");
+m.previewConfig = undefined;
+button(tree, "关闭").props.onClick(); tree = render();
 const summary = find(tree, el => typeof el.props.className === 'string' && el.props.className.split(/\s+/).includes('dpe-preset-summary'));
 eq(!!find(summary, el => el.props['aria-label'] === '预设列表'), true, '主页面直接展示预设列表');
 eq(nodes(summary).filter(el => el.props.className === 'dpe-preset-list-row').length, 4, '列表同时展示原生项和所有已保存预设');
@@ -49,7 +65,15 @@ eq(!!button(summary, '编辑'), true, '每套预设都有直接编辑入口');
 eq(!!button(summary, '应用'), true, '未修改的当前预设直接显示应用');
 eq(!!button(summary, '保存并应用'), false, '未修改时不显示保存并应用');
 eq(!!find(find(tree, el => el.props.id === 'dpe-region-overview'), el => el.type === Controls), false, '主页面不重复挂载编辑器');
-eq(nodes(tree).filter(el => el.props.role === "tab").map(el => el.children[0]), ["预设", "提示词库", "运行设置", "个人提示词", "系统改写"], "运行设置与预设、提示词库并列为主导航页签");
+eq(nodes(tree).filter(el => el.props.role === "tab").map(el => el.children[0]), ["预设", "提示词库", "运行设置", "个人提示词", "系统改写"], "诊断不占用主导航页签");
+eq(nodes(tree).filter(el => el.type === Review).length, 0, "未打开核对弹窗时不读取会话装配");
+eq(text(find(summary, el => el.props.className === "dpe-preset-application")).includes("全局使用：B"), true, "核对入口位于实际全局应用状态旁");
+button(tree, "检查生效").props.onClick(); tree = render();
+eq(find(tree, el => el.type === Modal && el.props.title === "检查生效").props.open, true, "按需打开原生核对弹窗");
+eq(nodes(tree).filter(el => el.type === Review).length, 1, "只保留一份独立核对组件");
+button(tree, "关闭").props.onClick(); tree = render();
+eq(nodes(tree).filter(el => el.type === Review).length, 0, "关闭弹窗卸载核对组件并停止后台核对");
+button(tree, "预设").props.onClick(); tree = render();
 eq(nodes(tree).filter(el => el.type === Controls).length, 0, "主页面不挂载常用设置编辑器");
 eq(text(tree).includes("用于 1 个指定会话"), true, "使用范围来自实际分配而非当前编辑选择");
 const rowA = find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("A"));
@@ -107,13 +131,35 @@ button(render(), "保存并应用").props.onClick(); await settle();
 button(render(), "指定会话").props.onClick(); tree = render();
 eq(button(tree, "保存并应用").props.disabled, true);
 find(tree, el => el.type === "select").props.onChange({ target: { value: "s1" } });
+await settle();
+eq(text(render()).includes("传递方式尚未确认"), true, "未知连接不能默认为可靠中途更新");
+const originalApplyLoader = m.loadApplySessions;
+for (const [mode, expected] of [["reminder", "已有规则可能继续沿用"], ["in-history", "历史中的系统消息"], ["not-declared", "连接未声明"]]) {
+  m.loadApplySessions = async id => ({ sessionId: id, evidence: { update: { mode } } });
+  find(render(), el => el.type === "select").props.onChange({ target: { value: "s1" } }); await settle();
+  eq(text(render()).includes(expected), true, "应用前显示所选会话更新边界：" + mode);
+}
+const pendingUpdates = [];
+m.loadApplySessions = id => new Promise(resolve => pendingUpdates.push({ id, resolve }));
+find(render(), el => el.type === "select").props.onChange({ target: { value: "s1" } }); await settle();
+find(render(), el => el.type === "select").props.onChange({ target: { value: "s1" } }); await settle();
+pendingUpdates[1].resolve({ sessionId: "s1", evidence: { update: { mode: "in-history" } } }); await settle();
+pendingUpdates[0].resolve({ sessionId: "s1", evidence: { update: { mode: "reminder" } } }); await settle();
+eq(text(render()).includes("历史中的系统消息"), true, "过期元数据响应不覆盖较新的核对");
+m.loadApplySessions = originalApplyLoader;
 deferSave = true; const beforeDouble = posts.length;
 button(render(), "保存并应用").props.onClick(); button(render(), "处理中…").props.onClick();
 eq(posts.length, beforeDouble + 1, "双击只保存一次");
 deferSave({ id: "saved-session" }); deferSave = null; await settle();
 eq(assignments.at(-1), ["saved-session", "session", "s1"]);
-eq(find(render(), el => el.type === Review).props.target.sessionId, "s1", "应用后自动核对刚选的会话");
-eq(find(render(), el => el.type === "details" && el.props.open === true)?.props.open, true, "应用后展开核对结果");
+eq(!!find(render(), el => el.type === Review), false, "应用成功不自动打开诊断");
+eq(find(render(), el => el.props.id === "dpe-region-overview").props.hidden, false, "应用后留在预设页");
+eq(!!find(render(), el => el.type === Modal && el.props.title === "编辑预设"), false, "应用成功后关闭编辑器");
+button(render(), "检查生效").props.onClick();
+eq(find(render(), el => el.type === Review).props.target.sessionId, "s1", "手动检查时优先核对刚应用的会话");
+button(render(), "关闭").props.onClick();
+button(render(), "预设").props.onClick();
+button(find(render(), el => el.props.className === "dpe-page-stack dpe-preset-summary"), "编辑").props.onClick();
 sessionError = "读取错误";
 button(render(), "保存并应用").props.onClick(); await settle();
 eq(text(render()).includes("会话列表读取失败"), true);
@@ -181,11 +227,24 @@ eq(m.renameDraft, "新预设", "浮窗编辑页名称带入新预设草稿");
   eq(text(explained).includes("身份（改写） · 正文缺失"), true, "核对行使用中文名并区分改写");
   eq(text(explained).includes("正文不存在 恢复正文"), true, "失败行显示原因与可执行操作");
   eq(text(explained).includes("当前预设尚未应用 保存并应用"), true);
-  eq(text(explained).includes("预设有未保存修改"), true);
+  eq(text(explained).includes("预设或提示词有未保存修改"), true);
   eq(!!find(explained, el => el.type === "details" && text(el).startsWith("未选用的内容（1）") && !el.props.open), true, "未选用内容默认折叠");
   reviewPayload = { rows: [], inactive: [], guidance: [] };
   button(explained, "重新核对").props.onClick(); await settle();
   eq(text(reviewRender()).includes("正文不存在"), false, "重新核对清除旧原因");
+  const beforeHide = urls.length;
+  reviewProps = { target, active: false };
+  reviewRender(); effects.splice(0).forEach(run => run()); await settle();
+  eq(urls.length, beforeHide, "隐藏检查页不触发会话装配");
+  reviewProps = { target, active: true };
+  reviewRender(); effects.splice(0).forEach(run => run()); await settle();
+  eq(urls.at(-1), "/state?review=1&session=s1", "重新进入自动核对保留的会话");
+  find(reviewRender(), el => el.type === Selector).props.onSelect('s2'); await settle();
+  reviewProps = { target, active: false };
+  reviewRender(); effects.splice(0).forEach(run => run()); await settle();
+  reviewProps = { target, active: true };
+  reviewRender(); effects.splice(0).forEach(run => run()); await settle();
+  eq(urls.at(-1), "/state?review=1&session=s2", "手动切换会话后不会被旧应用目标重置");
 }
 {
   m.selectPreset = id => {
@@ -201,15 +260,15 @@ eq(m.renameDraft, "新预设", "浮窗编辑页名称带入新预设草稿");
   find(rowA, el => el.type === "button" && el.props.className === "dpe-preset-list-select").props.onClick(); tree = render();
   const rowB = find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"));
   button(rowB, "编辑").props.onClick(); tree = render();
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("A"))).includes("当前选择"), true, "编辑其他预设不改变当前选择");
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"))).includes("当前选择"), false, "编辑目标不会显示为当前选择");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("A"))).includes("已选择"), true, "编辑其他预设不改变当前应用");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"))).includes("已选择"), false, "编辑目标不会显示为当前应用");
   find(tree, el => el.type === Input && el.props["aria-label"] === "预设名称").props.onChange({ target: { value: "临时名称" } });
   tree = render(); eq(!!button(tree, "保存并应用"), true, "编辑中的修改显示保存并应用");
   button(tree, "取消").props.onClick(); tree = render();
   eq(box.isDirty(m), false, "取消编辑恢复已保存的预设基线");
   eq(!!button(tree, "应用"), true, "取消编辑后显示应用");
   eq(!!button(tree, "保存并应用"), false, "取消编辑后隐藏保存并应用");
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("A"))).includes("当前选择"), true, "取消编辑后保留原来的当前选择");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("A"))).includes("已选择"), true, "取消编辑后保留原来的当前应用");
 }
 {
   // Selecting a preset to edit must not move the independent applied-preset marker.
@@ -219,10 +278,10 @@ eq(m.renameDraft, "新预设", "浮窗编辑页名称带入新预设草稿");
   tree = render();
   const rowB = find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"));
   button(rowB, "编辑").props.onClick(); tree = render();
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("DSH默认提示词"))).includes("当前选择"), true, "编辑预设时保留系统提示词原生项的当前选择");
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"))).includes("当前选择"), false, "未应用预设在编辑期间不标成当前选择");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("DSH默认提示词"))).includes("已选择"), true, "编辑预设时保留系统提示词原生项的当前应用");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("B"))).includes("已选择"), false, "未应用预设在编辑期间不标成当前应用");
   button(tree, "取消").props.onClick(); tree = render();
-  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("DSH默认提示词"))).includes("当前选择"), true, "取消编辑后仍保留原生项的当前选择");
+  eq(text(find(tree, el => el.type === "div" && el.props.className === "dpe-preset-list-row" && text(el).includes("DSH默认提示词"))).includes("已选择"), true, "取消编辑后仍保留原生项的当前应用");
 }
 {
   m.renaming = false; m.renameDraft = ""; m.presetName = "";

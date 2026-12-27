@@ -1,6 +1,6 @@
 import { presetForSession } from "../presets.mjs";
 import { editorRevision } from "../editor-revision.mjs";
-import { sectionSnapshot, compareRequestSections } from "../request-evidence.mjs";
+import { sectionSnapshot, compareRequestSections, savedConfigurationRevision } from "../request-evidence.mjs";
 
 // Inspect only the explicitly selected session. No model request or history edit.
 export async function handleReview(request, url, { STATE_PATH, injector, readState, libraryOf, ctx, jsonOf, publicDiag, requestEvidence }) {
@@ -33,13 +33,14 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
   const requestedId = url.searchParams.get("preset");
   if (requestedId && requestedId !== effective.id) {
     const requested = state.presets?.[requestedId];
-    guidance.push({ reason: requested ? "正在编辑的「" + requested.name + "」尚未用于此会话。" : "正在编辑的预设已不存在。",
-      action: requested ? "在预设页点击「保存并应用」，选择此会话。" : "重新读取预设列表。" });
+    guidance.push({ reason: requested ? "对比的「" + requested.name + "」未用于此会话。" : "对比的预设已不存在。",
+      action: requested ? "在预设页应用到此会话。" : "重新读取预设列表。" });
   }
   const library = libraryOf(ctx);
   library.reload();
   const prompts = (effective?.preset?.prompts ?? []).map((id) => ({ id, prompt: library.resolve(id) }));
   const promptSnapshot = editorRevision(prompts);
+  const configurationRevision = savedConfigurationRevision(state, library, sessionId);
   const actual = await injector.inspectPrompt(sessionId);
   const evidence = requestEvidence?.inspect(sessionId) ?? { status: "unobserved", note: "本进程尚未观察到调用。" };
   const selected = { presetId: effective?.id ?? null, presetName: effective?.preset?.name ?? "系统提示词（原生）",
@@ -49,6 +50,10 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
       reply: evidence.reply ?? { status: "unobserved", text: "" },
       adherence: { status: "unverified", note: "模型遵循：未验证。" },
       comparison: compareRequestSections(actual.outcome === "ok" ? actual.sectionSnapshot ?? sectionSnapshot(actual.sections) : null, evidence),
+      savedConfig: !evidence.id ? { status: "unobserved", note: "尚无调用记录" }
+        : !evidence.configurationRevision ? { status: "unknown", note: "此调用未记录配置版本" }
+        : evidence.configurationRevision === configurationRevision ? { status: "unchanged", note: "调用时配置与当前一致" }
+        : { status: "changed", note: "调用时配置与当前不同，待下次调用核对" },
       update: actual.update ?? null,
     } };
   if (evidence.id && actual.update?.provider && actual.update?.model &&
@@ -62,6 +67,7 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
     promptSnapshot !== editorRevision(prompts.map(({ id }) => ({ id, prompt: library.resolve(id) })))) {
     selected.evidence.assembly.status = "unobserved";
     selected.evidence.comparison = { status: "unknown", note: "核对期间内容发生变化，请重新核对。" };
+    selected.evidence.savedConfig = { status: "unknown", note: "核对期间配置变化，请重新核对" };
     return jsonOf({ ...base, ...selected, status: "unverified", reason: "核对期间保存内容发生变化，请重新核对。", rows: [] });
   }
   const sections = actual.sections;

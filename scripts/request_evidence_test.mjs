@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createRequestEvidence } from "./lib/request-evidence.mjs";
+import { createRequestEvidence, savedConfigurationRevision } from "./lib/request-evidence.mjs";
 const evidence = createRequestEvidence({ maxSessions: 2 });
 const request = Object.freeze({ sessionId: "s", provider: "fixture", model: "fixed", messages: Object.freeze([
   Object.freeze({ role: "system", content: [{ type: "text", text: "original" }] }),
@@ -107,3 +107,30 @@ assert.equal(sectionSnapshot([{ name: "a", text: "{{literal}}", interpolate: fal
 assert.equal(compareRequestSections(candidate("FIRST"), { status: "unobserved" }).status, "unobserved");
 assert.equal(compareRequestSections(candidate("FIRST"), { id: 1 }).status, "unknown", "旧进程没有具名摘要时不误报");
 console.log("具名段落核对：替换、撤回、reset、旧历史、用户引用和不可核对边界通过");
+
+const configState = { global: { enabled: true, presetId: 'p' }, assignments: {}, presets: { p: { prompts: ['a'], selection: { listed: ['identity'] } }, other: { prompts: [] } }, sectionOverrides: { identity: { action: 'replace', text: 'first' } } };
+const configPrompt = { mode: 'append', text: 'one', sectionName: 'prompt-manager:a' };
+const configLibrary = { resolve: () => configPrompt };
+const revision = () => savedConfigurationRevision(configState, configLibrary, 's');
+const initialRevision = revision();
+configState.presets.other.name = 'unrelated'; configState.sectionOverrides.unselected = { text: 'unrelated' };
+assert.equal(revision(), initialRevision, '未使用的预设和改写不影响此会话的配置版本');
+let captureKey;
+const versioned = createRequestEvidence({ configurationRevision: id => { captureKey = id; return revision(); } });
+for await (const _ of versioned.observe(request, chunks)) { /* local fixture stream */ }
+assert.equal(versioned.inspect('s').configurationRevision, initialRevision, '在调用开始时固定配置版本');
+configPrompt.text = 'two';
+assert.notEqual(revision(), initialRevision, '提示词正文修改可识别');
+assert.equal(versioned.inspect('s').configurationRevision, initialRevision, '配置改变不会重写历史调用证据');
+configPrompt.text = 'one'; configState.sectionOverrides.identity.text = 'second';
+assert.notEqual(revision(), initialRevision, '选用的系统改写修改可识别');
+configState.assignments.s = null;
+assert.notEqual(revision(), initialRevision, '撤回预设可识别');
+configState.assignments = { 'session-S': 'p' };
+assert.equal(savedConfigurationRevision(configState, configLibrary, 'S'), savedConfigurationRevision(configState, configLibrary, 'session-s'), '调用与页面会话别名采用同一份分配');
+assert.equal(captureKey, 's', '配置读取保留原始会话 ID');
+const brokenConfig = createRequestEvidence({ configurationRevision() { throw new Error('unavailable'); } });
+for await (const _ of brokenConfig.observe(request, chunks)) { /* original stream still passes */ }
+assert.equal(brokenConfig.inspect('s').reply.text, 'visible answer', '配置读取失败不影响真实调用与回复记录');
+assert.equal(brokenConfig.inspect('s').configurationRevision, null);
+console.log('调用配置版本：正文变化、未使用内容、撤回、不可变记录与读取失败边界通过');

@@ -595,10 +595,9 @@ window.__ModuleLoader__.load({
           react.createElement(
             "span",
             { key: "t", style: Object.assign({}, CARD_TITLE, { flex: "0 1 auto" }) },
-            (p.name || p.id) + (p.position === "head" ? "（头部）" : p.position === "tail" ? "（尾部）" : ""),
+            (p.name || p.id) + (p.position === "head" && !/头部[）)]?$/.test(p.name || "") ? "（头部）" : p.position === "tail" && !/尾部[）)]?$/.test(p.name || "") ? "（尾部）" : ""),
           ),
           // 原始 id 小字跟在后面 —— 名字给人看，这个给排查用。同一行，不占高度。
-          react.createElement("span", { key: "raw", style: RAW_NAME, title: p.id }, p.id),
           react.createElement("span", { key: "sp", style: { flex: "1 1 auto" } }),
           owners.length ? react.createElement(Tag, { key: "origin", tone: "neutral", title: "关联预设：" + owners.join("、") }, "常用设置") : null,
           pillFor(p.mode),
@@ -625,6 +624,8 @@ window.__ModuleLoader__.load({
               : react.createElement("div", null, [
                   // 原生的详情区是 `dt/dd` 两列网格
                   react.createElement("dl", { key: "meta", style: DETAILS_GRID }, [
+                    react.createElement("dt", { key: "id-label", style: DT }, "标识"),
+                    react.createElement("dd", { key: "id", style: DD }, p.id),
                     react.createElement("dt", { key: "l1", style: DT }, "模式"),
                     react.createElement(
                       "dd",

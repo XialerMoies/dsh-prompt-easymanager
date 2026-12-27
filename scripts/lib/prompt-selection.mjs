@@ -262,17 +262,18 @@ export function projectSelection({ native, selection }) {
       continue;
     }
 
-    // Keep an unchecked rewrite visible to the editor while leaving native
-    // text active for injection until the rewrite tag is selected and saved.
-    if (ov) {
-      plan.push({ name: s.name, mode: "pending", text: ov.text, drifted: false });
-      pending += 1;
-      continue;
-    }
-
     if (excluded.has(s.name)) {
       plan.push({ name: s.name, mode: "dropped", text: "", drifted: false });
       dropped += 1;
+      continue;
+    }
+
+    // Keep an unchecked rewrite visible to the editor while leaving native
+    // text active for injection until the rewrite tag is selected and saved.
+    // The native exclusion above still wins for the native copy.
+    if (ov) {
+      plan.push({ name: s.name, mode: "pending", text: ov.text, drifted: false });
+      pending += 1;
       continue;
     }
 

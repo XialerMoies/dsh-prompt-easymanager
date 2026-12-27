@@ -5,6 +5,8 @@
  * session-injection.mjs，避免注入器文件同时承载展示查询逻辑。
  */
 import { FRAMING_NAMES } from "./prompt-framing.mjs";
+import { visibleSectionDefinitions } from "./host-api.mjs";
+import { sectionProvenance } from "./section-provenance.mjs";
 export async function listSectionsForAgent({ agent, readOriginal, selfPrefix, sessionIdOf }) {
   if (!agent) {
     return { outcome: "awaiting-agent", error: "当前没有打开的会话，暂时无法读取原生系统提示词。", sections: [] };
@@ -29,6 +31,13 @@ export async function listSectionsForAgent({ agent, readOriginal, selfPrefix, se
       name: s.name,
       index,
       text: typeof s.text === "string" ? s.text : "",
+      provenance: sectionProvenance(s),
     }));
-  return { outcome: "ok", agentId: sessionIdOf(agent), sections };
+  let registration = { outcome: "unknown", names: [] };
+  try {
+    if (typeof sp.layers?.merge === "function") {
+      registration = { outcome: "ok", names: visibleSectionDefinitions(sp, agent).map(section => section.name).filter(name => typeof name === "string") };
+    }
+  } catch { /* An unavailable registry cannot establish that a section was removed. */ }
+  return { outcome: "ok", agentId: sessionIdOf(agent), sections, registration };
 }

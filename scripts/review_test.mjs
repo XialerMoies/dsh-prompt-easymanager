@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { handleReview } from "./lib/routes/review.mjs";
 import { createSessionInjector } from "./lib/session-injection.mjs";
+import { savedConfigurationRevision } from "./lib/request-evidence.mjs";
 
 let checks = 0;
 const eq = (a, b, why) => { assert.deepEqual(a, b, why); checks++; };
@@ -63,7 +64,7 @@ eq((await review("s1")).status, "unverified");
 reset(); state.global.enabled = false;
 data = await review("s1", "p");
 eq(data.guidance.some((g) => g.reason.includes("全局注入已关闭")), true);
-eq(data.guidance.some((g) => g.reason.includes("尚未用于此会话") && g.action.includes("保存并应用")), true);
+eq(data.guidance.some((g) => g.reason.includes("未用于此会话") && g.action.includes("应用到此会话")), true);
 reset(); state.assignments.s1 = null;
 data = await review("s1", "p");
 eq(data.guidance[0].reason.includes("单独选择原生"), true, "明确会话原生与全局关闭是不同原因");
@@ -108,6 +109,23 @@ eq((await injector.inspectPrompt("missing")).outcome, "unavailable"); eq(assembl
 eq((await injector.inspectPrompt("selected")).sections, [{ name: "native", text: "native body" }]); eq(assemblies, 1);
 injector.disposeAll();
 console.log(`会话装配核对：${checks} assertions passed`);
+
+reset();
+eq((await review('s1')).evidence.savedConfig.status, 'unobserved', '无调用时不宣称新配置已送达');
+const recordedRevision = savedConfigurationRevision(state, deps.libraryOf(), 's1');
+deps.requestEvidence = { inspect: () => ({ id: 20, configurationRevision: recordedRevision, reply: { status: 'observed', text: 'fixture' } }) };
+eq((await review('s1')).evidence.savedConfig.status, 'unchanged', '调用后配置一致');
+entries.a.text = 'saved after call';
+eq((await review('s1')).evidence.savedConfig.status, 'changed', '调用后保存正文，旧记录不能证明新正文已送达');
+state.presets.new = { name: 'new', prompts: [], selection: {} };
+state.assignments.s1 = 'new';
+eq((await review('s1')).evidence.savedConfig.status, 'changed', '应用其他预设后保留旧调用差异');
+deps.requestEvidence = { inspect: () => ({ id: 21, configurationRevision: savedConfigurationRevision(state, deps.libraryOf(), 's1') }) };
+eq((await review('s1')).evidence.savedConfig.status, 'unchanged', '后续调用使用新配置版本后解除配置差异');
+deps.requestEvidence = { inspect: () => ({ id: 22 }) };
+eq((await review('s1')).evidence.savedConfig.status, 'unknown', '旧调用缺少版本时明确未知');
+delete deps.requestEvidence;
+console.log(`含调用配置核对：${checks} assertions passed`);
 
 const { createRequestEvidence } = await import("./lib/request-evidence.mjs");
 reset();

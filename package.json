@@ -1,9 +1,10 @@
 {
   "name": "dsh-prompt-easymanager",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "给 DeepSeek Harness 管理个人提示词和系统提示词改写，按全局或会话组合预设，并通过 Markdown 导入导出。",
   "type": "module",
   "main": "./index.js",
+  "icon": "./icon.svg",
   "license": "MIT",
   "author": "XialerMoies",
   "repository": {
@@ -33,10 +34,19 @@
     "./strong": "./strong.js",
     "./client": "./client.js",
     "./client.js": "./client.js",
+    "./icon": "./icon.svg",
+    "./capabilities/icon": "./icons/behavior.svg",
+    "./strong/icon": "./icons/host-patch.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./capabilities/locale/*.json": "./locale/capabilities/*.json",
+    "./strong/locale/*.json": "./locale/strong/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
+    "icon.svg",
+    "icons",
+    "locale",
     "client.drafts.js",
     "scripts/lib/data-lock.mjs",
     "scripts/lib/request-evidence.mjs",
@@ -79,7 +89,9 @@
     "scripts/lib/section-overrides.mjs",
     "scripts/lib/section-slots.mjs",
     "scripts/lib/session-sections.mjs",
+    "scripts/lib/section-provenance.mjs",
     "scripts/lib/session-preview.mjs",
+    "scripts/lib/config-preview.mjs",
     "scripts/lib/session-injection.mjs",
     "scripts/lib/routes/presets.mjs",
     "scripts/lib/routes/sections.mjs",
@@ -115,6 +127,7 @@
     "scripts/lib/capabilities/context-policy.mjs",
     "scripts/lib/capabilities/modern-presentation.mjs",
     "docs/capability-controls.md",
+    "docs/session-workbench.md",
     "scripts/lib/host-api.mjs",
     "scripts/lib/editor-revision.mjs",
     "scripts/lib/routes/review.mjs",
@@ -124,7 +137,7 @@
     "dev:check": "node scripts/dev-preview.mjs",
     "dev:preview": "node scripts/dev-preview.mjs --start",
     "harness:check": "node scripts/check-syntax.mjs && node scripts/check-props.mjs",
-    "test": "node scripts/browser_data_contract_test.mjs && node scripts/review_evidence_ui_test.mjs && node scripts/browser_preflight_test.mjs && node scripts/rc_compatibility_test.mjs && node scripts/check-props.mjs && node scripts/capability_profiles_test.mjs && node scripts/capability_probe_test.mjs && node scripts/dev_preview_test.mjs && node scripts/host_api_test.mjs && node scripts/modern_presentation_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/work_comparison_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs && node scripts/data_lock_test.mjs && node scripts/request_evidence_test.mjs && node scripts/capability_inventory_test.mjs",
+    "test": "node scripts/browser_data_contract_test.mjs && node scripts/review_evidence_ui_test.mjs && node scripts/browser_preflight_test.mjs && node scripts/rc_compatibility_test.mjs && node scripts/check-props.mjs && node scripts/capability_profiles_test.mjs && node scripts/capability_probe_test.mjs && node scripts/dev_preview_test.mjs && node scripts/host_api_test.mjs && node scripts/modern_presentation_test.mjs && node scripts/system_prompt_update_test.mjs && node scripts/work_comparison_test.mjs && node scripts/rows_test.mjs && node scripts/verification_status_test.mjs && node scripts/capability_management_test.mjs && node scripts/capability_management_ui_test.mjs && node scripts/capabilities_test.mjs && node scripts/capability_lifecycle_test.mjs && node scripts/guard_test.mjs && node scripts/host_patch_test.mjs && node scripts/host_recovery_test.mjs && node scripts/syntax_scan_test.mjs && node scripts/preset_model_test.mjs && node scripts/presets_test.mjs && node scripts/preset_adapter_test.mjs && node scripts/preset_transfer_test.mjs && node scripts/prompt_framing_test.mjs && node scripts/prompt_framing_ui_test.mjs && node scripts/preset_import_test.mjs && node scripts/preset_transfer_ui_test.mjs && node scripts/editor_usability_test.mjs && node scripts/editor_actions_test.mjs && node scripts/editor_drafts_test.mjs && node scripts/persistence_test.mjs && node scripts/editor_revision_test.mjs && node scripts/review_test.mjs && node scripts/page_ui_test.mjs && node scripts/preset_controls_test.mjs && node scripts/section_provenance_test.mjs && node scripts/session_workbench_test.mjs && node scripts/config_preview_test.mjs && node scripts/controls_ui_test.mjs && node scripts/host_dom_test.mjs && node scripts/plugin_details_ui_test.mjs && node scripts/section_slots_test.mjs && node scripts/section_override_test.mjs && node scripts/section_order_test.mjs && node scripts/prompt_library_test.mjs && node scripts/prompt_store_test.mjs && node scripts/library_migration_test.mjs && node scripts/heartbeat_test.mjs && node scripts/prompt_selection_test.mjs && node scripts/session_injection_test.mjs && node scripts/host_integration_test.mjs && node scripts/client_render_test.mjs && node scripts/docs_test.mjs && node scripts/data_lock_test.mjs && node scripts/request_evidence_test.mjs && node scripts/capability_inventory_test.mjs",
     "test:client": "node scripts/client_render_test.mjs",
     "bench": "node scripts/capability_probe_test.mjs",
     "bench:work": "node scripts/live_work_comparison.mjs",
@@ -145,7 +158,8 @@
     "test:system-update": "node scripts/system_prompt_update_test.mjs",
     "test:compat:source": "node scripts/audit-dsh-rc.mjs",
     "test:dsh:projection": "node scripts/dsh_adapter_projection_test.mjs",
-    "test:browser:data": "node scripts/browser_data_regression.mjs"
+    "test:browser:data": "node scripts/browser_data_regression.mjs",
+    "bench:session": "node scripts/session-workbench.mjs"
   },
   "publishConfig": {
     "access": "public",
@@ -154,7 +168,7 @@
   "dsh": {
     "id": "dsh-prompt-easymanager",
     "name": "个人提示词",
-    "version": "0.5.3",
+    "version": "0.5.4",
     "repo": "XialerMoies/dsh-prompt-easymanager",
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -657,9 +671,9 @@
         "scope": "17版核心；其中两版追加完整增强套件；不是逐版浏览器或真实模型验收。"
       },
       "currentRuntimeAudit": {
-        "report": "docs/reviews/verification-v0.5.3.md",
+        "report": "docs/reviews/verification-v0.5.4.md",
         "matrix": "scripts/dsh-rc-versions.json",
-        "scope": "0.5.3实际tgz安装后全部18版完整服务；本地结果与历史CI分开记录。"
+        "scope": "0.5.4实际tgz安装后全部18版完整服务；历史发行与CI证据保持原版本，另行保留。"
       }
     },
     "data": {
