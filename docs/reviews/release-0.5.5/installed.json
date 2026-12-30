@@ -1,0 +1,38 @@
+{
+  "version": "0.5.5",
+  "checkedAt": "2026-12-30T21:55:07.391Z",
+  "artifact": {
+    "name": "dsh-prompt-easymanager-0.5.5.tgz",
+    "bytes": 321427,
+    "sha256": "b431978e5ddac80ed5577bc91f44aee03f8c2e3077dd4c1a07dedb1654afe660",
+    "shippedFiles": 110
+  },
+  "installed": {
+    "source": "DSH native add-plugin entry / official GitHub release URL",
+    "version": "0.5.5",
+    "allShippedFilesMatch": true,
+    "sourceMatchesArtifact": true,
+    "profileDependency": "https://github.com/XialerMoies/dsh-prompt-easymanager/releases/download/v0.5.5/dsh-prompt-easymanager-0.5.5.tgz",
+    "normalStartupRestored": true
+  },
+  "heartbeat": {
+    "phase": "ready",
+    "version": "0.5.5",
+    "dsh": "0.4.0-rc.1",
+    "at": "2026-12-30T21:55:04.414Z",
+    "pid": 33952,
+    "serverPidMatches": true,
+    "fingerprint": "3b72dfbfa762d06efedfbcdab626532457cc34ebf48e24f5bae647777590f531",
+    "fingerprintMatches": true
+  },
+  "preservedData": [
+    {
+      "file": "dsh-prompt-easymanager-state.json",
+      "unchanged": true
+    },
+    {
+      "file": "catalog.json",
+      "unchanged": true
+    }
+  ]
+}

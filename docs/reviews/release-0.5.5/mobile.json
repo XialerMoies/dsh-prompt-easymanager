@@ -1,0 +1,70 @@
+{
+  "version": "0.5.5",
+  "checkedAt": "2026-12-30T22:00:17.449Z",
+  "target": "existing 3080 DSH 0.4.0-rc.1 with installed official release",
+  "environment": "Chromium browser viewport plus touch capability emulation; semantic click navigation, not a physical Android/iOS device or touch-gesture certification",
+  "sizes": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "parent": {
+        "pageWidth": 390,
+        "pickerWidth": 28,
+        "navigationWidth": 100
+      },
+      "child": {
+        "pageWidth": 390,
+        "pickerCount": 0,
+        "navigationWidth": 200,
+        "parentButtonWidth": 86.25,
+        "childButtonWidth": 94.28125
+      },
+      "roundTrip": "passed"
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "parent": {
+        "navigationWidth": 100,
+        "pageWidth": 360,
+        "pickerWidth": 28,
+        "width": 360
+      },
+      "child": {
+        "buttons": [
+          {
+            "height": 28,
+            "left": 48,
+            "right": 121.046875,
+            "width": 73.046875
+          },
+          {
+            "height": 28,
+            "left": 140.515625,
+            "right": 218,
+            "width": 77.484375
+          }
+        ],
+        "navigationWidth": 170,
+        "pageWidth": 360,
+        "pickerCount": 0,
+        "width": 360
+      },
+      "roundTrip": "passed"
+    }
+  ],
+  "checks": {
+    "existingParentAndHistoricalChild": true,
+    "independentChildPickerHidden": true,
+    "parentPickerRestoredOnReturn": true,
+    "headerTitlesVisibleWithNativeEllipsis": true,
+    "fullChildNamesInNativeMenu": true,
+    "refreshItemAvailableAndClicked": true,
+    "noHorizontalPageOverflow": true
+  },
+  "boundary": "Native header truncates long titles at phone width; accessible names and the native child selector retain full titles. No paid model calls; only existing sessions were viewed."
+}
