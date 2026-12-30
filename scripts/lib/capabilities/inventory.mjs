@@ -24,6 +24,8 @@ export function capabilityInventory({ systemPrompt, version = null, rows = [] } 
   const modernVerified = MODERN_PATCH_VERSIONS.includes(version);
   const evidenceVersion = version === "0.4.0-rc.1" ? "v0.5.3" : "v0.5.2";
   const baseline = version === "0.2.0-rc.2" || modernVerified;
+  const coreOnly = ["0.4.0-rc.2", "0.4.1-alpha.1"].includes(version);
+  const coreEvidence = coreOnly ? "Issue #2：官方完整依赖的核心固定响应套件通过；可选增强与宿主补丁未验证。" : null;
   const runtimeSupport = id => features.some(feature => feature.id === id && ["active", "disabled", "conflict"].includes(feature.status)) || baseline && assembly ? "supported" : "unknown";
   const row = (id, name, supported, boundary, evidence, conflictIds = []) => ({ id, name,
     support: supported, verification: evidence ? "recorded" : "unverified", evidence: evidence || "未有此宿主的单项运行记录",
@@ -32,9 +34,9 @@ export function capabilityInventory({ systemPrompt, version = null, rows = [] } 
     verificationScope: evidence ? "fixed-response" : "unverified", checks: CHECKS[id] ?? [],
   });
   return { hostVersion: version, basis: "当前公开接口、加载状态和独立验收记录；不是模型效果评分", items: [
-    row("presets", "提示词、改写与预设", assembly ? "supported" : "unknown", "保存与应用独立；完整提示词模式可能排除普通段落。", baseline ? evidenceVersion + "：此版本有核心固定响应运行记录；当前会话需另行核对。" : null, ["prompt-assembly"]),
-    row("framing", "普通模式头尾", assembly ? "supported" : "unknown", "其他插件仍可在瀑布后重排；不保证占据绝对首尾。", baseline ? evidenceVersion + "：此版本完整增强基线含头尾排序；并存插件须单独验证。" : null, ["prompt-assembly"]),
-    row("session-update", "已有会话提示词更新", support.incremental ? "supported" : assembly ? "supported" : "unknown", "新会话从首次请求使用；已有会话只影响下一次重新装配的请求，已发送请求和旧历史不会被改写。", baseline ? "当前版本有跨回合固定响应验收；不等于真实模型遵循。" : null, ["prompt-assembly"]),
+    row("presets", "提示词、改写与预设", assembly ? "supported" : "unknown", "保存与应用独立；完整提示词模式可能排除普通段落。", coreEvidence || (baseline ? evidenceVersion + "：此版本有核心固定响应运行记录；当前会话需另行核对。" : null), ["prompt-assembly"]),
+    row("framing", "普通模式头尾", assembly ? "supported" : "unknown", "其他插件仍可在瀑布后重排；不保证占据绝对首尾。", coreEvidence || (baseline ? evidenceVersion + "：此版本完整增强基线含头尾排序；并存插件须单独验证。" : null), ["prompt-assembly"]),
+    row("session-update", "已有会话提示词更新", support.incremental ? "supported" : assembly ? "supported" : "unknown", "新会话从首次请求使用；已有会话只影响下一次重新装配的请求，已发送请求和旧历史不会被改写。", coreEvidence || (baseline ? "当前版本有跨回合固定响应验收；不等于真实模型遵循。" : null), ["prompt-assembly"]),
     row("guard", "自动续跑", runtimeSupport("guard"), "入口已挂载不等于本轮触发；须核对原因、上限和提交结果。", baseline ? "基线运行记录和独立 guard 测试；模型效果未量化。" : null, ["guard"]),
     row("approval", "审批处理", runtimeSupport("approval"), "取决于会话策略、豁免和其他监听；不能从开关判断实际决策。", baseline ? "基线审批钩子测试；被其他插件改动时不能外推。" : null, ["approval"]),
     row("tool-text", "工具描述调整", support.toolText.supported ? "supported" : "legacy-only", support.toolText.reason || "受审批策略和会话豁免限制。", support.toolText.supported && version === "0.2.0-rc.2" ? "旧版装配路径有单项测试；新版会话覆盖会绕过工具限制。" : null, ["tool-text", "approval"]),

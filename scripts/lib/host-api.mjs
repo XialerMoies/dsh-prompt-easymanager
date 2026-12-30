@@ -1,8 +1,12 @@
 import { isTopLevelSession } from "./session-identity.mjs";
 
-export function liveRootAgents(registry) {
+export function liveAgents(registry) {
   const agents = typeof registry?.list === "function" ? registry.list() : registry?.roots?.() ?? [];
-  return Array.from(agents).filter(isTopLevelSession);
+  return Array.from(agents);
+}
+
+export function liveRootAgents(registry) {
+  return liveAgents(registry).filter(isTopLevelSession);
 }
 
 // DSH 0.2 exposes definitions; 0.3 keeps an ordered stack of live registrations.

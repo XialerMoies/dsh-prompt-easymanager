@@ -1,0 +1,206 @@
+{
+  "version": "0.5.5",
+  "checkedAt": "2026-12-30T21:47:53.958Z",
+  "artifact": {
+    "name": "dsh-prompt-easymanager-0.5.5.tgz",
+    "bytes": 321427,
+    "sha256": "b431978e5ddac80ed5577bc91f44aee03f8c2e3077dd4c1a07dedb1654afe660",
+    "shippedFiles": 110
+  },
+  "full": {
+    "versions": 18,
+    "passed": 282,
+    "assertions": 3078,
+    "failed": 0,
+    "skipped": 0,
+    "matrix": [
+      {
+        "hostVersion": "0.2.0-rc.1",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 153,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.0-rc.2",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 153,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.1-rc.1",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.1-rc.2",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.1-rc.3",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.1-rc.4",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.1-rc.5",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.2-rc.1",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.2-rc.2",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.2-rc.3",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.2-rc.4",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.2.2-rc.5",
+        "scope": "full",
+        "passed": 17,
+        "assertions": 156,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.3.0-rc.1",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.3.0-rc.2",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.3.0-rc.3",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.3.0-rc.4",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.3.0-rc.5",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.4.0-rc.1",
+        "scope": "full",
+        "passed": 13,
+        "assertions": 202,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "coreOnly": {
+    "versions": 2,
+    "passed": 12,
+    "assertions": 178,
+    "failed": 0,
+    "skipped": 0,
+    "matrix": [
+      {
+        "hostVersion": "0.4.0-rc.2",
+        "scope": "core",
+        "passed": 6,
+        "assertions": 89,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "hostVersion": "0.4.1-alpha.1",
+        "scope": "core",
+        "passed": 6,
+        "assertions": 89,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "localHostAdditionalCore": {
+    "hostVersion": "0.4.0-rc.1",
+    "scope": "core",
+    "passed": 6,
+    "assertions": 89,
+    "failed": 0,
+    "skipped": 0
+  },
+  "checks": {
+    "npmTest": "passed",
+    "harnessCheck": {
+      "scripts": 188,
+      "propsFiles": 21,
+      "status": "passed"
+    },
+    "packedInstalledFilesCompared": true
+  },
+  "boundary": "Real official host services with fixed-response adapters; no paid models, no per-version Web UI acceptance. New versions are core-only."
+}

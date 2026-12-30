@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { liveRootAgents, visibleSectionDefinitions, promptHostFeatures } from "./lib/host-api.mjs";
+import { liveRootAgents, liveAgents, visibleSectionDefinitions, promptHostFeatures } from "./lib/host-api.mjs";
 import { createOverrideHooks } from "./lib/session-overrides.mjs";
 
 const root = { session: { header: { origin: "human" } } };
 const child = { session: { header: { origin: "subagent", delegationDepth: 1 } } };
+assert.deepEqual(liveAgents({ list: () => [root, child] }), [root, child]);
+assert.deepEqual(liveAgents({ roots: () => [root] }), [root]);
+assert.deepEqual(liveAgents(null), []);
 assert.deepEqual(liveRootAgents({ list: () => [root, child] }), [root]);
 assert.deepEqual(liveRootAgents({ roots: () => [root] }), [root]);
 assert.deepEqual(liveRootAgents(null), []);

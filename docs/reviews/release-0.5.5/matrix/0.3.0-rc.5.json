@@ -1,0 +1,286 @@
+{
+  "hostVersion": "0.3.0-rc.5",
+  "pluginRoot": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\dsh-prompt-easymanager-release-OzukVn\\install\\node_modules\\dsh-prompt-easymanager",
+  "completed": true,
+  "passed": 13,
+  "skipped": 0,
+  "failed": 0,
+  "assertions": 202,
+  "cases": [
+    {
+      "name": "modern:preexisting-agents-and-core-routes",
+      "status": "passed",
+      "dependencies": [
+        "agent",
+        "system-prompt",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:framing-sort-scope-literals-and-withdrawal",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent-loop",
+        "agent",
+        "llm",
+        "tools",
+        "tool-registry-native",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:ordinary-rewrite-and-restore",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent",
+        "agent-loop",
+        "llm",
+        "tools",
+        "tool-registry-native",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:ordinary-library-import-delete-and-retirement",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent",
+        "agent-loop",
+        "llm",
+        "tools",
+        "tool-registry-native",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:complete-mode-is-preserved",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent"
+      ]
+    },
+    {
+      "name": "modern:feature-controls-require-adapted-observation",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "modern:guard-existing-agents-dynamic-state-and-unload",
+      "status": "passed",
+      "dependencies": [
+        "agent",
+        "agent-loop",
+        "llm",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:approval-switch-exemption-and-audit",
+      "status": "passed",
+      "dependencies": [
+        "user-approval",
+        "agent-loop",
+        "agent",
+        "llm",
+        "system-prompt",
+        "session-store",
+        "tools",
+        "tool-registry-native"
+      ]
+    },
+    {
+      "name": "modern:tool-description-and-live-approval-context",
+      "status": "passed",
+      "dependencies": [
+        "user-approval",
+        "agent-loop",
+        "agent",
+        "llm",
+        "system-prompt",
+        "session-store",
+        "tools",
+        "tool-registry-native"
+      ]
+    },
+    {
+      "name": "modern:request-evidence-coexistence",
+      "status": "passed",
+      "dependencies": [
+        "llm",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:sandbox-patch-apply-restart-recover",
+      "status": "passed",
+      "dependencies": [
+        "sandbox"
+      ]
+    },
+    {
+      "name": "modern:unload-retires-committed-framing",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "agent-loop",
+        "agent",
+        "llm",
+        "tools",
+        "tool-registry-native",
+        "session-store"
+      ]
+    },
+    {
+      "name": "modern:profile-management-persistence-and-reload",
+      "status": "passed",
+      "dependencies": [
+        "app-boot",
+        "plugin-manager",
+        "system-prompt",
+        "user-approval"
+      ]
+    }
+  ],
+  "host": {
+    "files": [
+      {
+        "name": "system-prompt",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-system-prompt\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f"
+      },
+      {
+        "name": "persona",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-persona\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "d9dea4126b2330bc79e901870dca9ebc2c030854e92695d1bfad00aea0dc2d7b"
+      },
+      {
+        "name": "agent",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-agent\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587"
+      },
+      {
+        "name": "agent-loop",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-agent-loop\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0"
+      },
+      {
+        "name": "session-store",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-session-store\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451"
+      },
+      {
+        "name": "session-data-persisted",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-session-data-persisted\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5"
+      },
+      {
+        "name": "session-projection",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-session-projection\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad"
+      },
+      {
+        "name": "llm",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-llm\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+      },
+      {
+        "name": "tools",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-tools\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2"
+      },
+      {
+        "name": "tool-registry-native",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-tool-registry-native\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a"
+      },
+      {
+        "name": "agent-preset-registry",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-agent-preset-registry\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "32973f2c22646c67ed66d1081f08f2915a75408a197b2159eec0994637590bdd"
+      },
+      {
+        "name": "user-approval",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-user-approval\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d"
+      },
+      {
+        "name": "plugin-manager",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-plugin-manager\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca"
+      },
+      {
+        "name": "app-boot",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-app-boot\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe"
+      },
+      {
+        "name": "sandbox",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-y9ydp5\\node_modules\\@deepseek-ai\\dsh-sandbox\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161"
+      }
+    ],
+    "modified": [],
+    "basis": "source-markers"
+  },
+  "fullyVerified": true,
+  "scope": "full",
+  "pluginVersion": "0.5.5",
+  "artifactSha256": "b431978e5ddac80ed5577bc91f44aee03f8c2e3077dd4c1a07dedb1654afe660",
+  "commit": null
+}

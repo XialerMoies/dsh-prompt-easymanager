@@ -71,6 +71,9 @@ if (path === STATE_PATH && request.method === "GET") {
       prompts: items,
       categories: CATEGORIES,
       customCategories: custom,
+      sessionScopes: (injectorOf(ctx)?.explain() ?? []).filter(s => s.agentLive).map(s => ({
+        sessionId: s.sessionId, topLevel: s.topLevel, parentSession: s.parentSession,
+      })),
       catalogPath: CATALOG_PATH,
       diag: publicDiag(),
     });

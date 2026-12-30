@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSessionInjector } from "./scripts/lib/session-injection.mjs";
-import { liveRootAgents } from "./scripts/lib/host-api.mjs";
+import { liveRootAgents, liveAgents } from "./scripts/lib/host-api.mjs";
 import { loadedIdentity } from "./scripts/lib/runtime-identity.mjs";
 import { createPromptLibrary, createPromptStore } from "./scripts/lib/prompt-library.mjs";
 import { presetForSession } from "./scripts/lib/presets.mjs";
@@ -33,7 +33,7 @@ import { approvalFacts } from "./scripts/lib/capabilities/context-policy.mjs";
 
 const PLUGIN_ID = "dsh-prompt-easymanager";
 const PLUGIN_NAME = "个人提示词";
-const PLUGIN_VERSION = "0.5.4";
+const PLUGIN_VERSION = "0.5.5";
 
 export const STATE_PATH = "/api/prompt-easymanager/state";
 export const ASSIGN_PATH = "/api/prompt-easymanager/assign";
@@ -253,7 +253,10 @@ function applyInner(ctx) {
   const requestEvidence = createRequestEvidence({ configurationRevision(sessionId) {
     const currentLibrary = libraryOf(ctx);
     currentLibrary.reload();
-    return savedConfigurationRevision(readState(), currentLibrary, sessionId);
+    const state = readState();
+    const owner = injectorOf(ctx)?.configurationSessionOf(sessionId);
+    return savedConfigurationRevision(owner === null ? { ...state, assignments: { ...state.assignments, [sessionId]: null } } : state,
+      currentLibrary, owner ?? sessionId);
   } });
   ctx.effect(() => {
     const dispose = ctx.on("llm/stream", (request, next) => requestEvidence.observe(request, next));
@@ -287,6 +290,7 @@ function applyInner(ctx) {
     resolvePrompt: (id) => library.resolve(id),
     saveState: writeState,
     topLevelOnly: true,
+    inheritSubagentPrompts: true,
     isEnabled: () => true,
     getToolText: (sessionId, agent) => {
       if (!activeRow(CAPABILITIES_ROW) || readState().capabilities?.toolText !== true) return false;
@@ -318,7 +322,7 @@ function applyInner(ctx) {
   hostCtxRef = ctx;
 
   try {
-    const live = liveRootAgents(ctx.agents);
+    const live = liveAgents(ctx.agents);
     if (live) injector.seedAgents(live);
   } catch {}
 

@@ -24,7 +24,7 @@ const modernStorage = installed("session-data-persisted");
 const storage = modernStorage ? ["session-data-persisted", "session-projection", "session-store"] : ["session-projection", "session"];
 // Native execution was separated before persisted session data was introduced.
 const nativeTools = ["tool-registry-native", "tool-executor-native"].find(installed);
-const modules = [...storage, "agent", "system-prompt", "tools", ...(nativeTools ? [nativeTools] : []), "llm", "agent-loop"];
+const modules = [...storage, "agent", "system-prompt", "tools", ...(nativeTools ? [nativeTools] : []), "llm", "agent-loop", ...(modernStorage ? ["user-approval"] : [])];
 const pluginsRoot = dirname(dirname(dirname(requireHost.resolve("@deepseek-ai/dsh-system-prompt"))));
 const inspection = inspectHost(pluginsRoot, modules);
 const report = createRuntimeReport(inspection, { hostVersion: pkg.version, pluginRoot, scope: "core" });
@@ -47,7 +47,7 @@ const settle = async () => { await new Promise(setImmediate); await new Promise(
 try {
   for (const name of modules) {
     const mod = await host("dsh-" + name);
-    const config = name === "system-prompt" ? { includeHarnessIdentity: false, personaPrefix: "RC native persona" }
+    const config = name === "system-prompt" ? { includeHarnessIdentity: true, personaPrefix: "RC native persona" }
       : name === "agent-loop" ? { maxParallelToolCalls: 1 } : {};
     await within(ctx.plugin(mod.default ?? mod, config).await());
   }
@@ -119,6 +119,106 @@ try {
       }
     }
     eq((await assemble(a)).sections.filter(row => row.name === "em:head").length, 1, "跨回合不重复登记");
+  });
+  if (modernStorage) await report.test("core:subagent-preset-inheritance", modules, async () => {
+    eq((await request("sections?session=rc-core-a", { action: "replace", name: "harness:identity", text: "Fixture project assistant" })).status, 200);
+    update(state => { state.presets[id].selection.listed.push("harness:identity"); });
+    await request("reload", {});
+    const child = await within(createFixtureAgent(ctx, "rc-core-child", { provider: "em-fixture", model: "fixture" },
+      { cwd: home, origin: "subagent", delegationDepth: 1, parentSession: a.session.id }));
+    await settle();
+    const body = "RC ordinary { {literal}}";
+    eq(bodyOf(await assemble(child), "prompt-manager:rc-ordinary"), body, "普通偏好继承父会话预设");
+    eq(bodyOf(await assemble(child), "deployment:persona-prefix"), "RC rewritten persona", "子代理继承父预设的段落改写");
+    eq(bodyOf(await assemble(child), "em:head"), "RC head {{literal}}", "子代理继承头部正文");
+    eq(bodyOf(await assemble(child), "em:tail"), "RC tail {{literal}}", "子代理继承尾部正文");
+    eq(bodyOf(await assemble(child), "harness:identity"), "Fixture project assistant", "已选用的宿主身份段改写也进入子代理");
+    const grandchild = await within(createFixtureAgent(ctx, "rc-core-grandchild", { provider: "em-fixture", model: "fixture" },
+      { cwd: home, origin: "subagent", delegationDepth: 2, parentSession: child.session.id }));
+    await settle();
+    eq(bodyOf(await assemble(grandchild), "deployment:persona-prefix"), "RC rewritten persona", "多层子代理继承同一段落选择");
+    const completeOff = grandchild.ctx.systemPrompt.section({ name: "rc:child-complete", complete: true, order: 0, text: "Child complete mode", interpolate: false });
+    eq((await assemble(grandchild)).sections.map(s => s.name), ["rc:child-complete"], "子代理自身完整提示词模式仍由宿主控制");
+    completeOff();
+    child.followup(createUserMessage({ content: [{ type: "text", text: "fixture" }], source: { kind: "human" } }));
+    await within(child.whenIdle());
+    eq(JSON.stringify(calls.at(-1)).includes(body), true, "子代理实际请求含追加偏好");
+    for (const text of ["RC rewritten persona", "RC head {{literal}}", "RC tail {{literal}}"]) {
+      eq(JSON.stringify(calls.at(-1)).includes(text), true, "子代理实际请求含继承预设正文：" + text);
+    }
+    eq(JSON.stringify(calls.at(-1)).includes("RC native persona"), false, "新建子代理首个请求不含被替换的原生段落");
+    eq(JSON.stringify(calls.at(-1)).includes("You are an AI agent powered by DeepSeek Harness."), false, "新建子代理实际请求使用用户选择的身份正文");
+    const childReview = (await request("state?review=1&session=" + child.session.id)).body;
+    eq(childReview.presetId, id, "子代理直接核对报告继承父预设");
+    eq(childReview.evidence.savedConfig.status, "unchanged", "子代理实际调用的配置指纹与继承来源一致");
+    const forkData = await a.session.readonlyView().fork("rc-core-fork", {
+      at: a.session.snapshotEvents().at(-1).seq,
+      meta: { origin: "subagent", delegationDepth: 1, parentSession: a.session.id },
+    });
+    const { agent: forked } = await within(ctx.get("agents").createFromData(forkData, { agentOptions: { provider: "em-fixture", model: "fixture" } }));
+    await settle();
+    eq(forked.session.header.isSeeded, true, "使用官方继承历史的 fork 会话");
+    eq((await assemble(forked)).sections.filter(s => s.name === "prompt-manager:rc-ordinary").length, 1, "fork 仅登记一份追加来源");
+    eq(bodyOf(await assemble(forked), "deployment:persona-prefix"), "RC rewritten persona", "fork 当前装配继承改写，不清洗历史");
+    eq((await assemble(forked)).sections.filter(s => s.name === "em:head").length, 1, "fork 头部来源不重复");
+    const review = (await request("state?review=1")).body;
+    eq(review.sessions.some(s => s.id === child.session.id), false, "子代理不混入普通会话选择器");
+    eq((await request("assign", { sessionId: a.session.id, presetId: null })).status, 200);
+    eq(bodyOf(await assemble(child), "prompt-manager:rc-ordinary"), "", "父会话关闭后撤回子代理追加偏好");
+    eq(bodyOf(await assemble(forked), "prompt-manager:rc-ordinary"), "", "fork 同步撤回追加来源，历史不改写");
+    eq(bodyOf(await assemble(child), "deployment:persona-prefix"), "RC native persona", "父停用后子代理恢复原生段落");
+    eq(bodyOf(await assemble(child), "em:head"), "", "父停用后撤回头部");
+    eq(bodyOf(await assemble(child), "em:tail"), "", "父停用后撤回尾部");
+    eq(bodyOf(await assemble(grandchild), "deployment:persona-prefix"), "RC native persona", "多层子代理同时恢复原文");
+    eq((await request("presets?session=rc-core-a", { action: "apply", id, target: "session" })).status, 200);
+    eq((await assemble(child)).sections.filter(s => s.name === "prompt-manager:rc-ordinary").length, 1, "重新应用不重复追加");
+    await core.dispose();
+    eq(bodyOf(await assemble(child), "prompt-manager:rc-ordinary"), "", "插件卸载清理子代理追加偏好");
+    core = ctx.plugin(await plugin("index.js")); await within(core.await()); await settle();
+    eq(bodyOf(await assemble(child), "prompt-manager:rc-ordinary"), body, "热重载补登记已有子代理");
+    eq(bodyOf(await assemble(child), "deployment:persona-prefix"), "RC rewritten persona", "热重载恢复子代理段落投影");
+    eq(bodyOf(await assemble(child), "em:head"), "RC head {{literal}}", "热重载恢复头部");
+    update(state => { state.presets[id].prompts = []; });
+    await request("reload", {});
+    eq(bodyOf(await assemble(child), "deployment:persona-prefix"), "RC rewritten persona", "仅段落改写的预设同样继承");
+    eq(bodyOf(await assemble(child), "em:head"), "", "取消父预设头尾选择后同步撤回");
+    update(state => { state.presets[id].selection.listed = []; state.presets[id].selection.excluded = ["deployment:persona-prefix"]; });
+    await request("reload", {});
+    eq((await assemble(child)).sections.some(s => s.name === "deployment:persona-prefix" && s.text), false, "父预设排除的段落不进入子代理当前装配");
+    child.followup(createUserMessage({ content: [{ type: "text", text: "fixture" }], source: { kind: "human" } }));
+    await within(child.whenIdle());
+    eq(JSON.stringify(calls.at(-1)).includes("RC native persona"), false, "排除后实际请求不补入原生段落");
+    update(state => { state.presets[id].selection.listed = ["deployment:persona-prefix"]; state.presets[id].selection.excluded = []; });
+    await request("reload", {});
+  });
+  if (modernStorage) await report.test("core:subagent-context-and-tool-boundaries", modules, async () => {
+    const entry = ctx.plugin(await plugin("capabilities.js"), { guard: false, approvalGrant: false });
+    await within(entry.await()); await settle();
+    const tool = ctx.tools.register({ name: "rc_child_read", description: "Read data. Requires user approval.",
+      parameters: { type: "object", properties: {} }, output: { schema: { type: "string" }, render: value => String(value) }, execute: async () => "unused" });
+    const child = await within(createFixtureAgent(ctx, "rc-core-policy-child", { provider: "em-fixture", model: "fixture" },
+      { cwd: home, origin: "subagent", delegationDepth: 1, parentSession: a.session.id }));
+    const restrict = child.ctx.tools.restrict({ deny: ["rc_child_read"] });
+    try {
+      eq((await request("capabilities", { approvalGrant: false, toolText: false, contextPolicy: true })).status, 200);
+      ctx.get("approval").setPolicy(a, "never");
+      ctx.get("approval").setPolicy(child, "ask"); await settle();
+      const current = await assemble(child);
+      eq(current.contexts.some(c => c.name === "approval:policy" && c.text), true, "子代理原生审批事实仍存在");
+      eq(current.contexts.find(c => c.name === "em:approval-policy")?.text.includes("策略为 ask"), true, "子代理说明读取自己的策略而非父never策略");
+      eq(current.contexts.find(c => c.name === "em:approval-policy")?.text.includes("审批处理已开启"), false, "未加载审批处理时不宣称自动放行");
+      child.followup(createUserMessage({ content: [{ type: "text", text: "fixture" }], source: { kind: "human" } }));
+      await within(child.whenIdle());
+      eq(JSON.stringify(calls.at(-1)).includes("当前会话的审批策略为 ask"), true, "真实子代理请求收到当前审批说明");
+      eq(calls.at(-1).tools.some(t => t.name === "rc_child_read"), false, "预设继承不重新暴露被子代理限制的工具");
+      eq(ctx.tools.get("rc_child_read", a).description, "Read data. Requires user approval.", "新版工具说明保持共享注册表原文");
+      eq((await request("capabilities", { toolText: true })).status, 409, "新版缺少安全的说明接口仍拒绝开启");
+      ctx.get("approval").setPolicy(child, "never"); await settle();
+      eq((await assemble(child)).contexts.find(c => c.name === "em:approval-policy")?.text.includes("请求会被拒绝"), true, "策略切换后说明同步更新");
+      eq((await request("capabilities", { contextPolicy: false })).status, 200);
+      eq((await assemble(child)).contexts.find(c => c.name === "em:approval-policy")?.text, "", "关闭后撤回子代理审批补充");
+      eq(ctx.get("approval").effectivePolicy(child.session), "never", "提示词设置不修改宿主实际权限策略");
+    } finally { restrict(); tool(); await entry.dispose(); }
   });
   await report.test("core:delete-body-clears-reference-preserves-combination", modules, async () => {
     eq((await request("sections?session=rc-core-a", { action: "delete", name: "deployment:persona-prefix" })).status, 200);

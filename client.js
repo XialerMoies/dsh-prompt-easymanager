@@ -383,6 +383,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
                 "span",
                 {
                   key: "label",
+                  "data-dpe-selector-label": "1",
                   style: {
                     minWidth: "0",
                     overflow: "hidden",
@@ -396,6 +397,7 @@ const ROUTE_GLOBAL = "/api/prompt-easymanager/global";
                 "span",
                 {
                   key: "chevron",
+                  "data-dpe-selector-chevron": "1",
                   style: {
                     color: "var(--dsw-alias-menu-icon)",
                     display: "inline-flex",

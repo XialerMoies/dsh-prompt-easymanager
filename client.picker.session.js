@@ -113,9 +113,11 @@ window.__ModuleLoader__.load({
       label: o.label,
     };
   }));
+  if (props.onRefresh) menuItems.push({ id: "refresh-status", label: "刷新状态" });
   var activeOption = presets.find(function (o) { return o.active; });
   var activeId = activeOption ? activeOption.kind + ":" + (activeOption.id || "") : undefined;
   var selectOption = function (id) {
+    if (id === "refresh-status") { props.onRefresh && props.onRefresh(); return; }
     var chosen = presets.find(function (o) { return o.kind + ":" + (o.id || "") === id; });
     if (!chosen) return;
     pickOption(chosen, Object.assign({}, props, {
@@ -142,7 +144,7 @@ window.__ModuleLoader__.load({
     variant: props.anchorProps && props.anchorProps.variant,
     anchorProps: props.anchorProps,
     disabled: busy,
-    title: "这个会话用哪套提示词组合",
+    title: "当前预设：" + (props.label || "系统提示词") + "；选择提示词预设",
     "aria-label": "选择这个会话的提示词预设",
     items: menuItems,
     selectedId: activeId,
@@ -152,6 +154,10 @@ window.__ModuleLoader__.load({
 }
 function PromptPicker(props) {
   var sessionId = props && props.sessionId;
+  // The native snapshot also identifies historical subagents absent from the live Agent list.
+  var nativeSubagent = props && typeof props.useSession === "function"
+    ? props.useSession(function (session) { return !!(session && session.subagent); })
+    : false;
 
   var st = react.useState(null);
   var data = st[0];
@@ -470,10 +476,19 @@ function PromptPicker(props) {
     else if (mine && !mine.agentLive) statusText += " · 该会话 agent 未加载";
   }
   var title = "个人提示词 · " + statusText;
+  var sessionScope = ((data && data.sessionScopes) || []).find(function (s) { return s.sessionId === sessionId; });
+  if (nativeSubagent || (sessionScope && sessionScope.topLevel === false)) return null;
 
   return react.createElement(
     "span",
-    { style: ROW },
+    { className: "dpe-session-picker", style: ROW },
+    react.createElement("style", null,
+      '.dpe-session-picker [data-prompt-manager]{max-width:240px}' +
+      '@media(max-width:640px){.dpe-session-picker{gap:0!important}' +
+      '.dpe-session-picker [data-dpe-selector-label],.dpe-session-picker [data-dpe-selector-chevron],' +
+      '.dpe-session-picker>[title],.dpe-session-picker>[data-prompt-message],' +
+      '.dpe-session-picker [data-prompt-reload]{display:none!important}' +
+      '.dpe-session-picker [data-prompt-manager]{width:28px;min-width:28px;padding:0;justify-content:center}}'),
     react.createElement("span", { title: statusText }, react.createElement(StateDot, { state: dotState })),
     hasErr
       ? react.createElement("span", { title: err }, react.createElement(Tag, { tone: "danger" }, "✕ " + err))
@@ -492,6 +507,7 @@ function PromptPicker(props) {
       },
       // 点选成功后由面板刷新自己的 /presets；菜单保持打开，用户自行关闭。
       onApplied: load,
+      onRefresh: doReload,
     }),
     react.createElement(
       ActionButton,

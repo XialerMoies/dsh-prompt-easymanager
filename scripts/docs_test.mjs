@@ -779,15 +779,25 @@ const readme = readFileSync(at("README.md"), "utf8");
   //    ⚠️ 这几条是当前有证据的版本（0.1.7-rc.2 真跑过，后续版本比对过
   //       依赖包哈希并完成了隔离安装启动）。多放行一个版本 = 声称了没验证过的事。
   const rcTargets = JSON.parse(readFileSync(at("scripts", "dsh-rc-versions.json"), "utf8"));
-  for (const v of ["0.1.7-rc.2", "0.2.1-alpha.1", ...rcTargets]) {
+  for (const v of ["0.1.7-rc.2", "0.2.1-alpha.1", "0.4.0-rc.2", "0.4.1-alpha.1", ...rcTargets]) {
     eq(satisfies(v, range), true, "  engines.dsh 覆盖了 " + v);
   }
-  for (const v of ["0.1.7-rc.1", "0.2.0-rc.3", "0.2.1-rc.6", "0.2.2-rc.6", "0.3.0-rc.6", "0.3.0", "0.4.0-alpha.1", "0.4.0-rc.2", "0.0.9"]) {
+  for (const v of ["0.1.7-rc.1", "0.2.0-rc.3", "0.2.1-rc.6", "0.2.2-rc.6", "0.3.0-rc.6", "0.3.0", "0.4.0-alpha.1", "0.4.0-rc.3", "0.4.1-alpha.2", "0.0.9"]) {
     eq(satisfies(v, range), false, "  engines.dsh **没有**放行没测过的 " + v);
   }
 
   // ① 声明里列出的版本，必须真的满足 engines.dsh 的范围
   const listed = Object.keys(pkg.dsh?.compatibility?.dshReleases ?? {});
+  for (const version of ["0.4.0-rc.2", "0.4.1-alpha.1"]) {
+    const evidence = pkg.dsh.compatibility.evidence[version];
+    const report = JSON.parse(readFileSync(at(evidence.report), "utf8"));
+    eq(evidence.level, "tested-core-local", version + " 不冒充完整增强验收");
+    ok(report.fullyVerified && report.completed && report.scope === "core" && report.assertions >= 89 &&
+      report.hostVersion === version && report.failed === 0 && report.skipped === 0 &&
+      ["core:subagent-preset-inheritance", "core:subagent-context-and-tool-boundaries"]
+        .every(name => report.cases?.some(test => test.name === name && test.status === "passed")),
+    version + " 兼容声明关联实际核心验收证据");
+  }
   ok(listed.length > 0, "列了兼容版本", String(listed.length) + " 个");
   const notInRange = listed.filter((v) => !satisfies(v, range));
   eq(notInRange, [], "**声明兼容的版本都在 engines.dsh 范围内**（否则自相矛盾）");

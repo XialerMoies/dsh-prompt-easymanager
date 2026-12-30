@@ -17,6 +17,7 @@ export function createSessionInjector({
   sectionName = SECTION_DEFAULT,
   saveState,
   topLevelOnly = true,
+  inheritSubagentPrompts = false,
   getSectionOverrides,
   isEnabled,
   getToolText,
@@ -28,6 +29,8 @@ export function createSessionInjector({
   let defaults = [];
 
   const agents = new Map();
+  // Retain lineage when a parent Agent closes; its children may still be live.
+  const lineage = new Map();
 
   const attempts = new Map();
 
@@ -35,7 +38,12 @@ export function createSessionInjector({
 
   const SELF_PREFIX = "prompt-manager:";
   const framingPrompts = (id) => resolvedIds(id).map((pid) => resolvePrompt?.(pid)).filter(isFraming);
-  const overrides = createOverrideHooks({ getSectionOverrides, getToolText, getFraming: framingPrompts, getApprovalFacts, contextEnabled, log });
+  const sectionSelection = (id) => {
+    const owner = resolveSelection(id).configurationSession;
+    return owner === null || typeof getSectionOverrides !== "function" ? null : getSectionOverrides(owner);
+  };
+  const overrides = createOverrideHooks({ getSectionOverrides: typeof getSectionOverrides === "function" ? sectionSelection : undefined,
+    getToolText, getFraming: framingPrompts, getApprovalFacts, contextEnabled, log });
   const { hook: hookSectionOverrides, readOriginal: READ_ORIGINAL } = overrides;
   const mounts = createAttachments({
     resolvePrompt,
@@ -84,15 +92,37 @@ export function createSessionInjector({
     return undefined;
   }
 
-  function resolvedIds(sessionId) {
+  function resolveSelection(sessionId, visited = new Set(), ancestor = false) {
+    const key = sessionKey(sessionId);
+    if (visited.has(key)) return { ids: [], source: "inherited", configurationSession: null };
+    visited.add(key);
+    const info = lineage.get(key);
     const e = explicitEntry(sessionId);
-    if (e) return [...e.value];
-    if (isEnabled && isEnabled(sessionId) === false) return [];
-    return [...defaults];
+    let result;
+    if (e) result = { ids: [...e.value], source: "explicit", configurationSession: e.key };
+    else if (inheritSubagentPrompts && info?.topLevel === false) {
+      const parent = info.parentSession ? resolveSelection(info.parentSession, visited, true) : null;
+      result = { ids: parent?.ids ?? [], source: "inherited", configurationSession: parent?.configurationSession ?? null };
+    } else {
+      const unavailable = ancestor && !info;
+      const disabled = isEnabled && isEnabled(sessionId) === false;
+      result = { ids: unavailable || disabled ? [] : [...defaults], source: "default",
+        configurationSession: unavailable || disabled ? null : sessionId };
+    }
+    return result;
+  }
+
+  function resolvedIds(sessionId) {
+    return resolveSelection(sessionId).ids;
   }
 
   function sourceOf(sessionId) {
-    return explicitEntry(sessionId) ? "explicit" : "default";
+    return resolveSelection(sessionId).source;
+  }
+
+  function refreshChildren() {
+    if (!inheritSubagentPrompts) return;
+    for (const id of agents.keys()) if (lineage.get(sessionKey(id))?.topLevel === false) attach(id);
   }
 
   function unknownIds(ids) {
@@ -113,9 +143,11 @@ export function createSessionInjector({
   }
 
   function register(agent) {
-    if (topLevelOnly && !isTopLevelSession(agent)) return false;
+    const topLevel = isTopLevelSession(agent);
+    if (topLevelOnly && !topLevel && !inheritSubagentPrompts) return false;
     const agentId = sessionIdOf(agent);
     if (!agentId) return false;
+    lineage.set(sessionKey(agentId), { topLevel, parentSession: agent.session?.header?.parentSession ?? null });
     agents.set(agentId, agent);
     if (!seenAgentIds.includes(agentId)) seenAgentIds.push(agentId);
     hookSectionOverrides(agent, agentId);
@@ -123,9 +155,10 @@ export function createSessionInjector({
     const e = explicitEntry(agentId);
     if (e) {
       attach(e.key);
-    } else if (defaults.length > 0) {
+    } else if (defaults.length > 0 || inheritSubagentPrompts && !topLevel) {
       attach(agentId);
     }
+    refreshChildren();
     return true;
   }
 
@@ -186,6 +219,10 @@ export function createSessionInjector({
       return resolvedIds(sessionId);
     },
 
+    configurationSessionOf(sessionId) {
+      return resolveSelection(sessionId).configurationSession;
+    },
+
     pruneMissing() {
       const alive = (id) => typeof resolvePrompt === "function" && !!resolvePrompt(id);
       const dropped = { defaults: [], sessions: {} };
@@ -213,6 +250,7 @@ export function createSessionInjector({
       }
 
       for (const sid of touched) attach(sid);
+      refreshChildren();
 
       if (dropped.defaults.length > 0 || Object.keys(dropped.sessions).length > 0) persist();
       return dropped;
@@ -241,12 +279,13 @@ export function createSessionInjector({
       if (promptIds === null || promptIds === undefined) {
         explicit.delete(sessionId);
         attach(sessionId);
+        refreshChildren();
         persist();
         return {
           ok: true,
           outcome: attempts.get(sessionId)?.outcome ?? "untried",
           promptIds: resolvedIds(sessionId),
-          source: "default",
+          source: sourceOf(sessionId),
         };
       }
 
@@ -264,6 +303,7 @@ export function createSessionInjector({
       }
       explicit.set(sessionId, ids);
       attach(sessionId);
+      refreshChildren();
       persist();
       const entry = attempts.get(sessionId);
       return {
@@ -342,6 +382,9 @@ export function createSessionInjector({
         return {
           sessionId: id,
           key: sessionKey(id),
+          topLevel: lineage.get(sessionKey(id))?.topLevel !== false,
+          parentSession: lineage.get(sessionKey(id))?.parentSession ?? null,
+          configurationSession: resolveSelection(id).configurationSession,
           promptIds: resolvedIds(id),
           source: sourceOf(id),
           agentLive: findAgent(id) !== undefined,
@@ -426,7 +469,7 @@ export function createSessionInjector({
         resolvePrompt,
         resolvedIds,
         sourceOf,
-        getSectionOverrides,
+        getSectionOverrides: sectionSelection,
       });
     },
 
@@ -434,6 +477,7 @@ export function createSessionInjector({
       for (const sessionId of mounts.ids()) detach(sessionId);
       overrides.disposeAll();
       agents.clear();
+      lineage.clear();
     },
   };
 }

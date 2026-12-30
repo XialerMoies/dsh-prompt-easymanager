@@ -781,6 +781,18 @@ const editorBox = modEditor.create(strict.api, editorModelBox);
 
 
 const Picker = pickerBox.PromptPicker;
+shims.setStates([]);
+const compactPicker = shims.render(Picker, { sessionId: "compact-header" });
+ok(!!findEl(compactPicker, n => n.props && n.props.className === "dpe-session-picker"), "会话入口有独立窄屏作用域");
+ok(!!findEl(compactPicker, n => n.props && n.props["data-dpe-selector-label"] === "1"), "选择器文字可在窄屏收起，保留图标入口");
+shims.setStates([{ sessionScopes: [{ sessionId: "child-header", topLevel: false }] }, false, null, null, false, null]);
+eq(shims.render(Picker, { sessionId: "child-header" }), null, "子代理不显示会误导继承关系的独立预设选择器");
+shims.setStates([]);
+eq(shims.render(Picker, { sessionId: "cold-child", useSession: select => select({ subagent: { address: {} } }) }), null,
+  "历史子会话在未加载 Agent、尚无后端清单时也隐藏独立预设入口");
+shims.setStates([]);
+ok(!!findEl(shims.render(Picker, { sessionId: "native-root", useSession: select => select({ subagent: null }) }),
+  n => n.props && n.props.className === "dpe-session-picker"), "原生普通会话仍显示预设入口");
 const Editor = editorBox.PromptEditor;
 ok(typeof Picker === "function", "create(api) 造出了 PromptPicker");
 ok(typeof Editor === "function", "create(api) 造出了 PromptEditor");

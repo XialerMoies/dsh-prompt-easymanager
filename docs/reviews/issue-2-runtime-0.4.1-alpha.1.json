@@ -1,0 +1,195 @@
+{
+  "hostVersion": "0.4.1-alpha.1",
+  "pluginRoot": "E:\\ai-talk\\杂谈\\dsh-prompt-easymanager",
+  "scope": "core",
+  "completed": true,
+  "passed": 6,
+  "skipped": 0,
+  "failed": 0,
+  "assertions": 89,
+  "cases": [
+    {
+      "name": "core:routes-independent-rewrite-and-import",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "core:session-scope-framing-and-next-turn",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "core:subagent-preset-inheritance",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "core:subagent-context-and-tool-boundaries",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "core:delete-body-clears-reference-preserves-combination",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    },
+    {
+      "name": "core:complete-mode-and-unsupported-settings",
+      "status": "passed",
+      "dependencies": [
+        "session-data-persisted",
+        "session-projection",
+        "session-store",
+        "agent",
+        "system-prompt",
+        "tools",
+        "tool-registry-native",
+        "llm",
+        "agent-loop",
+        "user-approval"
+      ]
+    }
+  ],
+  "host": {
+    "files": [
+      {
+        "name": "session-data-persisted",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-session-data-persisted\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "98a229523b89b8a2063cbfc9ef257b25bf40f11f57278191e9658753b7d99cae"
+      },
+      {
+        "name": "session-projection",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-session-projection\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "9cc05d8a748c3e534b25bbb332ff359d7de9a869d36fdee0b7c77692cacd477b"
+      },
+      {
+        "name": "session-store",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-session-store\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "2b8945fa340e3b22fe29b2c28d9786affc3d1a2cfef283b4affa6ca627f2e2c6"
+      },
+      {
+        "name": "agent",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-agent\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "59c4092013986127a0db6e64e00f7f44764a761a8aaae81e91fc9659f38de35e"
+      },
+      {
+        "name": "system-prompt",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-system-prompt\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "556fe17b5079a1b2a4f69a6fc9fece7fb3b3ad4c7f9d7d1e4946bd4365aac600"
+      },
+      {
+        "name": "tools",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-tools\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87"
+      },
+      {
+        "name": "tool-registry-native",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-tool-registry-native\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a"
+      },
+      {
+        "name": "llm",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-llm\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "b23434626938745477f239bec0910eacf9fc935853a08340fd0f5ba4014a9614"
+      },
+      {
+        "name": "agent-loop",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-agent-loop\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "8fe136d930208a728fe9dbd31de6833d2f4363185e9dcc3e17b9ec2bea35853d"
+      },
+      {
+        "name": "user-approval",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-ZP8vQS\\node_modules\\@deepseek-ai\\dsh-user-approval\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "6a83763b836ece189952ef1bf7b70219b80669a995048e005664e688eaad9d52"
+      }
+    ],
+    "modified": [],
+    "basis": "source-markers"
+  },
+  "fullyVerified": true
+}

@@ -44,6 +44,7 @@ function makeAgent(
   if (parentSession !== null) header.parentSession = parentSession;
 
   const scope = {
+    on: () => () => {},
     systemPrompt: {
       section(def) {
         sections.push(def);
@@ -812,6 +813,111 @@ rmSync(dir, { recursive: true, force: true });
   eq(second.listeners.size, 1, "同一会话 id 再打开能重新挂钩");
   eq(await second.assemble(), "rewrite", "重开后的段落覆盖仍生效");
   injector.disposeAll(); eq(second.listeners.size, 0, "插件卸载也释放覆盖监听");
+}
+
+// Preset selection follows parent lineage without persisting child assignments.
+{
+  let rewrites = 0;
+  const { inj } = freshInjector({ inheritSubagentPrompts: true,
+    getSectionOverrides: () => { rewrites++; return null; } });
+  const root = makeAgent("session-parent");
+  const child = makeAgent("session-child", { origin: "subagent", delegationDepth: 1, parentSession: "parent" });
+  const grandchild = makeAgent("session-grandchild", { origin: "subagent", delegationDepth: 2, parentSession: "child" });
+  inj.restore({ defaults: ["b"], assignments: { parent: ["a"] } });
+  inj.seedAgents([grandchild.agent, child.agent, root.agent]);
+  eq(inj.promptsOf("child"), ["a"], "子代理继承父会话，而非全局预设");
+  eq(grandchild.sections.map(s => s.text), ["追加正文"], "倒序补登记也能解析多层继承");
+  eq(inj.stateOf("child").source, "inherited", "标明继承来源");
+  eq(inj.explainOne("child").topLevel, false, "后台能区分子代理");
+  eq(rewrites, 0, "登记时不提前投影，装配时读取当前配置");
+  inj.assign("parent", []);
+  eq(child.sections.length + grandchild.sections.length, 0, "父会话关闭时子孙同步撤回追加内容");
+  inj.assign("parent", ["b"]);
+  eq(child.sections.map(s => s.text), ["乙正文"], "父会话切换后更新子代理");
+  inj.assign("parent", null);
+  eq(child.sections.map(s => s.text), ["乙正文"], "父会话跟随全局时继承全局");
+  inj.setDefaults(["a"]);
+  eq(grandchild.sections.map(s => s.text), ["追加正文"], "全局变化更新多层子代理");
+  inj.seedAgents([root.agent, child.agent, grandchild.agent]);
+  eq(child.sections.length, 1, "重复补登记不重复追加");
+  inj.handleAgentDisposed(root.agent);
+  eq(inj.promptsOf("child"), ["a"], "父 Agent 关闭后保留已知继承关系");
+  inj.disposeAll();
+  eq(child.sections.length + grandchild.sections.length, 0, "卸载释放子孙注册");
+}
+{
+  const prompts = { plain: { text: "Answer concisely.", sectionName: "prompt-manager:plain" },
+    head: { text: "Header", position: "head" } };
+  const inj = createSessionInjector({ resolvePrompt: id => prompts[id], inheritSubagentPrompts: true });
+  inj.restore({ defaults: ["plain", "head"], assignments: {} });
+  const root = makeAgent("root"), child = makeAgent("child", { origin: "subagent", parentSession: "root" });
+  const orphan = makeAgent("orphan", { origin: "subagent", parentSession: "missing" });
+  inj.seedAgents([root.agent, child.agent, orphan.agent]);
+  eq(inj.promptsOf("child"), ["plain", "head"], "子代理继承父预设的普通与头尾提示词");
+  eq(inj.promptsOf("orphan"), [], "父关系未知时不擅自回落全局");
+  eq(child.sections.map(s => s.name), ["prompt-manager:plain"], "仅注册独立的个人提示词来源");
+  inj.disposeAll();
+}
+
+// The preset owner and runtime Agent are different concerns: inherit the former,
+// but compute tool/context facts for the actual child and retain its native task.
+{
+  const selections = { parent: { listed: ["native:role"], excluded: ["native:optional"],
+    sections: { "native:role": { text: "User chosen role", original: "Native role" } } } };
+  const toolCalls = [], factCalls = [];
+  const inj = createSessionInjector({ inheritSubagentPrompts: true,
+    resolvePrompt: () => undefined, getSectionOverrides: id => selections[id] ?? null,
+    getToolText: (id, agent) => { toolCalls.push([id, agent.id]); return id === "child"; },
+    getApprovalFacts: agent => { factCalls.push(agent.id); return { checked: true, policy: "never", contextEnabled: true }; },
+    contextEnabled: () => true });
+  const listeners = new Set();
+  const nativeTools = [{ name: "read", description: "Read data. Requires user approval.", parameters: { type: "object", properties: {} } }];
+  const sp = { layers: { merge: () => new Map() }, assemble: async () => ({}) };
+  const scope = { systemPrompt: sp, on: (_, fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
+  const child = { id: "child", session: { id: "child", header: { origin: "subagent", parentSession: "session-parent" } },
+    ctx: { inject: (_, callback) => callback(scope) } };
+  inj.restore({ defaults: [], assignments: { parent: [] } });
+  inj.seedAgents([child]);
+  const assemble = async () => {
+    let result = { sections: [{ name: "native:role", text: "Native role" }, { name: "native:optional", text: "Optional" },
+      { name: "subagent:task", text: "Review the assigned file only" }], tools: nativeTools, contexts: [{ name: "approval:policy", text: "Native approval" }] };
+    for (const fn of listeners) result = await fn(result, { agent: child, scope: child }, async () => result);
+    return result;
+  };
+  const projected = await assemble();
+  eq(inj.configurationSessionOf("child"), "parent", "无追加提示词的父预设仍是改写来源，且规范化父ID");
+  eq(projected.sections.find(s => s.name === "native:role")?.text, "User chosen role", "子代理应用父预设改写");
+  eq(projected.sections.some(s => s.name === "native:optional" && s.text), false, "子代理应用父预设排除");
+  eq(projected.sections.find(s => s.name === "subagent:task")?.text, "Review the assigned file only", "未选中的子代理任务保留");
+  eq(toolCalls.at(-1), ["child", "child"], "工具条件使用子代理自身而非父会话");
+  eq(factCalls.at(-1), "child", "审批事实来自子代理");
+  ok(projected.contexts[0].text.includes("请求会被拒绝"), "legacy子代理context反映其never策略");
+  eq(projected.tools[0].description, "Read data.", "支持的legacy装配路径可调整子代理工具说明");
+  eq(nativeTools[0].description, "Read data. Requires user approval.", "不污染共享工具定义");
+  eq(projected.tools[0].parameters, nativeTools[0].parameters, "工具参数与可用工具集合不变");
+  selections.parent = null;
+  eq((await assemble()).sections.find(s => s.name === "native:role")?.text, "Native role", "父预设停用后恢复原文");
+  inj.assign("child", []);
+  eq(inj.configurationSessionOf("child"), "child", "显式子选择不沿用父改写");
+  inj.assign("child", null);
+  eq(inj.configurationSessionOf("child"), "parent", "撤销子选择后恢复继承");
+  inj.disposeAll(); eq(listeners.size, 0, "卸载清理子代理投影监听");
+}
+{
+  const { inj } = freshInjector({ inheritSubagentPrompts: true });
+  inj.restore({ defaults: ["b"], assignments: { absent: ["a"] } });
+  const child = makeAgent("child", { origin: "subagent", parentSession: "session-absent" });
+  const sibling = makeAgent("sibling");
+  const side = makeAgent("side", { origin: "side", parentSession: "absent" });
+  const cycleA = makeAgent("cycle-a", { origin: "subagent", parentSession: "cycle-b" });
+  const cycleB = makeAgent("cycle-b", { origin: "subagent", parentSession: "cycle-a" });
+  inj.seedAgents([child.agent, sibling.agent, side.agent, cycleA.agent, cycleB.agent]);
+  eq(child.sections.map(s => s.text), ["追加正文"], "重载时父 Agent 未打开也能继承持久化的父选择");
+  eq(sibling.sections.map(s => s.text), ["乙正文"], "其他根会话仍使用全局，不串入父预设");
+  eq(side.sections.map(s => s.text), ["乙正文"], "仅有 parentSession 的旁支不是子代理");
+  eq(inj.promptsOf("cycle-a"), [], "循环父关系终止为空，不回落全局");
+  eq(Object.hasOwn(inj.snapshot().assignments, "child"), false, "继承不写成子会话显式选择");
+  inj.disposeAll();
 }
 
 done();

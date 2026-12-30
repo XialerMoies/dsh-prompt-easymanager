@@ -37,3 +37,9 @@ assert.match(find(data, "request-evidence").boundary, /不冒充/);
 console.log("能力清单：14 assertions passed（版本、接口、证据与单项冲突）");
 
 assert.equal(find(make({version:"0.4.0-rc.2"}), "host-patch").support, "unknown");
+for (const version of ["0.4.0-rc.2", "0.4.1-alpha.1"]) {
+  const inventory = make({ version });
+  assert.equal(find(inventory, "presets").verification, "recorded", "新版核心已实测");
+  assert.equal(find(inventory, "host-patch").verification, "unverified", "核心通过不扩展补丁保证");
+  assert.equal(find(inventory, "approval").verification, "unverified", "核心通过不扩展审批保证");
+}

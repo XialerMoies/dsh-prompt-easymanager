@@ -1,0 +1,328 @@
+{
+  "hostVersion": "0.2.1-rc.1",
+  "pluginRoot": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\dsh-prompt-easymanager-release-OzukVn\\install\\node_modules\\dsh-prompt-easymanager",
+  "featureResults": {
+    "toolText": {
+      "supported": false,
+      "mode": "unavailable",
+      "reason": "新版 DSH 的会话级工具覆盖会绕过继承的工具限制，不能安全地只改说明；保留宿主原文。"
+    },
+    "contextPolicy": {
+      "supported": true,
+      "mode": "supplement",
+      "reason": null
+    },
+    "requestEvidence": {
+      "supported": true,
+      "comparison": "unknown",
+      "reply": "observed"
+    },
+    "hostPatch": {
+      "supported": true,
+      "id": 1,
+      "requiresRestart": true
+    }
+  },
+  "completed": true,
+  "passed": 17,
+  "skipped": 0,
+  "failed": 0,
+  "assertions": 156,
+  "cases": [
+    {
+      "name": "guard:cross-session-and-turn",
+      "status": "passed",
+      "dependencies": [
+        "agent-loop",
+        "agent",
+        "llm",
+        "session",
+        "system-prompt",
+        "tools",
+        "session-projection"
+      ]
+    },
+    {
+      "name": "persona:disabled",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:community",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:disabledGroup",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:conditionalOff",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:conditionalOn",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:empty",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "persona:complete",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "core:persona-routes",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "framing:templates-scope-every-step-and-mode",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona",
+        "agent-loop",
+        "agent",
+        "llm",
+        "tools",
+        "agent-preset-registry"
+      ]
+    },
+    {
+      "name": "core:import-and-rollback",
+      "status": "passed",
+      "dependencies": []
+    },
+    {
+      "name": "capabilities:actual-context-tool-text-and-settings",
+      "status": "passed",
+      "dependencies": [
+        "user-approval",
+        "system-prompt",
+        "agent-loop"
+      ]
+    },
+    {
+      "name": "approval:policy-exemption-and-audit",
+      "status": "passed",
+      "dependencies": [
+        "user-approval",
+        "agent-loop",
+        "session",
+        "system-prompt",
+        "agent",
+        "llm",
+        "tools"
+      ]
+    },
+    {
+      "name": "evidence:request-reply-and-existing-session-update",
+      "status": "passed",
+      "dependencies": [
+        "llm",
+        "agent-loop",
+        "session",
+        "system-prompt"
+      ]
+    },
+    {
+      "name": "strong:checks-patch-new-process-and-recovery",
+      "status": "passed",
+      "dependencies": [
+        "sandbox",
+        "user-approval",
+        "sandbox-policy",
+        "permission-presets",
+        "system-prompt"
+      ]
+    },
+    {
+      "name": "core:unload-removes-projection",
+      "status": "passed",
+      "dependencies": [
+        "system-prompt",
+        "persona"
+      ]
+    },
+    {
+      "name": "management:native-profile-persistence-and-loader-reconciliation",
+      "status": "passed",
+      "dependencies": [
+        "app-boot",
+        "plugin-manager",
+        "user-approval",
+        "system-prompt"
+      ]
+    }
+  ],
+  "host": {
+    "files": [
+      {
+        "name": "system-prompt",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-system-prompt\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "7be9f7aafbf345d01ddcc12fd297b16e9a1d41283a6a04073b867becca0bf020"
+      },
+      {
+        "name": "persona",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-persona\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "1e9dd7f0dfd87cbff6486b7ca043d2e1b863a2a56b99106a4bf74831591266d5"
+      },
+      {
+        "name": "user-approval",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-user-approval\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b"
+      },
+      {
+        "name": "sandbox",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-sandbox\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "b56373befbfcfe281c17c8892e9a4b2cdcb96851290b3ed0ff56b08915e2f743"
+      },
+      {
+        "name": "agent-loop",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-agent-loop\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+      },
+      {
+        "name": "llm",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-llm\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155"
+      },
+      {
+        "name": "agent",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-agent\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b"
+      },
+      {
+        "name": "session",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-session\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf"
+      },
+      {
+        "name": "tools",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-tools\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a"
+      },
+      {
+        "name": "agent-preset-registry",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-agent-preset-registry\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "95edcc66175a87091ba90fe0809246821df470bf960e1cfd725b5ca6baaf4f07"
+      },
+      {
+        "name": "session-projection",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-session-projection\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "7dc2b212819baf4fc292751054d30b97afcbdee0a4733230abf92c6722e6550c"
+      },
+      {
+        "name": "sandbox-policy",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-sandbox-policy\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "772ca58f0f786d6cb4d839deb621634c31097c13228d81b14e3f3153d0524924"
+      },
+      {
+        "name": "permission-presets",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-permission-presets\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "4f23c620145098d611d04d8363bc6716f49b26930c9141a21dc9a8df2b72ba63"
+      },
+      {
+        "name": "app-boot",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-app-boot\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "5135179ac810e4f626f32ec3bdc3293dc7d2028e8aa92e5e0c006f1a33b78e76"
+      },
+      {
+        "name": "plugin-manager",
+        "file": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\em-clean-dsh-4YiAIn\\node_modules\\@deepseek-ai\\dsh-plugin-manager\\lib\\index.js",
+        "status": "unmarked",
+        "markers": [],
+        "approvalBypass": false,
+        "sha256": "1b8bf9eb266d7b3b7f899175e3f435c89ed8baa8aabc677212759f8c6cd23132"
+      }
+    ],
+    "modified": [],
+    "basis": "source-markers"
+  },
+  "fullyVerified": true,
+  "scope": "full",
+  "pluginVersion": "0.5.5",
+  "artifactSha256": "b431978e5ddac80ed5577bc91f44aee03f8c2e3077dd4c1a07dedb1654afe660",
+  "commit": null
+}

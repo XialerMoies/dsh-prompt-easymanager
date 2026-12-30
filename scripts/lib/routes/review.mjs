@@ -9,7 +9,7 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
     try { return typeof ctx?.get === "function" ? ctx.get(name) : ctx?.[name]; } catch { return undefined; }
   }
   const sessionStore = optionalService("sessions"), titles = optionalService("sessionTitle");
-  const sessions = (injector.explain?.() ?? []).filter((s) => s.agentLive).map((s) => {
+  const sessions = (injector.explain?.() ?? []).filter((s) => s.agentLive && s.topLevel !== false).map((s) => {
     let session, title;
     try { session = sessionStore?.get?.(s.sessionId); title = session && titles?.get?.(session)?.title; } catch { /* A closed session must not prevent listing the remaining sessions. */ }
     return { id: s.sessionId, name: title || "新会话", createdAt: session?.header?.createdAt ?? null };
@@ -21,30 +21,38 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
     global: state.global, version: publicDiag?.().version ?? null,
     note: "核对当前保存内容的实际装配；不发送模型消息，不代表模型输出效果。" };
   if (!sessionId) return jsonOf({ ...base, status: "unverified", reason: "选择一个会话后核对实际使用情况。", rows: [] });
-  const effective = presetForSession({ sessionId, assignments: state.assignments, global: state.global, presets: state.presets });
+  const configurationSession = injector.configurationSessionOf?.(sessionId);
+  const configurationId = configurationSession ?? sessionId;
+  const configurationState = configurationSession === null ? { ...state, assignments: { ...state.assignments, [sessionId]: null } } : state;
+  const effective = presetForSession({ sessionId: configurationId, assignments: configurationState.assignments, global: state.global, presets: state.presets });
+  const inherited = injector.explainOne?.(sessionId)?.source === "inherited";
   const guidance = [];
   if (!effective.id) {
-    const explicitNative = state.assignments?.[sessionId] === null;
+    const explicitNative = state.assignments?.[configurationId] === null;
     guidance.push({
-      reason: explicitNative ? "此会话已单独选择原生系统提示词。" : state.global?.enabled !== true ? "全局注入已关闭，此会话也没有单独指定预设。" : "全局没有可用的预设，此会话也没有单独指定预设。",
-      action: explicitNative ? "在下方改为跟随全局，或通过「保存并应用」指定此会话。" : "通过「保存并应用」选择全局或指定此会话。",
+      reason: configurationSession === null ? "尚未解析到可用的父会话配置，未回落全局预设。"
+        : inherited ? explicitNative ? "父会话已选择 DSH 默认提示词，子代理同步停用预设。" : "父会话当前没有启用预设。"
+        : explicitNative ? "此会话已单独选择原生系统提示词。" : state.global?.enabled !== true ? "全局注入已关闭，此会话也没有单独指定预设。" : "全局没有可用的预设，此会话也没有单独指定预设。",
+      action: configurationSession === null ? "检查父会话关系后重新核对。" : inherited ? "在父会话应用预设后重新核对。"
+        : explicitNative ? "在下方改为跟随全局，或通过「保存并应用」指定此会话。" : "通过「保存并应用」选择全局或指定此会话。",
     });
   }
   const requestedId = url.searchParams.get("preset");
   if (requestedId && requestedId !== effective.id) {
     const requested = state.presets?.[requestedId];
     guidance.push({ reason: requested ? "对比的「" + requested.name + "」未用于此会话。" : "对比的预设已不存在。",
-      action: requested ? "在预设页应用到此会话。" : "重新读取预设列表。" });
+      action: requested ? inherited ? "在预设页应用到父会话。" : "在预设页应用到此会话。" : "重新读取预设列表。" });
   }
   const library = libraryOf(ctx);
   library.reload();
   const prompts = (effective?.preset?.prompts ?? []).map((id) => ({ id, prompt: library.resolve(id) }));
   const promptSnapshot = editorRevision(prompts);
-  const configurationRevision = savedConfigurationRevision(state, library, sessionId);
+  const configurationRevision = savedConfigurationRevision(configurationState, library, configurationId);
   const actual = await injector.inspectPrompt(sessionId);
   const evidence = requestEvidence?.inspect(sessionId) ?? { status: "unobserved", note: "本进程尚未观察到调用。" };
   const selected = { presetId: effective?.id ?? null, presetName: effective?.preset?.name ?? "系统提示词（原生）",
-    source: effective.source, guidance, evidence: {
+    source: inherited ? "inherited" : effective.source,
+    configurationSession: configurationSession ?? null, guidance, evidence: {
       assembly: { status: actual.outcome === "ok" ? "observed" : "unobserved", source: "systemPrompt.assemble", note: "当前保存内容的装配候选；未发送，不保证等于下一次请求。" },
       request: evidence,
       reply: evidence.reply ?? { status: "unobserved", text: "" },
@@ -63,7 +71,8 @@ export async function handleReview(request, url, { STATE_PATH, injector, readSta
   if (actual.outcome !== "ok") return jsonOf({ ...base, ...selected, status: "unverified", reason: actual.reason, rows: [] });
   library.reload();
   const now = readState();
-  if (snapshot !== editorRevision({ global: now.global, assignments: now.assignments, presets: now.presets, sectionOverrides: now.sectionOverrides }) ||
+  if (configurationSession !== injector.configurationSessionOf?.(sessionId) ||
+    snapshot !== editorRevision({ global: now.global, assignments: now.assignments, presets: now.presets, sectionOverrides: now.sectionOverrides }) ||
     promptSnapshot !== editorRevision(prompts.map(({ id }) => ({ id, prompt: library.resolve(id) })))) {
     selected.evidence.assembly.status = "unobserved";
     selected.evidence.comparison = { status: "unknown", note: "核对期间内容发生变化，请重新核对。" };

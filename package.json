@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-easymanager",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "给 DeepSeek Harness 管理个人提示词和系统提示词改写，按全局或会话组合预设，并通过 Markdown 导入导出。",
   "type": "module",
   "main": "./index.js",
@@ -26,7 +26,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5 || 0.4.0-rc.1"
+    "dsh": ">=0.1.7-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <=0.2.0-rc.2 || 0.2.1-alpha.1 || >=0.2.1-rc.1 <=0.2.1-rc.5 || >=0.2.2-rc.1 <=0.2.2-rc.5 || >=0.3.0-rc.1 <=0.3.0-rc.5 || >=0.4.0-rc.1 <=0.4.0-rc.2 || 0.4.1-alpha.1"
   },
   "exports": {
     ".": "./index.js",
@@ -168,7 +168,7 @@
   "dsh": {
     "id": "dsh-prompt-easymanager",
     "name": "个人提示词",
-    "version": "0.5.4",
+    "version": "0.5.5",
     "repo": "XialerMoies/dsh-prompt-easymanager",
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -284,7 +284,9 @@
         "0.3.0-rc.3": "compatible",
         "0.3.0-rc.4": "compatible",
         "0.3.0-rc.5": "compatible",
-        "0.4.0-rc.1": "compatible"
+        "0.4.0-rc.1": "compatible",
+        "0.4.0-rc.2": "compatible",
+        "0.4.1-alpha.1": "compatible"
       },
       "evidence": {
         "0.1.7-rc.2": {
@@ -537,6 +539,16 @@
           "level": "tested-full-local",
           "details": "Windows x64、Node 24.24.0；官方完整依赖核心4项39断言、完整13项202断言通过，零跳过、零失败。另以官方pi-ai适配器拦截HTTP验证两种中途更新与14次生命周期固定回复；不包含逐版Web点击或真实模型行为。",
           "report": "docs/reviews/dsh-04-runtime-v0.5.3.json"
+        },
+        "0.4.0-rc.2": {
+          "level": "tested-core-local",
+          "details": "官方完整依赖下固定响应套件，核对子代理预设继承（追加、改写、排除、头尾）、实际请求、撤回、fork、热重载及子代理审批说明与工具限制边界。不代表全部增强、宿主补丁或真实模型效果已验证。",
+          "report": "docs/reviews/issue-2-runtime-0.4.0-rc.2.json"
+        },
+        "0.4.1-alpha.1": {
+          "level": "tested-core-local",
+          "details": "官方完整依赖下固定响应套件，核对子代理预设继承（追加、改写、排除、头尾）、实际请求、撤回、fork、热重载及子代理审批说明与工具限制边界。不代表全部增强、宿主补丁或真实模型效果已验证。",
+          "report": "docs/reviews/issue-2-runtime-0.4.1-alpha.1.json"
         }
       },
       "featureCompatibility": {
@@ -671,9 +683,9 @@
         "scope": "17版核心；其中两版追加完整增强套件；不是逐版浏览器或真实模型验收。"
       },
       "currentRuntimeAudit": {
-        "report": "docs/reviews/verification-v0.5.4.md",
+        "report": "docs/reviews/verification-v0.5.5.md",
         "matrix": "scripts/dsh-rc-versions.json",
-        "scope": "0.5.4实际tgz安装后全部18版完整服务；历史发行与CI证据保持原版本，另行保留。"
+        "scope": "0.5.5实际tgz安装后全部18版完整服务；另核对两个新版本核心继承路径。历史发行与CI证据保持原版本，另行保留。"
       }
     },
     "data": {
